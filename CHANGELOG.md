@@ -4,6 +4,8 @@
 
 ### English
 
+- Mapped all 23 skill owners and 50 handoffs with expandable handoff tables, a branch index and a standalone interactive map. Redrew six additional diagrams in English and Chinese. Checks now verify image language, order, source and export against the reviewed inventory.
+
 - Start [Praxis 1.0](docs/release-notes/praxis-v1.0.0.0.md) from the existing codebase. Keep prior tags and audit files intact. Only matching series entries advance the version.
 - Separate historical examples from local project assets. Isolate each iteration so previews leave existing workspaces untouched.
 
@@ -31,6 +33,8 @@
 - Aligned project handoffs, candidate previews, runtime checks and generated bilingual status. Fixed relative review links in release notes and their generator. Previously removed files stay absent.
 
 ### 中文
+
+- 新增 23 个主技能、50 条交接关系的协作图、首页折叠表、分支索引和离线交互版，另重绘六组中英文图示，补充技能分布、批量检索与调用关系示例。自动核对语言、顺序、源图和导出文件。
 
 - [知行 1.0](docs/release-notes/praxis-v1.0.0.0.md) 从当前代码重新编号。保留原有标签与审查记录，后续版本仅按同系列记录递增。
 - 将历史验证样例与本机项目资料分开。每次迭代使用独立目录，预览保留之前的工作副本。

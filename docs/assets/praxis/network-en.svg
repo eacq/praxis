@@ -1,0 +1,389 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="2770" viewBox="0 0 2400 2770">
+<rect x="0" y="0" width="2400" height="2770" fill="#FBFAF7" rx="0" stroke="none" stroke-width="0"/>
+<rect x="0" y="0" width="2400" height="18" fill="#0A8F8B" rx="0" stroke="none" stroke-width="0"/>
+<text x="60" y="135" font-family="Segoe UI" font-size="89" font-weight="700" fill="#112A46" text-anchor="start">Skill connections</text>
+<text x="2340" y="125" font-family="Segoe UI" font-size="46" font-weight="700" fill="#486078" text-anchor="end">23 owners    /    50 handoffs    /    136 on demand</text>
+<rect x="65" y="206" width="57" height="46" fill="#112A46" rx="12" stroke="none" stroke-width="0"/>
+<text x="147" y="246" font-family="Segoe UI" font-size="48" font-weight="700" fill="#112A46" text-anchor="start">Control</text>
+<rect x="647" y="206" width="57" height="46" fill="#006966" rx="12" stroke="none" stroke-width="0"/>
+<text x="729" y="246" font-family="Segoe UI" font-size="48" font-weight="700" fill="#112A46" text-anchor="start">Evidence</text>
+<rect x="1229" y="206" width="57" height="46" fill="#964619" rx="12" stroke="none" stroke-width="0"/>
+<text x="1311" y="246" font-family="Segoe UI" font-size="48" font-weight="700" fill="#112A46" text-anchor="start">Delivery</text>
+<rect x="1811" y="206" width="57" height="46" fill="#365DA4" rx="12" stroke="none" stroke-width="0"/>
+<text x="1893" y="246" font-family="Segoe UI" font-size="48" font-weight="700" fill="#112A46" text-anchor="start">Platform</text>
+<rect x="55" y="309" width="2290" height="3" fill="#C4D3DC" rx="0" stroke="none" stroke-width="0"/>
+<g id="edge-1-21">
+<path d="M1232.8 787.4 L1265.8 709.7" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1232.8 787.4 L1265.8 709.7" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1271.3 696.8 L1275.1 728.9 L1245.6 716.3 Z" fill="#496584"/>
+</g>
+<g id="edge-2-3">
+<path d="M2110.7 486.9 L2143.0 1474.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M2110.7 486.9 L2143.0 1474.8" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M2143.5 1488.8 L2126.6 1461.4 L2158.6 1460.3 Z" fill="#496584"/>
+</g>
+<g id="edge-2-6">
+<path d="M2038.7 498.7 L1798.6 806.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M2038.7 498.7 L1798.6 806.0" fill="none" stroke="#006A66" stroke-width="9"/>
+<path d="M1789.9 817.0 L1794.6 785.1 L1819.8 804.8 Z" fill="#006A66"/>
+<path d="M2048.0 486.9 L2043.3 518.8 L2018.1 499.1 Z" fill="#006A66"/>
+</g>
+<g id="edge-3-4">
+<path d="M2022.1 1642.8 L1335.8 2069.3" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M2022.1 1642.8 L1335.8 2069.3" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1323.9 2076.7 L1339.2 2048.3 L1356.1 2075.5 Z" fill="#496584"/>
+</g>
+<g id="edge-3-19">
+<path d="M2146.0 1642.8 L2146.0 1963.9" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M2146.0 1642.8 L2146.0 1963.9" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M2146.0 1977.9 L2130.0 1949.9 L2162.0 1949.9 Z" fill="#496584"/>
+</g>
+<g id="edge-4-9">
+<path d="M1200.0 2076.7 L1200.0 1852.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1200.0 2076.7 L1200.0 1852.0" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1200.0 1838.0 L1216.0 1866.0 L1184.0 1866.0 Z" fill="#496584"/>
+</g>
+<g id="edge-4-11">
+<path d="M1279.9 2065.6 L1584.3 1729.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1279.9 2065.6 L1584.3 1729.8" fill="none" stroke="#006A66" stroke-width="9"/>
+<path d="M1593.7 1719.4 L1586.8 1750.9 L1563.1 1729.4 Z" fill="#006A66"/>
+<path d="M1269.8 2076.7 L1276.8 2045.2 L1300.5 2066.7 Z" fill="#006A66"/>
+</g>
+<g id="edge-4-12">
+<path d="M1003.0 2070.9 L450.1 1838.5" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1003.0 2070.9 L450.1 1838.5" fill="none" stroke="#006A66" stroke-width="9"/>
+<path d="M437.2 1833.0 L469.2 1829.1 L456.8 1858.6 Z" fill="#006A66"/>
+<path d="M1016.8 2076.7 L984.8 2080.6 L997.2 2051.1 Z" fill="#006A66"/>
+</g>
+<g id="edge-4-13">
+<path d="M989.0 2138.4 L866.0 2129.4" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M989.0 2138.4 L866.0 2129.4" fill="none" stroke="#006A66" stroke-width="9"/>
+<path d="M852.0 2128.4 L881.1 2114.5 L878.8 2146.4 Z" fill="#006A66"/>
+<path d="M1004.0 2139.5 L974.9 2153.4 L977.2 2121.5 Z" fill="#006A66"/>
+</g>
+<g id="edge-4-14">
+<path d="M1096.9 2067.0 L829.3 1842.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1096.9 2067.0 L829.3 1842.0" fill="none" stroke="#006A66" stroke-width="9"/>
+<path d="M818.6 1833.0 L850.3 1838.8 L829.7 1863.3 Z" fill="#006A66"/>
+<path d="M1108.4 2076.7 L1076.7 2070.9 L1097.3 2046.4 Z" fill="#006A66"/>
+</g>
+<g id="edge-4-15">
+<path d="M1084.9 2239.7 L841.3 2421.5" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1084.9 2239.7 L841.3 2421.5" fill="none" stroke="#006A66" stroke-width="9"/>
+<path d="M830.1 2429.9 L843.0 2400.3 L862.1 2426.0 Z" fill="#006A66"/>
+<path d="M1096.9 2230.7 L1084.0 2260.3 L1064.9 2234.6 Z" fill="#006A66"/>
+</g>
+<g id="edge-5-1">
+<path d="M1200.0 1061.5 L1200.0 955.4" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1200.0 1061.5 L1200.0 955.4" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1200.0 941.4 L1216.0 969.4 L1184.0 969.4 Z" fill="#496584"/>
+</g>
+<g id="edge-6-7">
+<path d="M1729.8 971.0 L1729.8 1173.5" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1729.8 971.0 L1729.8 1173.5" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1729.8 1187.5 L1713.8 1159.5 L1745.8 1159.5 Z" fill="#496584"/>
+</g>
+<g id="edge-7-3">
+<path d="M1836.1 1341.5 L2028.3 1480.6" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1836.1 1341.5 L2028.3 1480.6" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M2039.6 1488.8 L2007.6 1485.4 L2026.3 1459.5 Z" fill="#496584"/>
+</g>
+<g id="edge-7-5">
+<path d="M1533.8 1217.9 L1409.6 1188.4" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1533.8 1217.9 L1409.6 1188.4" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1396.0 1185.1 L1426.9 1176.0 L1419.5 1207.2 Z" fill="#496584"/>
+</g>
+<g id="edge-8-2">
+<path d="M804.8 409.9 L1898.2 409.9" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M804.8 409.9 L1898.2 409.9" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1912.2 409.9 L1884.2 425.9 L1884.2 393.9 Z" fill="#496584"/>
+</g>
+<g id="edge-9-10">
+<path d="M1200.0 1684.0 L1200.0 1540.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1200.0 1684.0 L1200.0 1540.8" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1200.0 1526.8 L1216.0 1554.8 L1184.0 1554.8 Z" fill="#496584"/>
+</g>
+<g id="edge-9-11">
+<path d="M1396.0 1710.8 L1454.0 1696.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1396.0 1710.8 L1454.0 1696.0" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1467.5 1692.5 L1444.4 1715.0 L1436.4 1684.0 Z" fill="#496584"/>
+</g>
+<g id="edge-10-5">
+<path d="M1200.0 1372.8 L1200.0 1229.5" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1200.0 1372.8 L1200.0 1229.5" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1200.0 1215.5 L1216.0 1243.5 L1184.0 1243.5 Z" fill="#496584"/>
+</g>
+<g id="edge-10-7">
+<path d="M1396.0 1381.2 L1520.5 1337.7" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1396.0 1381.2 L1520.5 1337.7" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1533.8 1333.0 L1512.6 1357.4 L1502.0 1327.2 Z" fill="#496584"/>
+</g>
+<g id="edge-10-22">
+<path d="M1099.7 1372.8 L828.9 1164.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1099.7 1372.8 L828.9 1164.8" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M817.8 1156.2 L849.8 1160.6 L830.3 1186.0 Z" fill="#496584"/>
+</g>
+<g id="edge-11-10">
+<path d="M1478.3 1565.4 L1398.2 1532.1" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1478.3 1565.4 L1398.2 1532.1" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1385.3 1526.8 L1417.3 1522.7 L1405.0 1552.3 Z" fill="#496584"/>
+</g>
+<g id="edge-12-16">
+<path d="M254.0 1679.0 L254.0 1518.5" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M254.0 1679.0 L254.0 1518.5" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M254.0 1504.5 L270.0 1532.5 L238.0 1532.5 Z" fill="#496584"/>
+</g>
+<g id="edge-13-14">
+<path d="M671.3 2037.2 L709.0 1846.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M671.3 2037.2 L709.0 1846.8" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M711.7 1833.0 L722.0 1863.6 L690.6 1857.4 Z" fill="#496584"/>
+</g>
+<g id="edge-14-9">
+<path d="M923.0 1758.1 L990.0 1758.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M923.0 1758.1 L990.0 1758.8" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1004.0 1758.9 L975.8 1774.6 L976.2 1742.6 Z" fill="#496584"/>
+</g>
+<g id="edge-14-10">
+<path d="M845.9 1679.0 L1069.3 1534.4" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M845.9 1679.0 L1069.3 1534.4" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1081.1 1526.8 L1066.3 1555.4 L1048.9 1528.5 Z" fill="#496584"/>
+</g>
+<g id="edge-14-12">
+<path d="M531.0 1756.0 L464.0 1756.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M531.0 1756.0 L464.0 1756.0" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M450.0 1756.0 L478.0 1740.0 L478.0 1772.0 Z" fill="#496584"/>
+</g>
+<g id="edge-15-13">
+<path d="M713.1 2429.9 L672.4 2205.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M713.1 2429.9 L672.4 2205.0" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M670.0 2191.2 L690.7 2215.9 L659.2 2221.6 Z" fill="#496584"/>
+</g>
+<g id="edge-16-5">
+<path d="M450.0 1367.6 L990.6 1202.5" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M450.0 1367.6 L990.6 1202.5" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1004.0 1198.4 L981.9 1221.9 L972.5 1191.3 Z" fill="#496584"/>
+</g>
+<g id="edge-16-20">
+<path d="M254.0 1350.5 L254.0 1133.2" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M254.0 1350.5 L254.0 1133.2" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M254.0 1119.2 L270.0 1147.2 L238.0 1147.2 Z" fill="#496584"/>
+</g>
+<g id="edge-17-4">
+<path d="M1879.0500000000002 2529.14 Q1469 2529.14 1301 2245.7" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1292.0 2230.7 L1320.1 2246.5 L1292.7 2262.9 Z" fill="#496584"/>
+</g>
+<g id="edge-17-18">
+<path d="M1971.6 2452.1 L1811.4 2332.9" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1971.6 2452.1 L1811.4 2332.9" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1800.1 2324.6 L1832.1 2328.4 L1813.0 2354.1 Z" fill="#496584"/>
+</g>
+<g id="edge-18-4">
+<path d="M1500.6 2210.5 L1409.8 2193.3" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1500.6 2210.5 L1409.8 2193.3" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1396.0 2190.7 L1426.5 2180.2 L1420.5 2211.7 Z" fill="#496584"/>
+</g>
+<g id="edge-18-19">
+<path d="M1876.2 2170.6 L1953.5 2137.4" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1876.2 2170.6 L1953.5 2137.4" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1966.4 2131.9 L1947.0 2157.6 L1934.4 2128.2 Z" fill="#496584"/>
+</g>
+<g id="edge-19-4">
+<path d="M1950.0 2075.4 L1409.9 2131.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1950.0 2075.4 L1409.9 2131.8" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1396.0 2133.2 L1422.2 2114.4 L1425.5 2146.2 Z" fill="#496584"/>
+</g>
+<g id="edge-19-17">
+<path d="M2134.5 2131.9 L2088.6 2438.3" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M2134.5 2131.9 L2088.6 2438.3" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M2086.6 2452.1 L2074.9 2422.1 L2106.5 2426.8 Z" fill="#496584"/>
+</g>
+<g id="edge-20-8">
+<path d="M297.2 965.2 L558.7 499.1" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M297.2 965.2 L558.7 499.1" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M565.6 486.9 L565.8 519.1 L537.9 503.5 Z" fill="#496584"/>
+</g>
+<g id="edge-20-9">
+<path d="M355.3 1119.2 L1087.5 1675.5" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M355.3 1119.2 L1087.5 1675.5" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1098.7 1684.0 L1066.7 1679.8 L1086.0 1654.3 Z" fill="#496584"/>
+</g>
+<g id="edge-21-2">
+<path d="M1500.1 568.7 L1898.6 464.6" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1500.1 568.7 L1898.6 464.6" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1912.2 461.1 L1889.1 483.6 L1881.0 452.6 Z" fill="#496584"/>
+</g>
+<g id="edge-21-8">
+<path d="M1108.1 560.6 L818.2 473.1" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1108.1 560.6 L818.2 473.1" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M804.8 469.1 L836.2 461.8 L826.9 492.5 Z" fill="#496584"/>
+</g>
+<g id="edge-22-20">
+<path d="M521.5 1063.6 L464.0 1059.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M521.5 1063.6 L464.0 1059.0" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M450.0 1057.9 L479.2 1044.1 L476.6 1076.0 Z" fill="#496584"/>
+</g>
+<g id="edge-22-23">
+<path d="M712.2 1002.2 L704.9 896.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M712.2 1002.2 L704.9 896.0" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M703.9 882.1 L721.8 908.9 L689.9 911.1 Z" fill="#496584"/>
+</g>
+<g id="edge-23-5">
+<path d="M814.4 882.1 L1072.6 1053.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M814.4 882.1 L1072.6 1053.8" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1084.2 1061.5 L1052.0 1059.3 L1069.8 1032.7 Z" fill="#496584"/>
+</g>
+<g id="edge-23-21">
+<path d="M894.6 745.1 L1094.7 683.9" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M894.6 745.1 L1094.7 683.9" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1108.1 679.8 L1086.0 703.3 L1076.6 672.7 Z" fill="#496584"/>
+</g>
+<g id="skill-1">
+<rect x="1008" y="791.3599999999999" width="384" height="146" fill="#112A46" rx="19" stroke="none" stroke-width="0"/>
+<text x="1200" y="858.3599999999999" font-family="Segoe UI" font-size="42" font-weight="700" fill="#FFFFFF" text-anchor="middle">Self-evolution</text>
+<text x="1043" y="914.3599999999999" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">01</text>
+<text x="1356" y="913.3599999999999" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">9 branches</text>
+</g>
+<g id="skill-2">
+<rect x="1916.1599999999999" y="336.88" width="384" height="146" fill="#112A46" rx="19" stroke="none" stroke-width="0"/>
+<text x="2108.16" y="403.88" font-family="Segoe UI" font-size="49" font-weight="700" fill="#FFFFFF" text-anchor="middle">Requirements</text>
+<text x="1951.1599999999999" y="459.88" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">02</text>
+<text x="2264.16" y="458.88" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">3 branches</text>
+</g>
+<g id="skill-3">
+<rect x="1954" y="1492.84" width="384" height="146" fill="#112A46" rx="19" stroke="none" stroke-width="0"/>
+<text x="2146" y="1559.84" font-family="Segoe UI" font-size="39" font-weight="700" fill="#FFFFFF" text-anchor="middle">Workflow design</text>
+<text x="1989" y="1615.84" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">03</text>
+<text x="2302" y="1614.84" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">2 branches</text>
+</g>
+<g id="skill-4">
+<rect x="1008" y="2080.7" width="384" height="146" fill="#112A46" rx="19" stroke="none" stroke-width="0"/>
+<text x="1200" y="2147.7" font-family="Segoe UI" font-size="42" font-weight="700" fill="#FFFFFF" text-anchor="middle">Task execution</text>
+<text x="1043" y="2203.7" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">04</text>
+<text x="1356" y="2202.7" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">16 branches</text>
+</g>
+<g id="skill-5">
+<rect x="1008" y="1065.5300000000002" width="384" height="146" fill="#112A46" rx="19" stroke="none" stroke-width="0"/>
+<text x="1200" y="1132.5300000000002" font-family="Segoe UI" font-size="49" font-weight="700" fill="#FFFFFF" text-anchor="middle">Architecture</text>
+<text x="1043" y="1188.5300000000002" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">05</text>
+<text x="1356" y="1187.5300000000002" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">0 branches</text>
+</g>
+<g id="skill-6">
+<rect x="1537.76" y="821" width="384" height="146" fill="#006966" rx="19" stroke="none" stroke-width="0"/>
+<text x="1729.76" y="888" font-family="Segoe UI" font-size="55" font-weight="700" fill="#FFFFFF" text-anchor="middle">Research</text>
+<text x="1572.76" y="944" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">06</text>
+<text x="1885.76" y="943" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">27 branches</text>
+</g>
+<g id="skill-7">
+<rect x="1537.76" y="1191.5" width="384" height="146" fill="#006966" rx="19" stroke="none" stroke-width="0"/>
+<text x="1729.76" y="1258.5" font-family="Segoe UI" font-size="55" font-weight="700" fill="#FFFFFF" text-anchor="middle">Learning</text>
+<text x="1572.76" y="1314.5" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">07</text>
+<text x="1885.76" y="1313.5" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">3 branches</text>
+</g>
+<g id="skill-8">
+<rect x="416.75" y="336.88" width="384" height="146" fill="#006966" rx="19" stroke="none" stroke-width="0"/>
+<text x="608.75" y="403.88" font-family="Segoe UI" font-size="55" font-weight="700" fill="#FFFFFF" text-anchor="middle">Continuity</text>
+<text x="451.75" y="459.88" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">08</text>
+<text x="764.75" y="458.88" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">0 branches</text>
+</g>
+<g id="skill-9">
+<rect x="1008" y="1687.97" width="384" height="146" fill="#006966" rx="19" stroke="none" stroke-width="0"/>
+<text x="1200" y="1754.97" font-family="Segoe UI" font-size="55" font-weight="700" fill="#FFFFFF" text-anchor="middle">Capture</text>
+<text x="1043" y="1810.97" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">09</text>
+<text x="1356" y="1809.97" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">7 branches</text>
+</g>
+<g id="skill-10">
+<rect x="1008" y="1376.75" width="384" height="146" fill="#006966" rx="19" stroke="none" stroke-width="0"/>
+<text x="1200" y="1443.75" font-family="Segoe UI" font-size="55" font-weight="700" fill="#FFFFFF" text-anchor="middle">Knowledge</text>
+<text x="1043" y="1499.75" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">10</text>
+<text x="1356" y="1498.75" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">10 branches</text>
+</g>
+<g id="skill-11">
+<rect x="1471.54" y="1569.41" width="384" height="146" fill="#006966" rx="19" stroke="none" stroke-width="0"/>
+<text x="1663.54" y="1636.41" font-family="Segoe UI" font-size="42" font-weight="700" fill="#FFFFFF" text-anchor="middle">Error feedback</text>
+<text x="1506.54" y="1692.41" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">11</text>
+<text x="1819.54" y="1691.41" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">4 branches</text>
+</g>
+<g id="skill-12">
+<rect x="62" y="1683.03" width="384" height="146" fill="#964619" rx="19" stroke="none" stroke-width="0"/>
+<text x="254" y="1750.03" font-family="Segoe UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">Word layout</text>
+<text x="97" y="1806.03" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">12</text>
+<text x="410" y="1805.03" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">2 branches</text>
+</g>
+<g id="skill-13">
+<rect x="464.04999999999995" y="2041.1800000000003" width="384" height="146" fill="#964619" rx="19" stroke="none" stroke-width="0"/>
+<text x="656.05" y="2108.1800000000003" font-family="Segoe UI" font-size="55" font-weight="700" fill="#FFFFFF" text-anchor="middle">Images</text>
+<text x="499.04999999999995" y="2164.1800000000003" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">13</text>
+<text x="812.05" y="2163.1800000000003" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">14 branches</text>
+</g>
+<g id="skill-14">
+<rect x="535" y="1683.03" width="384" height="146" fill="#964619" rx="19" stroke="none" stroke-width="0"/>
+<text x="727" y="1750.03" font-family="Segoe UI" font-size="55" font-weight="700" fill="#FFFFFF" text-anchor="middle">Office CLI</text>
+<text x="570" y="1806.03" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">14</text>
+<text x="883" y="1805.03" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">12 branches</text>
+</g>
+<g id="skill-15">
+<rect x="535" y="2433.91" width="384" height="146" fill="#964619" rx="19" stroke="none" stroke-width="0"/>
+<text x="727" y="2500.91" font-family="Segoe UI" font-size="55" font-weight="700" fill="#FFFFFF" text-anchor="middle">Text style</text>
+<text x="570" y="2556.91" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">15</text>
+<text x="883" y="2555.91" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">20 branches</text>
+</g>
+<g id="skill-16">
+<rect x="62" y="1354.52" width="384" height="146" fill="#964619" rx="19" stroke="none" stroke-width="0"/>
+<text x="254" y="1421.52" font-family="Segoe UI" font-size="45" font-weight="700" fill="#FFFFFF" text-anchor="middle">File handling</text>
+<text x="97" y="1477.52" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">16</text>
+<text x="410" y="1476.52" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">0 branches</text>
+</g>
+<g id="skill-17">
+<rect x="1883.0500000000002" y="2456.14" width="384" height="146" fill="#365DA4" rx="19" stroke="none" stroke-width="0"/>
+<text x="2075.05" y="2523.14" font-family="Segoe UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">Credentials</text>
+<text x="1918.0500000000002" y="2579.14" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">17</text>
+<text x="2231.05" y="2578.14" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">4 branches</text>
+</g>
+<g id="skill-18">
+<rect x="1504.6499999999999" y="2174.5600000000004" width="384" height="146" fill="#365DA4" rx="19" stroke="none" stroke-width="0"/>
+<text x="1696.6499999999999" y="2241.5600000000004" font-family="Segoe UI" font-size="45" font-weight="700" fill="#FFFFFF" text-anchor="middle">Install tools</text>
+<text x="1539.6499999999999" y="2297.5600000000004" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">18</text>
+<text x="1852.6499999999999" y="2296.5600000000004" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">0 branches</text>
+</g>
+<g id="skill-19">
+<rect x="1954" y="1981.9" width="384" height="146" fill="#365DA4" rx="19" stroke="none" stroke-width="0"/>
+<text x="2146" y="2048.9" font-family="Segoe UI" font-size="49" font-weight="700" fill="#FFFFFF" text-anchor="middle">Environments</text>
+<text x="1989" y="2104.9" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">19</text>
+<text x="2302" y="2103.9" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">0 branches</text>
+</g>
+<g id="skill-20">
+<rect x="62" y="969.2" width="384" height="146" fill="#365DA4" rx="19" stroke="none" stroke-width="0"/>
+<text x="254" y="1036.2" font-family="Segoe UI" font-size="42" font-weight="700" fill="#FFFFFF" text-anchor="middle">Git operations</text>
+<text x="97" y="1092.2" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">20</text>
+<text x="410" y="1091.2" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">2 branches</text>
+</g>
+<g id="skill-21">
+<rect x="1112.0600000000002" y="546.83" width="384" height="146" fill="#365DA4" rx="19" stroke="none" stroke-width="0"/>
+<text x="1304.0600000000002" y="613.83" font-family="Segoe UI" font-size="45" font-weight="700" fill="#FFFFFF" text-anchor="middle">Project setup</text>
+<text x="1147.0600000000002" y="669.83" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">21</text>
+<text x="1460.0600000000002" y="668.83" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">0 branches</text>
+</g>
+<g id="skill-22">
+<rect x="525.54" y="1006.25" width="384" height="146" fill="#365DA4" rx="19" stroke="none" stroke-width="0"/>
+<text x="717.54" y="1073.25" font-family="Segoe UI" font-size="55" font-weight="700" fill="#FFFFFF" text-anchor="middle">Packaging</text>
+<text x="560.54" y="1129.25" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">22</text>
+<text x="873.54" y="1128.25" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">1 branch</text>
+</g>
+<g id="skill-23">
+<rect x="506.6199999999999" y="732.0799999999999" width="384" height="146" fill="#365DA4" rx="19" stroke="none" stroke-width="0"/>
+<text x="698.6199999999999" y="799.0799999999999" font-family="Segoe UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">Portability</text>
+<text x="541.6199999999999" y="855.0799999999999" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">23</text>
+<text x="854.6199999999999" y="854.0799999999999" font-family="Segoe UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">0 branches</text>
+</g>
+<rect x="55" y="2632" width="2290" height="3" fill="#C4D3DC" rx="0" stroke="none" stroke-width="0"/>
+<path d="M65.0 2701.0 L178.0 2701.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M65.0 2701.0 L178.0 2701.0" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M192.0 2701.0 L164.0 2717.0 L164.0 2685.0 Z" fill="#496584"/>
+<text x="220" y="2718" font-family="Segoe UI" font-size="45" font-weight="700" fill="#112A46" text-anchor="start">One way</text>
+<path d="M621.0 2701.0 L726.0 2701.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M621.0 2701.0 L726.0 2701.0" fill="none" stroke="#006A66" stroke-width="9"/>
+<path d="M740.0 2701.0 L712.0 2717.0 L712.0 2685.0 Z" fill="#006A66"/>
+<path d="M606.0 2701.0 L634.0 2685.0 L634.0 2717.0 Z" fill="#006A66"/>
+<text x="770" y="2718" font-family="Segoe UI" font-size="45" font-weight="700" fill="#112A46" text-anchor="start">Both ways</text>
+<text x="2340" y="2718" font-family="Segoe UI" font-size="43" font-weight="400" fill="#486078" text-anchor="end">Owner ID at left, on-demand count at right</text>
+</svg>

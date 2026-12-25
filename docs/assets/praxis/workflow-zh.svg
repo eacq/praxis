@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" role="img">
+<rect x="0" y="0" width="1600" height="800" rx="0" fill="#FBFAF7" stroke="none" stroke-width="3"/>
+<rect x="56" y="54" width="14" height="64" rx="7" fill="#F4A62A" stroke="none" stroke-width="3"/>
+<text x="98" y="108" font-family="Microsoft YaHei UI" font-size="66" font-weight="700" text-anchor="start" fill="#112A46">接到任务，先从哪里找方案？</text>
+<text x="1542" y="99" font-family="Segoe UI" font-size="42" font-weight="700" text-anchor="end" fill="#3B5672">PRAXIS  1.0</text>
+<rect x="1285" y="123" width="34" height="8" rx="4" fill="#F4A62A" stroke="none" stroke-width="3"/>
+<rect x="1329" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1373" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1417" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1461" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1505" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<path d="M58 161 H1542" stroke="#CEDADF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="60" y="189" width="965" height="124" rx="25" fill="#D6F2EC" stroke="none" stroke-width="3"/>
+<circle cx="120" cy="245" r="20" fill="none" stroke="#006966" stroke-width="7"/>
+<path d="M136 261 l18 18" stroke="#006966" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="190" y="268" font-family="Microsoft YaHei UI" font-size="50" font-weight="700" text-anchor="start" fill="#112A46">先查本地</text>
+<text x="482" y="266" font-family="Microsoft YaHei UI" font-size="44" font-weight="400" text-anchor="start" fill="#112A46">现有脚本与已验证经验</text>
+<path d="M1026 251 H1084" stroke="#3B5672" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M126 314 v19" stroke="#112A46" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="114,329 138,329 126,345" fill="#112A46"/>
+<rect x="60" y="347" width="965" height="124" rx="25" fill="#E2EAF2" stroke="none" stroke-width="3"/>
+<circle cx="126" cy="409" r="30" fill="none" stroke="#112A46" stroke-width="5"/>
+<path d="M96 409 h60 M126 379 q-25 30 0 60 q25 -30 0 -60" stroke="#112A46" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="190" y="426" font-family="Microsoft YaHei UI" font-size="50" font-weight="700" text-anchor="start" fill="#112A46">再查外部</text>
+<text x="482" y="424" font-family="Microsoft YaHei UI" font-size="44" font-weight="400" text-anchor="start" fill="#112A46">授权范围内的成熟方案</text>
+<path d="M1026 409 H1084" stroke="#3B5672" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M126 472 v19" stroke="#112A46" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="114,487 138,487 126,503" fill="#112A46"/>
+<rect x="60" y="505" width="965" height="124" rx="25" fill="#FFE6B6" stroke="none" stroke-width="3"/>
+<path d="M112 546 l-18 21 18 21 M140 546 l18 21 -18 21 M132 541 l-13 52" stroke="#112A46" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="190" y="584" font-family="Microsoft YaHei UI" font-size="50" font-weight="700" text-anchor="start" fill="#112A46">按需新建</text>
+<text x="482" y="582" font-family="Microsoft YaHei UI" font-size="44" font-weight="400" text-anchor="start" fill="#112A46">只补齐缺少的步骤</text>
+<path d="M1026 567 H1084" stroke="#3B5672" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1084 251 V567" stroke="#3B5672" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1084 409 H1146" stroke="#3B5672" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="1164,409 1137,393 1137,425" fill="#3B5672"/>
+<rect x="1172" y="189" width="368" height="440" rx="30" fill="#112A46" stroke="none" stroke-width="3"/>
+<circle cx="1356" cy="296" r="55" fill="none" stroke="#F4A62A" stroke-width="7"/>
+<path d="M1329 295 l20 21 39 -44" stroke="#F4A62A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1356" y="448" font-family="Microsoft YaHei UI" font-size="48" font-weight="700" text-anchor="middle" fill="#FFFFFF">执行与验收</text>
+<text x="1356" y="527" font-family="Microsoft YaHei UI" font-size="42" font-weight="400" text-anchor="middle" fill="#BBD5E6">对照目标</text>
+<path d="M1356 630 V686 Q1356 714 1328 714 H1185" stroke="#006966" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="1170,714 1197,698 1197,730" fill="#006966"/>
+<text x="787" y="732" font-family="Microsoft YaHei UI" font-size="48" font-weight="700" text-anchor="middle" fill="#006966">验证后再复用</text>
+<path d="M417 714 H57 Q27 714 27 682 V279 Q27 251 42 251" stroke="#006966" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="57,251 30,235 30,267" fill="#006966"/>
+</svg>

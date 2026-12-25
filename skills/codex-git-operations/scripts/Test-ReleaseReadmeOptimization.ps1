@@ -31,14 +31,12 @@ if (-not (Test-Path -LiteralPath $designSystemPath)) { throw "README design syst
 $designSystem = Get-Content -LiteralPath $designSystemPath -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($designSystem.owner -ne 'codex-task-execution/github-readme-presentation' -or $designSystem.visual_assets.collaboration_loop.path -ne 'docs/assets/readme-collaboration-loop.png') { throw 'README design system is incomplete or incompatible with the release audit.' }
 if ([string]::IsNullOrWhiteSpace($designSystem.in_image_text.decision_rule) -or @($designSystem.in_image_text.quality_gate).Count -lt 3) { throw 'README design system is missing its in-image-text contract.' }
-foreach ($asset in @('docs/assets/readme-collaboration-loop-labeled.png','docs/assets/readme-architecture-overview-labeled.png','docs/assets/file-organization-architecture-labeled.png','docs/assets/file-organization-concept-labeled.png','docs/assets/release-visual-highlights-labeled.png','docs/assets/codebase-memory-mcp-graph.png')) {
-    if (-not (Test-Path -LiteralPath (Join-Path $root $asset))) { throw "Release README visual asset is missing: $asset" }
-}
-$zhStart = ([char[]]@(0x4ECE,0x8FD9,0x91CC,0x5F00,0x59CB) -join '')
-$zhLoop = ([char[]]@(0x534F,0x4F5C,0x95ED,0x73AF) -join '')
+$targets = @($designSystem.readme_figures.items | ForEach-Object { $_.path })
+if (($targets -join '|') -cne ($audit.visual_decision.raster_assets -join '|')) { throw 'Release audit must list current localized README images.' }
+$zhStart = ([char[]]@(0x5148,0x8BD5,0x4E00,0x6B21,0x53EA,0x8BFB,0x67E5,0x8BE2) -join '')
 $requirements = @{
-    'README.md' = @("## $zhStart",'readme-collaboration-loop-labeled.png','docs/assets/readme-architecture-overview-labeled.png','docs/assets/file-organization-architecture-labeled.png','docs/assets/codebase-memory-mcp-graph.png');
-    'README.en.md' = @('## Start here','## How it works','readme-collaboration-loop-labeled.png','docs/assets/readme-architecture-overview-labeled.png','docs/assets/file-organization-architecture-labeled.png','docs/assets/codebase-memory-mcp-graph.png')
+    'README.md' = @("## $zhStart");
+    'README.en.md' = @('## Try a read-only lookup','## How it works')
 }
 foreach ($readme in $requirements.Keys) {
     $content = Get-Content -LiteralPath (Join-Path $root $readme) -Raw -Encoding UTF8

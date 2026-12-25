@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" role="img">
+<rect x="0" y="0" width="1600" height="800" rx="0" fill="#FBFAF7" stroke="none" stroke-width="3"/>
+<rect x="56" y="54" width="14" height="64" rx="7" fill="#F4A62A" stroke="none" stroke-width="3"/>
+<text x="98" y="108" font-family="Microsoft YaHei UI" font-size="66" font-weight="700" text-anchor="start" fill="#112A46">哪些经验可以跨项目复用？</text>
+<text x="1542" y="99" font-family="Segoe UI" font-size="42" font-weight="700" text-anchor="end" fill="#3B5672">PRAXIS  1.0</text>
+<rect x="1285" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1329" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1373" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1417" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1461" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1505" y="123" width="34" height="8" rx="4" fill="#F4A62A" stroke="none" stroke-width="3"/>
+<path d="M58 161 H1542" stroke="#CEDADF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="58" y="218" width="706" height="445" rx="37" fill="#E2EAF2" stroke="none" stroke-width="3"/>
+<rect x="837" y="218" width="705" height="445" rx="37" fill="#D6F2EC" stroke="none" stroke-width="3"/>
+<text x="406" y="312" font-family="Microsoft YaHei UI" font-size="56" font-weight="700" text-anchor="middle" fill="#112A46">留在项目内</text>
+<path d="M122 354 h568" stroke="#112A46" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="142" y="393" width="34" height="34" rx="6" fill="#112A46" stroke="none" stroke-width="3"/>
+<path d="M150 391 v-5 a9 9 0 0 1 18 0 v5" stroke="#112A46" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="210" y="424" font-family="Microsoft YaHei UI" font-size="46" font-weight="400" text-anchor="start" fill="#112A46">会话与个人资料</text>
+<rect x="142" y="481" width="34" height="34" rx="6" fill="#112A46" stroke="none" stroke-width="3"/>
+<path d="M150 479 v-5 a9 9 0 0 1 18 0 v5" stroke="#112A46" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="210" y="512" font-family="Microsoft YaHei UI" font-size="46" font-weight="400" text-anchor="start" fill="#112A46">项目特有的规则</text>
+<rect x="142" y="569" width="34" height="34" rx="6" fill="#112A46" stroke="none" stroke-width="3"/>
+<path d="M150 567 v-5 a9 9 0 0 1 18 0 v5" stroke="#112A46" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="210" y="600" font-family="Microsoft YaHei UI" font-size="46" font-weight="400" text-anchor="start" fill="#112A46">尚未验证的记录</text>
+<text x="1189" y="312" font-family="Microsoft YaHei UI" font-size="56" font-weight="700" text-anchor="middle" fill="#006966">跨项目复用前</text>
+<path d="M905 354 h568" stroke="#006966" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="938" cy="409" r="22" fill="#006966" stroke="none" stroke-width="3"/>
+<path d="M928 409 l8 8 14 -16" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="993" y="424" font-family="Microsoft YaHei UI" font-size="46" font-weight="400" text-anchor="start" fill="#006966">去除敏感信息</text>
+<circle cx="938" cy="497" r="22" fill="#006966" stroke="none" stroke-width="3"/>
+<path d="M928 497 l8 8 14 -16" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="993" y="512" font-family="Microsoft YaHei UI" font-size="46" font-weight="400" text-anchor="start" fill="#006966">独立验证适用范围</text>
+<circle cx="938" cy="585" r="22" fill="#006966" stroke="none" stroke-width="3"/>
+<path d="M928 585 l8 8 14 -16" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="993" y="600" font-family="Microsoft YaHei UI" font-size="46" font-weight="400" text-anchor="start" fill="#006966">通过归属方审核</text>
+<text x="800" y="755" font-family="Microsoft YaHei UI" font-size="48" font-weight="700" text-anchor="middle" fill="#112A46">自动归类后，用户仍可改判。</text>
+</svg>

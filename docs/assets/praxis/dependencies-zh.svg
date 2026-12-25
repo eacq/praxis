@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" role="img">
+<rect x="0" y="0" width="1600" height="800" rx="0" fill="#092339" stroke="none" stroke-width="3"/>
+<rect x="56" y="54" width="14" height="64" rx="7" fill="#F4A62A" stroke="none" stroke-width="3"/>
+<text x="98" y="108" font-family="Microsoft YaHei UI" font-size="66" font-weight="700" text-anchor="start" fill="#FFFFFF">改了检索脚本，哪些地方要复查？</text>
+<text x="1542" y="99" font-family="Segoe UI" font-size="42" font-weight="700" text-anchor="end" fill="#8AC2DB">PRAXIS  1.0</text>
+<rect x="1285" y="123" width="34" height="8" rx="4" fill="#426078" stroke="none" stroke-width="3"/>
+<rect x="1329" y="123" width="34" height="8" rx="4" fill="#426078" stroke="none" stroke-width="3"/>
+<rect x="1373" y="123" width="34" height="8" rx="4" fill="#426078" stroke="none" stroke-width="3"/>
+<rect x="1417" y="123" width="34" height="8" rx="4" fill="#F4A62A" stroke="none" stroke-width="3"/>
+<rect x="1461" y="123" width="34" height="8" rx="4" fill="#426078" stroke="none" stroke-width="3"/>
+<rect x="1505" y="123" width="34" height="8" rx="4" fill="#426078" stroke="none" stroke-width="3"/>
+<path d="M58 161 H1542" stroke="#355166" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="62" y="332" width="583" height="202" rx="31" fill="#163D52" stroke="#6FCABC" stroke-width="4"/>
+<text x="353" y="413" font-family="Microsoft YaHei UI" font-size="44" font-weight="700" text-anchor="middle" fill="#90EAD4">检索入口</text>
+<text x="353" y="482" font-family="Consolas" font-size="49" font-weight="700" text-anchor="middle" fill="#FFFFFF">solution_search.py</text>
+<path d="M890 311 H781 Q749 311 749 343 V531 Q749 563 781 563 H890" stroke="#8AC2DB" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M749 433 H684" stroke="#8AC2DB" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="654,433 681,417 681,449" fill="#8AC2DB"/>
+<circle cx="749" cy="433" r="13" fill="#F4A62A" stroke="none" stroke-width="3"/>
+<rect x="890" y="219" width="652" height="184" rx="28" fill="#163D52" stroke="none" stroke-width="3"/>
+<text x="1216" y="300" font-family="Microsoft YaHei UI" font-size="43" font-weight="700" text-anchor="middle" fill="#90EAD4">批量耗时对照</text>
+<text x="1216" y="364" font-family="Consolas" font-size="46" font-weight="700" text-anchor="middle" fill="#FFFFFF">measure_batch.py</text>
+<rect x="890" y="471" width="652" height="184" rx="28" fill="#163D52" stroke="none" stroke-width="3"/>
+<text x="1216" y="552" font-family="Microsoft YaHei UI" font-size="43" font-weight="700" text-anchor="middle" fill="#90EAD4">检索行为测试</text>
+<text x="1216" y="616" font-family="Consolas" font-size="46" font-weight="700" text-anchor="middle" fill="#FFFFFF">test_solution_search.py</text>
+<path d="M157 729 H72" stroke="#F4A62A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="52,729 79,713 79,745" fill="#F4A62A"/>
+<text x="195" y="744" font-family="Microsoft YaHei UI" font-size="45" font-weight="400" text-anchor="start" fill="#FFFFFF">箭头指向依赖项，改动后沿反方向复查调用者。</text>
+</svg>

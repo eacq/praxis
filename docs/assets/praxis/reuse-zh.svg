@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" role="img">
+<rect x="0" y="0" width="1600" height="800" rx="0" fill="#FBFAF7" stroke="none" stroke-width="3"/>
+<rect x="56" y="54" width="14" height="64" rx="7" fill="#F4A62A" stroke="none" stroke-width="3"/>
+<text x="98" y="108" font-family="Microsoft YaHei UI" font-size="66" font-weight="700" text-anchor="start" fill="#112A46">三个问题，只查两次</text>
+<text x="1542" y="99" font-family="Segoe UI" font-size="42" font-weight="700" text-anchor="end" fill="#3B5672">PRAXIS  1.0</text>
+<rect x="1285" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1329" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1373" y="123" width="34" height="8" rx="4" fill="#F4A62A" stroke="none" stroke-width="3"/>
+<rect x="1417" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1461" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1505" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<path d="M58 161 H1542" stroke="#CEDADF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="282" y="244" font-family="Microsoft YaHei UI" font-size="46" font-weight="700" text-anchor="middle" fill="#3B5672">原始顺序</text>
+<text x="800" y="244" font-family="Microsoft YaHei UI" font-size="46" font-weight="700" text-anchor="middle" fill="#3B5672">合并重复项</text>
+<text x="1318" y="244" font-family="Microsoft YaHei UI" font-size="46" font-weight="700" text-anchor="middle" fill="#3B5672">按原顺序返回</text>
+<rect x="86" y="293" width="392" height="96" rx="19" fill="#D6F2EC" stroke="none" stroke-width="3"/>
+<text x="163" y="358" font-family="Segoe UI" font-size="53" font-weight="700" text-anchor="middle" fill="#006966">A</text>
+<text x="323" y="357" font-family="Microsoft YaHei UI" font-size="45" font-weight="700" text-anchor="middle" fill="#006966">脚本化</text>
+<rect x="86" y="420" width="392" height="96" rx="19" fill="#E2EAF2" stroke="none" stroke-width="3"/>
+<text x="163" y="485" font-family="Segoe UI" font-size="53" font-weight="700" text-anchor="middle" fill="#112A46">B</text>
+<text x="323" y="484" font-family="Microsoft YaHei UI" font-size="45" font-weight="700" text-anchor="middle" fill="#112A46">查历史</text>
+<rect x="86" y="547" width="392" height="96" rx="19" fill="#D6F2EC" stroke="none" stroke-width="3"/>
+<text x="163" y="612" font-family="Segoe UI" font-size="53" font-weight="700" text-anchor="middle" fill="#006966">A</text>
+<text x="323" y="611" font-family="Microsoft YaHei UI" font-size="45" font-weight="700" text-anchor="middle" fill="#006966">脚本化</text>
+<rect x="1122" y="293" width="392" height="96" rx="19" fill="#D6F2EC" stroke="none" stroke-width="3"/>
+<text x="1199" y="358" font-family="Segoe UI" font-size="53" font-weight="700" text-anchor="middle" fill="#006966">A</text>
+<text x="1359" y="357" font-family="Microsoft YaHei UI" font-size="45" font-weight="700" text-anchor="middle" fill="#006966">脚本化</text>
+<rect x="1122" y="420" width="392" height="96" rx="19" fill="#E2EAF2" stroke="none" stroke-width="3"/>
+<text x="1199" y="485" font-family="Segoe UI" font-size="53" font-weight="700" text-anchor="middle" fill="#112A46">B</text>
+<text x="1359" y="484" font-family="Microsoft YaHei UI" font-size="45" font-weight="700" text-anchor="middle" fill="#112A46">查历史</text>
+<rect x="1122" y="547" width="392" height="96" rx="19" fill="#D6F2EC" stroke="none" stroke-width="3"/>
+<text x="1199" y="612" font-family="Segoe UI" font-size="53" font-weight="700" text-anchor="middle" fill="#006966">A</text>
+<text x="1359" y="611" font-family="Microsoft YaHei UI" font-size="45" font-weight="700" text-anchor="middle" fill="#006966">脚本化</text>
+<rect x="672" y="331" width="256" height="120" rx="24" fill="#006966" stroke="none" stroke-width="3"/>
+<text x="800" y="413" font-family="Segoe UI" font-size="64" font-weight="700" text-anchor="middle" fill="#FFFFFF">A</text>
+<rect x="672" y="485" width="256" height="120" rx="24" fill="#112A46" stroke="none" stroke-width="3"/>
+<text x="800" y="567" font-family="Segoe UI" font-size="64" font-weight="700" text-anchor="middle" fill="#FFFFFF">B</text>
+<path d="M478 341 H556 Q577 341 577 362 V574 Q577 595 556 595 H478" stroke="#006966" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M577 391 H648" stroke="#006966" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="666,391 639,375 639,407" fill="#006966"/>
+<path d="M564 468 H592" stroke="#FBFAF7" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M478 468 H610 Q632 468 632 490 V523 Q632 545 654 545" stroke="#112A46" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="669,545 642,529 642,561" fill="#112A46"/>
+<path d="M928 391 H1032 M1032 341 V595" stroke="#006966" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1032 341 H1098" stroke="#006966" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="1116,341 1089,325 1089,357" fill="#006966"/>
+<path d="M1032 595 H1098" stroke="#006966" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="1116,595 1089,579 1089,611" fill="#006966"/>
+<path d="M1021 468 H1044" stroke="#FBFAF7" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M928 545 H969 Q990 545 990 524 V489 Q990 468 1011 468 H1096" stroke="#112A46" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="1116,468 1089,452 1089,484" fill="#112A46"/>
+<text x="800" y="737" font-family="Microsoft YaHei UI" font-size="43" font-weight="700" text-anchor="end" fill="#3B5672">结果索引</text>
+<rect x="840" y="669" width="360" height="92" rx="24" fill="#FFE6B6" stroke="none" stroke-width="3"/>
+<text x="1020" y="736" font-family="Consolas" font-size="52" font-weight="700" text-anchor="middle" fill="#112A46">[0, 1, 0]</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" role="img">
+<rect x="0" y="0" width="1600" height="800" rx="0" fill="#FBFAF7" stroke="none" stroke-width="3"/>
+<rect x="56" y="54" width="14" height="64" rx="7" fill="#F4A62A" stroke="none" stroke-width="3"/>
+<text x="98" y="108" font-family="Microsoft YaHei UI" font-size="66" font-weight="700" text-anchor="start" fill="#112A46">全局更新，何时可以替换？</text>
+<text x="1542" y="99" font-family="Segoe UI" font-size="42" font-weight="700" text-anchor="end" fill="#3B5672">PRAXIS  1.0</text>
+<rect x="1285" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1329" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1373" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1417" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<rect x="1461" y="123" width="34" height="8" rx="4" fill="#F4A62A" stroke="none" stroke-width="3"/>
+<rect x="1505" y="123" width="34" height="8" rx="4" fill="#CFDCE3" stroke="none" stroke-width="3"/>
+<path d="M58 161 H1542" stroke="#CEDADF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="300" cy="330" r="82" fill="#D6F2EC" stroke="none" stroke-width="3"/>
+<rect x="256" y="295" width="65" height="65" rx="9" fill="none" stroke="#112A46" stroke-width="6"/>
+<rect x="281" y="317" width="65" height="65" rx="9" fill="#D6F2EC" stroke="#112A46" stroke-width="6"/>
+<text x="300" y="492" font-family="Microsoft YaHei UI" font-size="55" font-weight="700" text-anchor="middle" fill="#112A46">隔离副本</text>
+<text x="300" y="562" font-family="Microsoft YaHei UI" font-size="46" font-weight="400" text-anchor="middle" fill="#3B5672">保留备份</text>
+<circle cx="800" cy="330" r="82" fill="#FFE6B6" stroke="none" stroke-width="3"/>
+<circle cx="794" cy="324" r="20" fill="none" stroke="#112A46" stroke-width="7"/>
+<path d="M810 340 l18 18" stroke="#112A46" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="800" y="492" font-family="Microsoft YaHei UI" font-size="55" font-weight="700" text-anchor="middle" fill="#112A46">验证副本</text>
+<text x="800" y="562" font-family="Microsoft YaHei UI" font-size="46" font-weight="400" text-anchor="middle" fill="#3B5672">核对变更</text>
+<circle cx="1300" cy="330" r="82" fill="#D6F2EC" stroke="none" stroke-width="3"/>
+<circle cx="1300" cy="330" r="37" fill="#006966" stroke="none" stroke-width="3"/>
+<path d="M1283 330 l12 13 23 -26" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1300" y="492" font-family="Microsoft YaHei UI" font-size="55" font-weight="700" text-anchor="middle" fill="#112A46">替换</text>
+<text x="1300" y="562" font-family="Microsoft YaHei UI" font-size="46" font-weight="400" text-anchor="middle" fill="#3B5672">完整复查两轮</text>
+<path d="M395 330 H682" stroke="#112A46" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="700,330 673,314 673,346" fill="#112A46"/>
+<path d="M895 330 H1182" stroke="#006966" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="1200,330 1173,314 1173,346" fill="#006966"/>
+<text x="1045" y="288" font-family="Microsoft YaHei UI" font-size="42" font-weight="700" text-anchor="middle" fill="#006966">通过</text>
+<path d="M800 582 V597 H409 V631" stroke="#3B5672" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="10 10"/>
+<path d="M1300 582 V631" stroke="#3B5672" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="10 10"/>
+<rect x="58" y="636" width="1484" height="119" rx="25" fill="#112A46" stroke="none" stroke-width="3"/>
+<text x="409" y="711" font-family="Microsoft YaHei UI" font-size="46" font-weight="700" text-anchor="middle" fill="#FFFFFF">验证失败，保留原件</text>
+<path d="M800 661 V731" stroke="#89A9C2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1171" y="711" font-family="Microsoft YaHei UI" font-size="46" font-weight="700" text-anchor="middle" fill="#FFCD78">复查失败，按备份恢复</text>
+</svg>

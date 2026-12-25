@@ -94,6 +94,12 @@ $generated = New-Object System.Collections.Generic.List[string]
 # Keep its upstream provenance and its no-decoration-by-default decision in a
 # durable audit artifact so the release can be verified without inventing facts
 # or silently depending on third-party widgets.
+$manifest = Join-Path $root 'docs/readme-design-system.json'
+$images = @()
+if (Test-Path -LiteralPath $manifest -PathType Leaf) {
+    $design = Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json
+    $images = @($design.readme_figures.items | ForEach-Object { $_.path })
+}
 $readmeOptimization = [ordered]@{
     schema_version = 1
     version = $Version
@@ -107,7 +113,7 @@ $readmeOptimization = [ordered]@{
     evidence = [ordered]@{ release_note = $releaseNoteRelative; changed_paths = $paths; impact_areas = $areas }
     design_system = 'docs/readme-design-system.json'
     reading_order_contract = @('value proposition', 'first successful action', 'collaboration mechanism', 'architecture visual', 'channels and detailed guarantees', 'release evidence')
-    visual_decision = [ordered]@{ action = 'use-approved-raster-visual-system'; format = 'PNG'; raster_assets = @('docs/assets/readme-collaboration-loop.png','docs/assets/readme-collaboration-loop-labeled.png','docs/assets/readme-architecture-overview-labeled.png','docs/assets/file-organization-architecture-labeled.png','docs/assets/codebase-memory-mcp-graph.png'); reader_delivery_rule = 'Reader-facing Markdown uses approved PNG assets. Mermaid and SVG sources remain internal editable references and are never linked as reader-facing visuals.'; animation_policy = 'GIF generation and overwrite are opt-in: release refreshes do not modify an existing GIF unless the user explicitly requests it.'; text_policy = 'Choose text-free conceptual imagery or concise labeled/legend visuals by reader need. Architecture and transactional workflow explanations require reviewed labeled visuals; when image text is used, the design system requires unified palette, typography, language, contrast, exact-text, and clipping review.' }
+    visual_decision = [ordered]@{ action = 'use-approved-raster-visual-system'; format = 'PNG'; raster_assets = $images; reader_delivery_rule = 'Reader-facing Markdown uses approved PNG assets. Mermaid and SVG sources remain internal editable references and are never linked as reader-facing visuals.'; animation_policy = 'GIF generation and overwrite are opt-in: release refreshes do not modify an existing GIF unless the user explicitly requests it.'; text_policy = 'Choose text-free conceptual imagery or concise labeled/legend visuals by reader need. Architecture and transactional workflow explanations require reviewed labeled visuals; when image text is used, the design system requires unified palette, typography, language, contrast, exact-text, and clipping review.' }
     decisions = @(
         'Refresh both README language variants with the current release, evidence links, and impact summary.',
         'Make the release note lead with verified user-facing changes; keep visual and audit mechanics out of its primary reading path.',

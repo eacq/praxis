@@ -57,7 +57,14 @@
       "format": "PNG",
       "role": "Labeled reader-facing global architecture overview.",
       "text_mode": "labeled",
-      "exact_labels": ["ROUTE", "WORKFLOWS", "KNOWLEDGE", "VERIFY", "RELEASE", "LEARN"],
+      "exact_labels": [
+        "ROUTE",
+        "WORKFLOWS",
+        "KNOWLEDGE",
+        "VERIFY",
+        "RELEASE",
+        "LEARN"
+      ],
       "provenance": "docs/assets/readme-raster-visuals.provenance.md",
       "regenerate_when": "The architecture graph, owner relationships, labels, or shared typography and palette contract changes materially."
     },
@@ -84,7 +91,14 @@
       "format": "PNG",
       "role": "Labeled reader-facing transactional file-organization explanation.",
       "text_mode": "labeled",
-      "exact_labels": ["ISOLATE", "BACKUP", "ORGANIZE", "VALIDATE", "REPLACE", "RECOVER"],
+      "exact_labels": [
+        "ISOLATE",
+        "BACKUP",
+        "ORGANIZE",
+        "VALIDATE",
+        "REPLACE",
+        "RECOVER"
+      ],
       "provenance": "docs/assets/readme-raster-visuals.provenance.md",
       "regenerate_when": "The transactional organization, rollback topology, labels, or shared typography and palette contract changes materially."
     },
@@ -93,7 +107,12 @@
       "format": "PNG",
       "role": "Labeled reader-facing privacy-safe file-organization concept.",
       "text_mode": "labeled",
-      "exact_labels": ["COLLECT", "CLASSIFY", "PROTECT", "ARCHIVE"],
+      "exact_labels": [
+        "COLLECT",
+        "CLASSIFY",
+        "PROTECT",
+        "ARCHIVE"
+      ],
       "provenance": "docs/assets/readme-raster-visuals.provenance.md",
       "regenerate_when": "The privacy-safe organization concept, labels, or shared typography and palette contract changes materially."
     },
@@ -102,7 +121,12 @@
       "format": "PNG",
       "role": "Labeled reader-facing release visual for documentation, raster delivery, verification, and learning.",
       "text_mode": "labeled",
-      "exact_labels": ["CLARITY", "RASTER DELIVERY", "VERIFY", "LEARN"],
+      "exact_labels": [
+        "CLARITY",
+        "RASTER DELIVERY",
+        "VERIFY",
+        "LEARN"
+      ],
       "provenance": "docs/assets/readme-raster-visuals.provenance.md",
       "regenerate_when": "The release visual message, labels, or shared typography and palette contract changes materially."
     }
@@ -115,7 +139,8 @@
       "asset existence and provenance",
       "Markdown and project README validation",
       "design-system manifest update when visual decisions change"
-    ]
+    ],
+    "current_homepage": "readme_figures defines both homepages. visual_assets retains previous and release-specific artwork for other documents."
   },
   "user_facing_explanation_policy": {
     "applies_to": [
@@ -132,5 +157,143 @@
       "generated plans",
       "raw asset provenance"
     ]
+  },
+  "readme_figures": {
+    "provenance": "docs/assets/praxis/provenance.md",
+    "catalog": {
+      "owners": 23,
+      "total": 161,
+      "on_demand": 136,
+      "redirects": 2,
+      "connections": 50
+    },
+    "source": "Editable SVG, native Qt SVG export, no remote content.",
+    "style": "Use the project palette with darker teal and navy for label contrast. Use the amber accent to mark reading order. Preserve full text alternatives.",
+    "replace_when": "When the referenced behavior, catalog, callers or review rules change, compare both languages with the source, render again and review before updating hashes.",
+    "items": [
+      {
+        "topic": "network",
+        "lang": "zh",
+        "path": "docs/assets/praxis/network-zh.png",
+        "source": "docs/assets/praxis/network-zh.svg",
+        "sha256": "0f75de8e19a58bd7fb0c9710927df33e3ab84219f4c521d5628a764fd5d6a19a",
+        "source_sha256": "beb74fe2a947812fa96157d440c76268538b77faaa5fa0918948d54c1f17c08a"
+      },
+      {
+        "topic": "network",
+        "lang": "en",
+        "path": "docs/assets/praxis/network-en.png",
+        "source": "docs/assets/praxis/network-en.svg",
+        "sha256": "f09cfb697b3484390f304edbae5aa03148385391c4f2f5c9e3af4683d5f34427",
+        "source_sha256": "cbb77aefd8107920da6b3295c2f973cb0ea6000e3ea10dfb68bc720773fbaee1"
+      },
+      {
+        "topic": "workflow",
+        "lang": "zh",
+        "path": "docs/assets/praxis/workflow-zh.png",
+        "source": "docs/assets/praxis/workflow-zh.svg",
+        "sha256": "0ed9a715279afcdc1ec8acecf512e6c5e35d4470da54b2f378772e4779076aa3",
+        "source_sha256": "211b6e79caf008c0485a5f1e96826bb00c1ec569976ecc1614a741f293a44fbc"
+      },
+      {
+        "topic": "workflow",
+        "lang": "en",
+        "path": "docs/assets/praxis/workflow-en.png",
+        "source": "docs/assets/praxis/workflow-en.svg",
+        "sha256": "3cb5b5de4bd2351833fda22d2ce6cd05d67b36f05e740c4dc44028d30c31435c",
+        "source_sha256": "8783023a97df8b14663ee342045f6c4fb7020cd207f771cb74e59d8976935518"
+      },
+      {
+        "topic": "skills",
+        "lang": "zh",
+        "path": "docs/assets/praxis/skills-zh.png",
+        "source": "docs/assets/praxis/skills-zh.svg",
+        "sha256": "f40db3acb933564c513ef69851294a301df5d17f68956eace9618d257cb99f70",
+        "source_sha256": "2a3afc2cc54caa9156284753b6f7d150fc75eb77795d25e907316b7328df8e0a"
+      },
+      {
+        "topic": "skills",
+        "lang": "en",
+        "path": "docs/assets/praxis/skills-en.png",
+        "source": "docs/assets/praxis/skills-en.svg",
+        "sha256": "b72014cdf6887cb20930bb6a5744426300ae547d7b0b8a09b2faeaa13933a082",
+        "source_sha256": "3b990f512a521059c6f5d1a103868a16489ec4f3e1dc2d9fcea3c4ce7142b829"
+      },
+      {
+        "topic": "reuse",
+        "lang": "zh",
+        "path": "docs/assets/praxis/reuse-zh.png",
+        "source": "docs/assets/praxis/reuse-zh.svg",
+        "sha256": "0f730e6ecb4d296c2635b5f51d5dc0ad4e5bf5bb85fe7c796f17271a8990a079",
+        "source_sha256": "aeca809e2b4863e1d0e4360b473168276287aa1546611632d1d41a3ae4739e06"
+      },
+      {
+        "topic": "reuse",
+        "lang": "en",
+        "path": "docs/assets/praxis/reuse-en.png",
+        "source": "docs/assets/praxis/reuse-en.svg",
+        "sha256": "dc111c7a011f6c0c35f6837de473bcc6f1acdedd5281d25cb7e145cbc175792a",
+        "source_sha256": "11f2f7435533a3fdae35a0f0e2d2996a4492950a97541170d504cac70812fd33"
+      },
+      {
+        "topic": "dependencies",
+        "lang": "zh",
+        "path": "docs/assets/praxis/dependencies-zh.png",
+        "source": "docs/assets/praxis/dependencies-zh.svg",
+        "sha256": "134838c355dbb16b48cb21296bf674e1c29dd033ac9e454c7a6d6519d0c33c18",
+        "source_sha256": "e6f9ebe39be974631af8d732ff953da330a9b9f80ce167729bd89d9dd5f50b35"
+      },
+      {
+        "topic": "dependencies",
+        "lang": "en",
+        "path": "docs/assets/praxis/dependencies-en.png",
+        "source": "docs/assets/praxis/dependencies-en.svg",
+        "sha256": "9901b3ee9adad784ac976ce9cb425defa201e3da8640f81aea09d6cee362bb47",
+        "source_sha256": "46ff5ba9a722e4a5c761756a5ce0d58064a8ff0f94545c503db6f6db5ea36c42"
+      },
+      {
+        "topic": "recovery",
+        "lang": "zh",
+        "path": "docs/assets/praxis/recovery-zh.png",
+        "source": "docs/assets/praxis/recovery-zh.svg",
+        "sha256": "1c7f8c19d7b5325ed2c7cad501a93e6eb901697853d62767633ba3a8accdf3bd",
+        "source_sha256": "ae721084fbf820d3783e97ee14035b5f6b542b6da546f599c0e7142bcf079021"
+      },
+      {
+        "topic": "recovery",
+        "lang": "en",
+        "path": "docs/assets/praxis/recovery-en.png",
+        "source": "docs/assets/praxis/recovery-en.svg",
+        "sha256": "80d2903a314829e8c024b7f1578588ff2428cae26edb0a7bf1fc4c996415f1e3",
+        "source_sha256": "c5a52f369aeab865d0393143bc70ffccb8b9922973d17b67b3a28ac6bd80bd18"
+      },
+      {
+        "topic": "history",
+        "lang": "zh",
+        "path": "docs/assets/praxis/history-zh.png",
+        "source": "docs/assets/praxis/history-zh.svg",
+        "sha256": "803492122dd73f66f71b5d5990ddba35fccc9bf3ca337faec1715816a4cd61d7",
+        "source_sha256": "ac39e679f5cefeb33d082e45acb95b467618bfad88f62a9b6e4b91c7fc4850f2"
+      },
+      {
+        "topic": "history",
+        "lang": "en",
+        "path": "docs/assets/praxis/history-en.png",
+        "source": "docs/assets/praxis/history-en.svg",
+        "sha256": "8d5ce87b72f020ba5aed374360b15b242434cf24edeef804d69129d6d4e250ce",
+        "source_sha256": "f14ea02feb3e52a44004fbddbcf9568f7f0560b109c9914dc98ea1ee9c7709c3"
+      }
+    ],
+    "size_by_topic": {
+      "network": [
+        2400,
+        2770
+      ],
+      "default": [
+        1600,
+        800
+      ]
+    },
+    "registry_sha256": "1d605988675aed19042de769012f215c2a09e9b58a71bfa6a22fa3a9784b589a"
   }
 }

@@ -1,0 +1,494 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>知行 1.0 · 技能关系浏览器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f8f5;color:#112a46;font:15px/1.55 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:17px 3vw;border-bottom:1px solid #c9d7dc;background:white}
+h1{margin:0;font-size:22px;letter-spacing:.02em}header small{font-weight:bold;color:#006966;letter-spacing:.05em}button,input{color:inherit;font:inherit}button{background:white;border:1px solid #c4d5d9;border-radius:8px;padding:6px 13px;cursor:pointer}button:hover,button:focus-visible{background:#e1f4f0;border-color:#006966}input{width:100%;padding:10px 12px;border:1px solid #9db5c0;border-radius:8px;background:white}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(352px,32vw);height:calc(100dvh - 76px);min-height:520px}article,aside{overflow:auto}article{background:#fbfaf7;padding:6px 2vw 24px}aside{background:white;border-left:1px solid #d6e0e5;padding:16px 22px 42px}svg{display:block;width:100%;height:auto;min-width:620px;max-width:1190px;margin:0 auto}g[id^=skill-]{cursor:pointer}g[id^=skill-]:focus-visible rect,g[id^=skill-]:hover rect,g.picked rect{stroke:#f4a62a;stroke-width:14}g[id^=edge-]{pointer-events:none}.dim{opacity:.16}.nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.eyebrow{font-size:13px;color:#006966;font-weight:bold}h2{font-size:23px;margin:18px 0 5px}h3{font-size:16px;margin:20px 0 8px}
+p{margin:8px 0 14px}code{font:13px/1.5 Consolas,monospace;overflow-wrap:anywhere}small,.muted{color:#516a7f}
+#results{display:grid;gap:5px;margin:6px 0;max-height:34vh;overflow:auto}.route{display:block;text-align:left;width:100%;border-radius:8px;margin:5px 0;background:#f7fafc;border:1px solid #e3e9ed;padding:10px 11px}.route strong{color:#006966;font-size:15px}.route span,.route code,.route small{display:block;margin-top:2px}.route small{font-size:13px}
+.tabs{margin-top:14px;display:flex;gap:6px}.tabs button[aria-pressed=true]{background:#112a46;color:white}section{border-top:1px solid #e0e6e9;margin-top:15px}
+.branch{border-top:1px solid #e4eaee;padding:9px 0;overflow-wrap:anywhere}.branch small{font-weight:bold;color:#006966;padding-right:7px}
+a{color:#13579a}details{margin:14px 0}summary{cursor:pointer}.pair{display:grid;grid-template-columns:1fr 1fr;gap:5px}#tip{font-size:13px;margin:8px 0}#name{overflow-wrap:anywhere}.tiny{font-size:12px}
+@media(max-width:900px){header{padding:12px 16px;gap:10px}main{display:flex;flex-direction:column;height:auto}article{max-height:56svh;padding:6px 0;border-bottom:1px solid #d6e0e5}aside{overflow:visible;padding:14px 16px}svg{min-width:620px}h1{font-size:19px}header small{display:none}}
+@media print{header,.nav,aside{display:none}main,article{display:block;height:auto;overflow:visible;padding:0}svg{width:100%;min-width:0;max-height:95vh}}
+</style></head><body>
+<header><h1>知行 1.0 · 技能关系浏览器</h1><small>PRAXIS / 01</small><div class="nav"><button id="minus" aria-label="缩小">−</button><button id="fit">适配宽度</button><button id="plus" aria-label="放大">＋</button><button id="reset">显示全图</button></div></header>
+<main><article id="chart" aria-label="技能协作图，可横向滚动"><svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMin meet" viewBox="0 0 2400 2770">
+<rect x="0" y="0" preserveAspectRatio="xMidYMin meet" fill="#FBFAF7" rx="0" stroke="none" stroke-width="0"/>
+<rect x="0" y="0" width="2400" height="18" fill="#0A8F8B" rx="0" stroke="none" stroke-width="0"/>
+<text x="60" y="135" font-family="Microsoft YaHei UI" font-size="89" font-weight="700" fill="#112A46" text-anchor="start">技能协作全图</text>
+<text x="2340" y="125" font-family="Microsoft YaHei UI" font-size="46" font-weight="700" fill="#486078" text-anchor="end">23 个主技能    /    50 条交接    /    136 个按需分支</text>
+<rect x="65" y="206" width="57" height="46" fill="#112A46" rx="12" stroke="none" stroke-width="0"/>
+<text x="147" y="246" font-family="Microsoft YaHei UI" font-size="48" font-weight="700" fill="#112A46" text-anchor="start">任务控制</text>
+<rect x="647" y="206" width="57" height="46" fill="#006966" rx="12" stroke="none" stroke-width="0"/>
+<text x="729" y="246" font-family="Microsoft YaHei UI" font-size="48" font-weight="700" fill="#112A46" text-anchor="start">证据与经验</text>
+<rect x="1229" y="206" width="57" height="46" fill="#964619" rx="12" stroke="none" stroke-width="0"/>
+<text x="1311" y="246" font-family="Microsoft YaHei UI" font-size="48" font-weight="700" fill="#112A46" text-anchor="start">内容交付</text>
+<rect x="1811" y="206" width="57" height="46" fill="#365DA4" rx="12" stroke="none" stroke-width="0"/>
+<text x="1893" y="246" font-family="Microsoft YaHei UI" font-size="48" font-weight="700" fill="#112A46" text-anchor="start">工程支撑</text>
+<rect x="55" y="309" width="2290" height="3" fill="#C4D3DC" rx="0" stroke="none" stroke-width="0"/>
+<g id="edge-1-21">
+<path d="M1232.8 787.4 L1265.8 709.7" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1232.8 787.4 L1265.8 709.7" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1271.3 696.8 L1275.1 728.9 L1245.6 716.3 Z" fill="#496584"/>
+</g>
+<g id="edge-2-3">
+<path d="M2110.7 486.9 L2143.0 1474.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M2110.7 486.9 L2143.0 1474.8" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M2143.5 1488.8 L2126.6 1461.4 L2158.6 1460.3 Z" fill="#496584"/>
+</g>
+<g id="edge-2-6">
+<path d="M2038.7 498.7 L1798.6 806.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M2038.7 498.7 L1798.6 806.0" fill="none" stroke="#006A66" stroke-width="9"/>
+<path d="M1789.9 817.0 L1794.6 785.1 L1819.8 804.8 Z" fill="#006A66"/>
+<path d="M2048.0 486.9 L2043.3 518.8 L2018.1 499.1 Z" fill="#006A66"/>
+</g>
+<g id="edge-3-4">
+<path d="M2022.1 1642.8 L1335.8 2069.3" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M2022.1 1642.8 L1335.8 2069.3" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1323.9 2076.7 L1339.2 2048.3 L1356.1 2075.5 Z" fill="#496584"/>
+</g>
+<g id="edge-3-19">
+<path d="M2146.0 1642.8 L2146.0 1963.9" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M2146.0 1642.8 L2146.0 1963.9" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M2146.0 1977.9 L2130.0 1949.9 L2162.0 1949.9 Z" fill="#496584"/>
+</g>
+<g id="edge-4-9">
+<path d="M1200.0 2076.7 L1200.0 1852.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1200.0 2076.7 L1200.0 1852.0" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1200.0 1838.0 L1216.0 1866.0 L1184.0 1866.0 Z" fill="#496584"/>
+</g>
+<g id="edge-4-11">
+<path d="M1279.9 2065.6 L1584.3 1729.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1279.9 2065.6 L1584.3 1729.8" fill="none" stroke="#006A66" stroke-width="9"/>
+<path d="M1593.7 1719.4 L1586.8 1750.9 L1563.1 1729.4 Z" fill="#006A66"/>
+<path d="M1269.8 2076.7 L1276.8 2045.2 L1300.5 2066.7 Z" fill="#006A66"/>
+</g>
+<g id="edge-4-12">
+<path d="M1003.0 2070.9 L450.1 1838.5" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1003.0 2070.9 L450.1 1838.5" fill="none" stroke="#006A66" stroke-width="9"/>
+<path d="M437.2 1833.0 L469.2 1829.1 L456.8 1858.6 Z" fill="#006A66"/>
+<path d="M1016.8 2076.7 L984.8 2080.6 L997.2 2051.1 Z" fill="#006A66"/>
+</g>
+<g id="edge-4-13">
+<path d="M989.0 2138.4 L866.0 2129.4" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M989.0 2138.4 L866.0 2129.4" fill="none" stroke="#006A66" stroke-width="9"/>
+<path d="M852.0 2128.4 L881.1 2114.5 L878.8 2146.4 Z" fill="#006A66"/>
+<path d="M1004.0 2139.5 L974.9 2153.4 L977.2 2121.5 Z" fill="#006A66"/>
+</g>
+<g id="edge-4-14">
+<path d="M1096.9 2067.0 L829.3 1842.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1096.9 2067.0 L829.3 1842.0" fill="none" stroke="#006A66" stroke-width="9"/>
+<path d="M818.6 1833.0 L850.3 1838.8 L829.7 1863.3 Z" fill="#006A66"/>
+<path d="M1108.4 2076.7 L1076.7 2070.9 L1097.3 2046.4 Z" fill="#006A66"/>
+</g>
+<g id="edge-4-15">
+<path d="M1084.9 2239.7 L841.3 2421.5" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1084.9 2239.7 L841.3 2421.5" fill="none" stroke="#006A66" stroke-width="9"/>
+<path d="M830.1 2429.9 L843.0 2400.3 L862.1 2426.0 Z" fill="#006A66"/>
+<path d="M1096.9 2230.7 L1084.0 2260.3 L1064.9 2234.6 Z" fill="#006A66"/>
+</g>
+<g id="edge-5-1">
+<path d="M1200.0 1061.5 L1200.0 955.4" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1200.0 1061.5 L1200.0 955.4" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1200.0 941.4 L1216.0 969.4 L1184.0 969.4 Z" fill="#496584"/>
+</g>
+<g id="edge-6-7">
+<path d="M1729.8 971.0 L1729.8 1173.5" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1729.8 971.0 L1729.8 1173.5" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1729.8 1187.5 L1713.8 1159.5 L1745.8 1159.5 Z" fill="#496584"/>
+</g>
+<g id="edge-7-3">
+<path d="M1836.1 1341.5 L2028.3 1480.6" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1836.1 1341.5 L2028.3 1480.6" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M2039.6 1488.8 L2007.6 1485.4 L2026.3 1459.5 Z" fill="#496584"/>
+</g>
+<g id="edge-7-5">
+<path d="M1533.8 1217.9 L1409.6 1188.4" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1533.8 1217.9 L1409.6 1188.4" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1396.0 1185.1 L1426.9 1176.0 L1419.5 1207.2 Z" fill="#496584"/>
+</g>
+<g id="edge-8-2">
+<path d="M804.8 409.9 L1898.2 409.9" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M804.8 409.9 L1898.2 409.9" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1912.2 409.9 L1884.2 425.9 L1884.2 393.9 Z" fill="#496584"/>
+</g>
+<g id="edge-9-10">
+<path d="M1200.0 1684.0 L1200.0 1540.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1200.0 1684.0 L1200.0 1540.8" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1200.0 1526.8 L1216.0 1554.8 L1184.0 1554.8 Z" fill="#496584"/>
+</g>
+<g id="edge-9-11">
+<path d="M1396.0 1710.8 L1454.0 1696.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1396.0 1710.8 L1454.0 1696.0" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1467.5 1692.5 L1444.4 1715.0 L1436.4 1684.0 Z" fill="#496584"/>
+</g>
+<g id="edge-10-5">
+<path d="M1200.0 1372.8 L1200.0 1229.5" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1200.0 1372.8 L1200.0 1229.5" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1200.0 1215.5 L1216.0 1243.5 L1184.0 1243.5 Z" fill="#496584"/>
+</g>
+<g id="edge-10-7">
+<path d="M1396.0 1381.2 L1520.5 1337.7" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1396.0 1381.2 L1520.5 1337.7" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1533.8 1333.0 L1512.6 1357.4 L1502.0 1327.2 Z" fill="#496584"/>
+</g>
+<g id="edge-10-22">
+<path d="M1099.7 1372.8 L828.9 1164.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1099.7 1372.8 L828.9 1164.8" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M817.8 1156.2 L849.8 1160.6 L830.3 1186.0 Z" fill="#496584"/>
+</g>
+<g id="edge-11-10">
+<path d="M1478.3 1565.4 L1398.2 1532.1" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1478.3 1565.4 L1398.2 1532.1" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1385.3 1526.8 L1417.3 1522.7 L1405.0 1552.3 Z" fill="#496584"/>
+</g>
+<g id="edge-12-16">
+<path d="M254.0 1679.0 L254.0 1518.5" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M254.0 1679.0 L254.0 1518.5" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M254.0 1504.5 L270.0 1532.5 L238.0 1532.5 Z" fill="#496584"/>
+</g>
+<g id="edge-13-14">
+<path d="M671.3 2037.2 L709.0 1846.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M671.3 2037.2 L709.0 1846.8" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M711.7 1833.0 L722.0 1863.6 L690.6 1857.4 Z" fill="#496584"/>
+</g>
+<g id="edge-14-9">
+<path d="M923.0 1758.1 L990.0 1758.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M923.0 1758.1 L990.0 1758.8" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1004.0 1758.9 L975.8 1774.6 L976.2 1742.6 Z" fill="#496584"/>
+</g>
+<g id="edge-14-10">
+<path d="M845.9 1679.0 L1069.3 1534.4" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M845.9 1679.0 L1069.3 1534.4" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1081.1 1526.8 L1066.3 1555.4 L1048.9 1528.5 Z" fill="#496584"/>
+</g>
+<g id="edge-14-12">
+<path d="M531.0 1756.0 L464.0 1756.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M531.0 1756.0 L464.0 1756.0" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M450.0 1756.0 L478.0 1740.0 L478.0 1772.0 Z" fill="#496584"/>
+</g>
+<g id="edge-15-13">
+<path d="M713.1 2429.9 L672.4 2205.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M713.1 2429.9 L672.4 2205.0" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M670.0 2191.2 L690.7 2215.9 L659.2 2221.6 Z" fill="#496584"/>
+</g>
+<g id="edge-16-5">
+<path d="M450.0 1367.6 L990.6 1202.5" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M450.0 1367.6 L990.6 1202.5" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1004.0 1198.4 L981.9 1221.9 L972.5 1191.3 Z" fill="#496584"/>
+</g>
+<g id="edge-16-20">
+<path d="M254.0 1350.5 L254.0 1133.2" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M254.0 1350.5 L254.0 1133.2" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M254.0 1119.2 L270.0 1147.2 L238.0 1147.2 Z" fill="#496584"/>
+</g>
+<g id="edge-17-4">
+<path d="M1879.0500000000002 2529.14 Q1469 2529.14 1301 2245.7" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1292.0 2230.7 L1320.1 2246.5 L1292.7 2262.9 Z" fill="#496584"/>
+</g>
+<g id="edge-17-18">
+<path d="M1971.6 2452.1 L1811.4 2332.9" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1971.6 2452.1 L1811.4 2332.9" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1800.1 2324.6 L1832.1 2328.4 L1813.0 2354.1 Z" fill="#496584"/>
+</g>
+<g id="edge-18-4">
+<path d="M1500.6 2210.5 L1409.8 2193.3" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1500.6 2210.5 L1409.8 2193.3" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1396.0 2190.7 L1426.5 2180.2 L1420.5 2211.7 Z" fill="#496584"/>
+</g>
+<g id="edge-18-19">
+<path d="M1876.2 2170.6 L1953.5 2137.4" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1876.2 2170.6 L1953.5 2137.4" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1966.4 2131.9 L1947.0 2157.6 L1934.4 2128.2 Z" fill="#496584"/>
+</g>
+<g id="edge-19-4">
+<path d="M1950.0 2075.4 L1409.9 2131.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1950.0 2075.4 L1409.9 2131.8" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1396.0 2133.2 L1422.2 2114.4 L1425.5 2146.2 Z" fill="#496584"/>
+</g>
+<g id="edge-19-17">
+<path d="M2134.5 2131.9 L2088.6 2438.3" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M2134.5 2131.9 L2088.6 2438.3" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M2086.6 2452.1 L2074.9 2422.1 L2106.5 2426.8 Z" fill="#496584"/>
+</g>
+<g id="edge-20-8">
+<path d="M297.2 965.2 L558.7 499.1" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M297.2 965.2 L558.7 499.1" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M565.6 486.9 L565.8 519.1 L537.9 503.5 Z" fill="#496584"/>
+</g>
+<g id="edge-20-9">
+<path d="M355.3 1119.2 L1087.5 1675.5" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M355.3 1119.2 L1087.5 1675.5" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1098.7 1684.0 L1066.7 1679.8 L1086.0 1654.3 Z" fill="#496584"/>
+</g>
+<g id="edge-21-2">
+<path d="M1500.1 568.7 L1898.6 464.6" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1500.1 568.7 L1898.6 464.6" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1912.2 461.1 L1889.1 483.6 L1881.0 452.6 Z" fill="#496584"/>
+</g>
+<g id="edge-21-8">
+<path d="M1108.1 560.6 L818.2 473.1" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M1108.1 560.6 L818.2 473.1" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M804.8 469.1 L836.2 461.8 L826.9 492.5 Z" fill="#496584"/>
+</g>
+<g id="edge-22-20">
+<path d="M521.5 1063.6 L464.0 1059.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M521.5 1063.6 L464.0 1059.0" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M450.0 1057.9 L479.2 1044.1 L476.6 1076.0 Z" fill="#496584"/>
+</g>
+<g id="edge-22-23">
+<path d="M712.2 1002.2 L704.9 896.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M712.2 1002.2 L704.9 896.0" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M703.9 882.1 L721.8 908.9 L689.9 911.1 Z" fill="#496584"/>
+</g>
+<g id="edge-23-5">
+<path d="M814.4 882.1 L1072.6 1053.8" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M814.4 882.1 L1072.6 1053.8" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1084.2 1061.5 L1052.0 1059.3 L1069.8 1032.7 Z" fill="#496584"/>
+</g>
+<g id="edge-23-21">
+<path d="M894.6 745.1 L1094.7 683.9" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M894.6 745.1 L1094.7 683.9" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M1108.1 679.8 L1086.0 703.3 L1076.6 672.7 Z" fill="#496584"/>
+</g>
+<g id="skill-1">
+<rect x="1008" y="791.3599999999999" width="384" height="146" fill="#112A46" rx="19" stroke="none" stroke-width="0"/>
+<text x="1200" y="858.3599999999999" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">自我迭代</text>
+<text x="1043" y="914.3599999999999" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">01</text>
+<text x="1356" y="913.3599999999999" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">9 分支</text>
+</g>
+<g id="skill-2">
+<rect x="1916.1599999999999" y="336.88" width="384" height="146" fill="#112A46" rx="19" stroke="none" stroke-width="0"/>
+<text x="2108.16" y="403.88" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">需求定义</text>
+<text x="1951.1599999999999" y="459.88" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">02</text>
+<text x="2264.16" y="458.88" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">3 分支</text>
+</g>
+<g id="skill-3">
+<rect x="1954" y="1492.84" width="384" height="146" fill="#112A46" rx="19" stroke="none" stroke-width="0"/>
+<text x="2146" y="1559.84" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">工作流设计</text>
+<text x="1989" y="1615.84" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">03</text>
+<text x="2302" y="1614.84" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">2 分支</text>
+</g>
+<g id="skill-4">
+<rect x="1008" y="2080.7" width="384" height="146" fill="#112A46" rx="19" stroke="none" stroke-width="0"/>
+<text x="1200" y="2147.7" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">任务执行</text>
+<text x="1043" y="2203.7" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">04</text>
+<text x="1356" y="2202.7" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">16 分支</text>
+</g>
+<g id="skill-5">
+<rect x="1008" y="1065.5300000000002" width="384" height="146" fill="#112A46" rx="19" stroke="none" stroke-width="0"/>
+<text x="1200" y="1132.5300000000002" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">架构迭代</text>
+<text x="1043" y="1188.5300000000002" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">05</text>
+<text x="1356" y="1187.5300000000002" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">0 分支</text>
+</g>
+<g id="skill-6">
+<rect x="1537.76" y="821" width="384" height="146" fill="#006966" rx="19" stroke="none" stroke-width="0"/>
+<text x="1729.76" y="888" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">信息搜集</text>
+<text x="1572.76" y="944" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">06</text>
+<text x="1885.76" y="943" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">27 分支</text>
+</g>
+<g id="skill-7">
+<rect x="1537.76" y="1191.5" width="384" height="146" fill="#006966" rx="19" stroke="none" stroke-width="0"/>
+<text x="1729.76" y="1258.5" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">方法学习</text>
+<text x="1572.76" y="1314.5" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">07</text>
+<text x="1885.76" y="1313.5" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">3 分支</text>
+</g>
+<g id="skill-8">
+<rect x="416.75" y="336.88" width="384" height="146" fill="#006966" rx="19" stroke="none" stroke-width="0"/>
+<text x="608.75" y="403.88" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">对话衔接</text>
+<text x="451.75" y="459.88" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">08</text>
+<text x="764.75" y="458.88" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">0 分支</text>
+</g>
+<g id="skill-9">
+<rect x="1008" y="1687.97" width="384" height="146" fill="#006966" rx="19" stroke="none" stroke-width="0"/>
+<text x="1200" y="1754.97" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">经验提炼</text>
+<text x="1043" y="1810.97" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">09</text>
+<text x="1356" y="1809.97" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">7 分支</text>
+</g>
+<g id="skill-10">
+<rect x="1008" y="1376.75" width="384" height="146" fill="#006966" rx="19" stroke="none" stroke-width="0"/>
+<text x="1200" y="1443.75" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">知识管理</text>
+<text x="1043" y="1499.75" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">10</text>
+<text x="1356" y="1498.75" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">10 分支</text>
+</g>
+<g id="skill-11">
+<rect x="1471.54" y="1569.41" width="384" height="146" fill="#006966" rx="19" stroke="none" stroke-width="0"/>
+<text x="1663.54" y="1636.41" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">错误反馈</text>
+<text x="1506.54" y="1692.41" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">11</text>
+<text x="1819.54" y="1691.41" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">4 分支</text>
+</g>
+<g id="skill-12">
+<rect x="62" y="1683.03" width="384" height="146" fill="#964619" rx="19" stroke="none" stroke-width="0"/>
+<text x="254" y="1750.03" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">Word 精排</text>
+<text x="97" y="1806.03" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">12</text>
+<text x="410" y="1805.03" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">2 分支</text>
+</g>
+<g id="skill-13">
+<rect x="464.04999999999995" y="2041.1800000000003" width="384" height="146" fill="#964619" rx="19" stroke="none" stroke-width="0"/>
+<text x="656.05" y="2108.1800000000003" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">图像工作流</text>
+<text x="499.04999999999995" y="2164.1800000000003" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">13</text>
+<text x="812.05" y="2163.1800000000003" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">14 分支</text>
+</g>
+<g id="skill-14">
+<rect x="535" y="1683.03" width="384" height="146" fill="#964619" rx="19" stroke="none" stroke-width="0"/>
+<text x="727" y="1750.03" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">办公文档</text>
+<text x="570" y="1806.03" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">14</text>
+<text x="883" y="1805.03" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">12 分支</text>
+</g>
+<g id="skill-15">
+<rect x="535" y="2433.91" width="384" height="146" fill="#964619" rx="19" stroke="none" stroke-width="0"/>
+<text x="727" y="2500.91" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">文本风格</text>
+<text x="570" y="2556.91" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">15</text>
+<text x="883" y="2555.91" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">20 分支</text>
+</g>
+<g id="skill-16">
+<rect x="62" y="1354.52" width="384" height="146" fill="#964619" rx="19" stroke="none" stroke-width="0"/>
+<text x="254" y="1421.52" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">文件整理</text>
+<text x="97" y="1477.52" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">16</text>
+<text x="410" y="1476.52" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">0 分支</text>
+</g>
+<g id="skill-17">
+<rect x="1883.0500000000002" y="2456.14" width="384" height="146" fill="#365DA4" rx="19" stroke="none" stroke-width="0"/>
+<text x="2075.05" y="2523.14" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">凭据管理</text>
+<text x="1918.0500000000002" y="2579.14" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">17</text>
+<text x="2231.05" y="2578.14" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">4 分支</text>
+</g>
+<g id="skill-18">
+<rect x="1504.6499999999999" y="2174.5600000000004" width="384" height="146" fill="#365DA4" rx="19" stroke="none" stroke-width="0"/>
+<text x="1696.6499999999999" y="2241.5600000000004" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">工具安装</text>
+<text x="1539.6499999999999" y="2297.5600000000004" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">18</text>
+<text x="1852.6499999999999" y="2296.5600000000004" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">0 分支</text>
+</g>
+<g id="skill-19">
+<rect x="1954" y="1981.9" width="384" height="146" fill="#365DA4" rx="19" stroke="none" stroke-width="0"/>
+<text x="2146" y="2048.9" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">运行环境</text>
+<text x="1989" y="2104.9" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">19</text>
+<text x="2302" y="2103.9" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">0 分支</text>
+</g>
+<g id="skill-20">
+<rect x="62" y="969.2" width="384" height="146" fill="#365DA4" rx="19" stroke="none" stroke-width="0"/>
+<text x="254" y="1036.2" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">Git 操作</text>
+<text x="97" y="1092.2" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">20</text>
+<text x="410" y="1091.2" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">2 分支</text>
+</g>
+<g id="skill-21">
+<rect x="1112.0600000000002" y="546.83" width="384" height="146" fill="#365DA4" rx="19" stroke="none" stroke-width="0"/>
+<text x="1304.0600000000002" y="613.83" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">项目优化</text>
+<text x="1147.0600000000002" y="669.83" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">21</text>
+<text x="1460.0600000000002" y="668.83" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">0 分支</text>
+</g>
+<g id="skill-22">
+<rect x="525.54" y="1006.25" width="384" height="146" fill="#365DA4" rx="19" stroke="none" stroke-width="0"/>
+<text x="717.54" y="1073.25" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">技能封装</text>
+<text x="560.54" y="1129.25" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">22</text>
+<text x="873.54" y="1128.25" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">1 分支</text>
+</g>
+<g id="skill-23">
+<rect x="506.6199999999999" y="732.0799999999999" width="384" height="146" fill="#365DA4" rx="19" stroke="none" stroke-width="0"/>
+<text x="698.6199999999999" y="799.0799999999999" font-family="Microsoft YaHei UI" font-size="54" font-weight="700" fill="#FFFFFF" text-anchor="middle">技能迁移</text>
+<text x="541.6199999999999" y="855.0799999999999" font-family="Consolas" font-size="39" font-weight="400" fill="#FFFFFF" text-anchor="start">23</text>
+<text x="854.6199999999999" y="854.0799999999999" font-family="Microsoft YaHei UI" font-size="36" font-weight="400" fill="#FFFFFF" text-anchor="end">0 分支</text>
+</g>
+<rect x="55" y="2632" width="2290" height="3" fill="#C4D3DC" rx="0" stroke="none" stroke-width="0"/>
+<path d="M65.0 2701.0 L178.0 2701.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M65.0 2701.0 L178.0 2701.0" fill="none" stroke="#496584" stroke-width="9"/>
+<path d="M192.0 2701.0 L164.0 2717.0 L164.0 2685.0 Z" fill="#496584"/>
+<text x="220" y="2718" font-family="Microsoft YaHei UI" font-size="45" font-weight="700" fill="#112A46" text-anchor="start">单向交接</text>
+<path d="M621.0 2701.0 L726.0 2701.0" fill="none" stroke="#FBFAF7" stroke-width="29"/>
+<path d="M621.0 2701.0 L726.0 2701.0" fill="none" stroke="#006A66" stroke-width="9"/>
+<path d="M740.0 2701.0 L712.0 2717.0 L712.0 2685.0 Z" fill="#006A66"/>
+<path d="M606.0 2701.0 L634.0 2685.0 L634.0 2717.0 Z" fill="#006A66"/>
+<text x="770" y="2718" font-family="Microsoft YaHei UI" font-size="45" font-weight="700" fill="#112A46" text-anchor="start">双向交接</text>
+<text x="2340" y="2718" font-family="Microsoft YaHei UI" font-size="43" font-weight="400" fill="#486078" text-anchor="end">左下为技能编号，右下为按需分支数</text>
+</svg>
+</article>
+<aside id="panel"><input id="query" type="search" placeholder="搜技能、分支、交接内容或编号" aria-label="搜索全部技能"><div id="results" aria-live="polite"></div><p id="tip" class="muted">点击图中节点，或搜索名称。方向以所选技能为准。</p>
+<div id="info"></div>
+<section><h3>如何读图</h3><p class="muted">交接关系来自项目登记表。连线交叉处没有节点，双箭头表示两个独立的交接方向。相同能力的导入入口和上游文件分别计数，旧名称只作跳转。</p><p class="muted">离线快照 · 2026-12-25<br>查看关系不会执行技能。点击文件名会在新窗口打开公开仓库。</p></section></aside></main>
+<script>
+'use strict'
+const data={"nodes":[{"id":1,"name":"codex-self-evolution","zh":"自我迭代","en":"Self-evolution","plane":"control","x":1200,"y":864.3599999999999,"skill":"skills/codex-self-evolution/SKILL.md","branches":[{"name":"collaborative-operating-model","owner":"codex-self-evolution","role":"local","path":"skills/codex-self-evolution/subskills/collaborative-operating-model/SKILL.md","entry":"skills/codex-self-evolution/subskills/collaborative-operating-model/SKILL.md","mode":"on-demand"},{"name":"codex-self-evolution-global-iteration-gate","owner":"codex-self-evolution","role":"local","path":"skills/codex-self-evolution/subskills/global-iteration-gate/SKILL.md","entry":"skills/codex-self-evolution/subskills/global-iteration-gate/SKILL.md","mode":"on-demand"},{"name":"imported-codex-autoresearch","owner":"codex-self-evolution","role":"wrapper","path":"skills/codex-self-evolution/subskills/imported-codex-home/codex-autoresearch/SKILL.md","entry":"skills/codex-self-evolution/subskills/outcome-directed-iteration/SKILL.md","mode":"retired-pointer","source":"skills/codex-self-evolution/subskills/imported-codex-home/codex-autoresearch/upstream/SKILL.md","successor":"outcome-directed-iteration"},{"name":"codex-autoresearch","owner":"codex-self-evolution","role":"upstream","path":"skills/codex-self-evolution/subskills/imported-codex-home/codex-autoresearch/upstream/SKILL.md","entry":"skills/codex-self-evolution/subskills/outcome-directed-iteration/SKILL.md","mode":"retired-pointer","successor":"outcome-directed-iteration"},{"name":"codex-self-evolution-iteration-publication-gate","owner":"codex-self-evolution","role":"local","path":"skills/codex-self-evolution/subskills/iteration-publication-gate/SKILL.md","entry":"skills/codex-self-evolution/subskills/iteration-publication-gate/SKILL.md","mode":"on-demand"},{"name":"long-running-trajectory","owner":"codex-self-evolution","role":"local","path":"skills/codex-self-evolution/subskills/long-running-trajectory/SKILL.md","entry":"skills/codex-self-evolution/subskills/long-running-trajectory/SKILL.md","mode":"on-demand"},{"name":"codex-self-evolution-loopx-control-plane","owner":"codex-self-evolution","role":"local","path":"skills/codex-self-evolution/subskills/loopx-control-plane/SKILL.md","entry":"skills/codex-self-evolution/subskills/loopx-control-plane/SKILL.md","mode":"on-demand"},{"name":"codex-self-evolution-mcp-startup-preflight","owner":"codex-self-evolution","role":"local","path":"skills/codex-self-evolution/subskills/mcp-startup-preflight/SKILL.md","entry":"skills/codex-self-evolution/subskills/mcp-startup-preflight/SKILL.md","mode":"on-demand"},{"name":"outcome-directed-iteration","owner":"codex-self-evolution","role":"local","path":"skills/codex-self-evolution/subskills/outcome-directed-iteration/SKILL.md","entry":"skills/codex-self-evolution/subskills/outcome-directed-iteration/SKILL.md","mode":"on-demand"},{"name":"resource-economy","owner":"codex-self-evolution","role":"local","path":"skills/codex-self-evolution/subskills/resource-economy/SKILL.md","entry":"skills/codex-self-evolution/subskills/resource-economy/SKILL.md","mode":"on-demand"},{"name":"self-deep-check","owner":"codex-self-evolution","role":"local","path":"skills/codex-self-evolution/subskills/self-deep-check/SKILL.md","entry":"skills/codex-self-evolution/subskills/self-deep-check/SKILL.md","mode":"on-demand"}],"count":9},{"id":2,"name":"codex-requirement-authoring","zh":"需求定义","en":"Requirements","plane":"control","x":2108.16,"y":409.88,"skill":"skills/codex-requirement-authoring/SKILL.md","branches":[{"name":"codex-requirement-authoring-brainstorming-lite","owner":"codex-requirement-authoring","role":"local","path":"skills/codex-requirement-authoring/subskills/brainstorming-lite/SKILL.md","entry":"skills/codex-requirement-authoring/subskills/brainstorming-lite/SKILL.md","mode":"on-demand"},{"name":"codex-requirement-authoring-career-planning-agent","owner":"codex-requirement-authoring","role":"local","path":"skills/codex-requirement-authoring/subskills/career-planning-agent/SKILL.md","entry":"skills/codex-requirement-authoring/subskills/career-planning-agent/SKILL.md","mode":"on-demand"},{"name":"codex-requirement-authoring-deep-interview-lite","owner":"codex-requirement-authoring","role":"local","path":"skills/codex-requirement-authoring/subskills/deep-interview-lite/SKILL.md","entry":"skills/codex-requirement-authoring/subskills/deep-interview-lite/SKILL.md","mode":"on-demand"}],"count":3},{"id":3,"name":"codex-workflow-design","zh":"工作流设计","en":"Workflow design","plane":"control","x":2146,"y":1565.84,"skill":"skills/codex-workflow-design/SKILL.md","branches":[{"name":"codex-workflow-design-consensus-plan-lite","owner":"codex-workflow-design","role":"local","path":"skills/codex-workflow-design/subskills/consensus-plan-lite/SKILL.md","entry":"skills/codex-workflow-design/subskills/consensus-plan-lite/SKILL.md","mode":"on-demand"},{"name":"codex-workflow-design-writing-plan-lite","owner":"codex-workflow-design","role":"local","path":"skills/codex-workflow-design/subskills/writing-plan-lite/SKILL.md","entry":"skills/codex-workflow-design/subskills/writing-plan-lite/SKILL.md","mode":"on-demand"}],"count":2},{"id":4,"name":"codex-task-execution","zh":"任务执行","en":"Task execution","plane":"control","x":1200,"y":2153.7,"skill":"skills/codex-task-execution/SKILL.md","branches":[{"name":"codex-task-execution-content-production","owner":"codex-task-execution","role":"local","path":"skills/codex-task-execution/subskills/content-production/SKILL.md","entry":"skills/codex-task-execution/subskills/content-production/SKILL.md","mode":"on-demand"},{"name":"github-readme-presentation","owner":"codex-task-execution","role":"local","path":"skills/codex-task-execution/subskills/github-readme-presentation/SKILL.md","entry":"skills/codex-task-execution/subskills/github-readme-presentation/SKILL.md","mode":"on-demand"},{"name":"imported-caveman","owner":"codex-task-execution","role":"wrapper","path":"skills/codex-task-execution/subskills/imported-codex-home/caveman/SKILL.md","entry":"skills/codex-task-execution/subskills/imported-codex-home/caveman/SKILL.md","mode":"on-demand","source":"skills/codex-task-execution/subskills/imported-codex-home/caveman/upstream/SKILL.md"},{"name":"caveman","owner":"codex-task-execution","role":"upstream","path":"skills/codex-task-execution/subskills/imported-codex-home/caveman/upstream/SKILL.md","entry":"skills/codex-task-execution/subskills/imported-codex-home/caveman/SKILL.md","mode":"on-demand"},{"name":"imported-jupyter-notebook","owner":"codex-task-execution","role":"wrapper","path":"skills/codex-task-execution/subskills/imported-codex-home/jupyter-notebook/SKILL.md","entry":"skills/codex-task-execution/subskills/imported-codex-home/jupyter-notebook/SKILL.md","mode":"on-demand","source":"skills/codex-task-execution/subskills/imported-codex-home/jupyter-notebook/upstream/SKILL.md"},{"name":"jupyter-notebook","owner":"codex-task-execution","role":"upstream","path":"skills/codex-task-execution/subskills/imported-codex-home/jupyter-notebook/upstream/SKILL.md","entry":"skills/codex-task-execution/subskills/imported-codex-home/jupyter-notebook/SKILL.md","mode":"on-demand"},{"name":"imported-screenshot","owner":"codex-task-execution","role":"wrapper","path":"skills/codex-task-execution/subskills/imported-codex-home/screenshot/SKILL.md","entry":"skills/codex-task-execution/subskills/imported-codex-home/screenshot/SKILL.md","mode":"on-demand","source":"skills/codex-task-execution/subskills/imported-codex-home/screenshot/upstream/SKILL.md"},{"name":"screenshot","owner":"codex-task-execution","role":"upstream","path":"skills/codex-task-execution/subskills/imported-codex-home/screenshot/upstream/SKILL.md","entry":"skills/codex-task-execution/subskills/imported-codex-home/screenshot/SKILL.md","mode":"on-demand"},{"name":"imported-security-best-practices","owner":"codex-task-execution","role":"wrapper","path":"skills/codex-task-execution/subskills/imported-codex-home/security-best-practices/SKILL.md","entry":"skills/codex-task-execution/subskills/imported-codex-home/security-best-practices/SKILL.md","mode":"on-demand","source":"skills/codex-task-execution/subskills/imported-codex-home/security-best-practices/upstream/SKILL.md"},{"name":"security-best-practices","owner":"codex-task-execution","role":"upstream","path":"skills/codex-task-execution/subskills/imported-codex-home/security-best-practices/upstream/SKILL.md","entry":"skills/codex-task-execution/subskills/imported-codex-home/security-best-practices/SKILL.md","mode":"on-demand"},{"name":"imported-transcribe","owner":"codex-task-execution","role":"wrapper","path":"skills/codex-task-execution/subskills/imported-codex-home/transcribe/SKILL.md","entry":"skills/codex-task-execution/subskills/imported-codex-home/transcribe/SKILL.md","mode":"on-demand","source":"skills/codex-task-execution/subskills/imported-codex-home/transcribe/upstream/SKILL.md"},{"name":"transcribe","owner":"codex-task-execution","role":"upstream","path":"skills/codex-task-execution/subskills/imported-codex-home/transcribe/upstream/SKILL.md","entry":"skills/codex-task-execution/subskills/imported-codex-home/transcribe/SKILL.md","mode":"on-demand"},{"name":"imported-verification-before-completion","owner":"codex-task-execution","role":"wrapper","path":"skills/codex-task-execution/subskills/imported-codex-home/verification-before-completion/SKILL.md","entry":"skills/codex-task-execution/subskills/imported-codex-home/verification-before-completion/SKILL.md","mode":"on-demand","source":"skills/codex-task-execution/subskills/imported-codex-home/verification-before-completion/upstream/SKILL.md"},{"name":"verification-before-completion","owner":"codex-task-execution","role":"upstream","path":"skills/codex-task-execution/subskills/imported-codex-home/verification-before-completion/upstream/SKILL.md","entry":"skills/codex-task-execution/subskills/imported-codex-home/verification-before-completion/SKILL.md","mode":"on-demand"},{"name":"loopx-auto-ml-experiment","owner":"codex-task-execution","role":"local","path":"skills/codex-task-execution/subskills/loopx-auto-ml-experiment/SKILL.md","entry":"skills/codex-task-execution/subskills/loopx-auto-ml-experiment/SKILL.md","mode":"on-demand"},{"name":"codex-task-execution-persistent-completion-lite","owner":"codex-task-execution","role":"local","path":"skills/codex-task-execution/subskills/persistent-completion-lite/SKILL.md","entry":"skills/codex-task-execution/subskills/persistent-completion-lite/SKILL.md","mode":"on-demand"}],"count":16},{"id":5,"name":"codex-architecture-iteration","zh":"架构迭代","en":"Architecture","plane":"control","x":1200,"y":1138.5300000000002,"skill":"skills/codex-architecture-iteration/SKILL.md","branches":[],"count":0},{"id":6,"name":"codex-information-gathering","zh":"信息搜集","en":"Research","plane":"evidence","x":1729.76,"y":894,"skill":"skills/codex-information-gathering/SKILL.md","branches":[{"name":"codex-information-gathering-chunking-retrieval","owner":"codex-information-gathering","role":"local","path":"skills/codex-information-gathering/subskills/chunking-retrieval/SKILL.md","entry":"skills/codex-information-gathering/subskills/chunking-retrieval/SKILL.md","mode":"on-demand"},{"name":"codex-information-gathering-codebase-graph-evidence","owner":"codex-information-gathering","role":"local","path":"skills/codex-information-gathering/subskills/codebase-graph-evidence/SKILL.md","entry":"skills/codex-information-gathering/subskills/codebase-graph-evidence/SKILL.md","mode":"on-demand"},{"name":"imported-literature-search","owner":"codex-information-gathering","role":"wrapper","path":"skills/codex-information-gathering/subskills/imported-codex-home/literature-search/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/literature-search/SKILL.md","mode":"on-demand","source":"skills/codex-information-gathering/subskills/imported-codex-home/literature-search/upstream/SKILL.md"},{"name":"literature-search","owner":"codex-information-gathering","role":"upstream","path":"skills/codex-information-gathering/subskills/imported-codex-home/literature-search/upstream/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/literature-search/SKILL.md","mode":"on-demand"},{"name":"imported-nature-academic-search","owner":"codex-information-gathering","role":"wrapper","path":"skills/codex-information-gathering/subskills/imported-codex-home/nature-academic-search/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/nature-academic-search/SKILL.md","mode":"on-demand","source":"skills/codex-information-gathering/subskills/imported-codex-home/nature-academic-search/upstream/SKILL.md"},{"name":"nature-academic-search","owner":"codex-information-gathering","role":"upstream","path":"skills/codex-information-gathering/subskills/imported-codex-home/nature-academic-search/upstream/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/nature-academic-search/SKILL.md","mode":"on-demand"},{"name":"imported-nature-citation","owner":"codex-information-gathering","role":"wrapper","path":"skills/codex-information-gathering/subskills/imported-codex-home/nature-citation/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/nature-citation/SKILL.md","mode":"on-demand","source":"skills/codex-information-gathering/subskills/imported-codex-home/nature-citation/upstream/SKILL.md"},{"name":"nature-citation","owner":"codex-information-gathering","role":"upstream","path":"skills/codex-information-gathering/subskills/imported-codex-home/nature-citation/upstream/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/nature-citation/SKILL.md","mode":"on-demand"},{"name":"imported-nature-data","owner":"codex-information-gathering","role":"wrapper","path":"skills/codex-information-gathering/subskills/imported-codex-home/nature-data/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/nature-data/SKILL.md","mode":"on-demand","source":"skills/codex-information-gathering/subskills/imported-codex-home/nature-data/upstream/SKILL.md"},{"name":"nature-data","owner":"codex-information-gathering","role":"upstream","path":"skills/codex-information-gathering/subskills/imported-codex-home/nature-data/upstream/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/nature-data/SKILL.md","mode":"on-demand"},{"name":"imported-nature-downloader","owner":"codex-information-gathering","role":"wrapper","path":"skills/codex-information-gathering/subskills/imported-codex-home/nature-downloader/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/nature-downloader/SKILL.md","mode":"on-demand","source":"skills/codex-information-gathering/subskills/imported-codex-home/nature-downloader/upstream/SKILL.md"},{"name":"nature-downloader","owner":"codex-information-gathering","role":"upstream","path":"skills/codex-information-gathering/subskills/imported-codex-home/nature-downloader/upstream/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/nature-downloader/SKILL.md","mode":"on-demand"},{"name":"imported-nature-literature-pipeline","owner":"codex-information-gathering","role":"wrapper","path":"skills/codex-information-gathering/subskills/imported-codex-home/nature-literature-pipeline/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/nature-literature-pipeline/SKILL.md","mode":"on-demand","source":"skills/codex-information-gathering/subskills/imported-codex-home/nature-literature-pipeline/upstream/SKILL.md"},{"name":"nature-literature-pipeline","owner":"codex-information-gathering","role":"upstream","path":"skills/codex-information-gathering/subskills/imported-codex-home/nature-literature-pipeline/upstream/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/nature-literature-pipeline/SKILL.md","mode":"on-demand"},{"name":"imported-nature-reader","owner":"codex-information-gathering","role":"wrapper","path":"skills/codex-information-gathering/subskills/imported-codex-home/nature-reader/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/nature-reader/SKILL.md","mode":"on-demand","source":"skills/codex-information-gathering/subskills/imported-codex-home/nature-reader/upstream/SKILL.md"},{"name":"nature-reader","owner":"codex-information-gathering","role":"upstream","path":"skills/codex-information-gathering/subskills/imported-codex-home/nature-reader/upstream/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/nature-reader/SKILL.md","mode":"on-demand"},{"name":"imported-nature-ref-verifier","owner":"codex-information-gathering","role":"wrapper","path":"skills/codex-information-gathering/subskills/imported-codex-home/nature-ref-verifier/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/nature-ref-verifier/SKILL.md","mode":"on-demand","source":"skills/codex-information-gathering/subskills/imported-codex-home/nature-ref-verifier/upstream/SKILL.md"},{"name":"nature-ref-verifier","owner":"codex-information-gathering","role":"upstream","path":"skills/codex-information-gathering/subskills/imported-codex-home/nature-ref-verifier/upstream/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/nature-ref-verifier/SKILL.md","mode":"on-demand"},{"name":"imported-paper-fulltext-harvest","owner":"codex-information-gathering","role":"wrapper","path":"skills/codex-information-gathering/subskills/imported-codex-home/paper-fulltext-harvest/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/paper-fulltext-harvest/SKILL.md","mode":"on-demand","source":"skills/codex-information-gathering/subskills/imported-codex-home/paper-fulltext-harvest/upstream/SKILL.md"},{"name":"paper-fulltext-harvest","owner":"codex-information-gathering","role":"upstream","path":"skills/codex-information-gathering/subskills/imported-codex-home/paper-fulltext-harvest/upstream/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/paper-fulltext-harvest/SKILL.md","mode":"on-demand"},{"name":"imported-paper-reading","owner":"codex-information-gathering","role":"wrapper","path":"skills/codex-information-gathering/subskills/imported-codex-home/paper-reading/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/paper-reading/SKILL.md","mode":"on-demand","source":"skills/codex-information-gathering/subskills/imported-codex-home/paper-reading/upstream/SKILL.md"},{"name":"paper-reading","owner":"codex-information-gathering","role":"upstream","path":"skills/codex-information-gathering/subskills/imported-codex-home/paper-reading/upstream/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/paper-reading/SKILL.md","mode":"on-demand"},{"name":"imported-related-work-survey","owner":"codex-information-gathering","role":"wrapper","path":"skills/codex-information-gathering/subskills/imported-codex-home/related-work-survey/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/related-work-survey/SKILL.md","mode":"on-demand","source":"skills/codex-information-gathering/subskills/imported-codex-home/related-work-survey/upstream/SKILL.md"},{"name":"related-work-survey","owner":"codex-information-gathering","role":"upstream","path":"skills/codex-information-gathering/subskills/imported-codex-home/related-work-survey/upstream/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/related-work-survey/SKILL.md","mode":"on-demand"},{"name":"imported-social-media-paper-triage","owner":"codex-information-gathering","role":"wrapper","path":"skills/codex-information-gathering/subskills/imported-codex-home/social-media-paper-triage/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/social-media-paper-triage/SKILL.md","mode":"on-demand","source":"skills/codex-information-gathering/subskills/imported-codex-home/social-media-paper-triage/upstream/SKILL.md"},{"name":"social-media-paper-triage","owner":"codex-information-gathering","role":"upstream","path":"skills/codex-information-gathering/subskills/imported-codex-home/social-media-paper-triage/upstream/SKILL.md","entry":"skills/codex-information-gathering/subskills/imported-codex-home/social-media-paper-triage/SKILL.md","mode":"on-demand"},{"name":"loopx-auto-research","owner":"codex-information-gathering","role":"local","path":"skills/codex-information-gathering/subskills/loopx-auto-research/SKILL.md","entry":"skills/codex-information-gathering/subskills/loopx-auto-research/SKILL.md","mode":"on-demand"}],"count":27},{"id":7,"name":"codex-learning","zh":"方法学习","en":"Learning","plane":"evidence","x":1729.76,"y":1264.5,"skill":"skills/codex-learning/SKILL.md","branches":[{"name":"historical-learning-reconciliation","owner":"codex-learning","role":"local","path":"skills/codex-learning/subskills/historical-learning-reconciliation/SKILL.md","entry":"skills/codex-learning/subskills/historical-learning-reconciliation/SKILL.md","mode":"on-demand"},{"name":"imported-research-engineering-suite","owner":"codex-learning","role":"wrapper","path":"skills/codex-learning/subskills/imported-codex-home/research-engineering-suite/SKILL.md","entry":"skills/codex-learning/subskills/imported-codex-home/research-engineering-suite/SKILL.md","mode":"on-demand","source":"skills/codex-learning/subskills/imported-codex-home/research-engineering-suite/upstream/SKILL.md"},{"name":"research-engineering-suite","owner":"codex-learning","role":"upstream","path":"skills/codex-learning/subskills/imported-codex-home/research-engineering-suite/upstream/SKILL.md","entry":"skills/codex-learning/subskills/imported-codex-home/research-engineering-suite/SKILL.md","mode":"on-demand"}],"count":3},{"id":8,"name":"codex-conversation-continuity","zh":"对话衔接","en":"Continuity","plane":"evidence","x":608.75,"y":409.88,"skill":"skills/codex-conversation-continuity/SKILL.md","branches":[],"count":0},{"id":9,"name":"codex-experience-capture","zh":"经验提炼","en":"Capture","plane":"evidence","x":1200,"y":1760.97,"skill":"skills/codex-experience-capture/SKILL.md","branches":[{"name":"codex-experience-capture-experience-agent-access","owner":"codex-experience-capture","role":"local","path":"skills/codex-experience-capture/subskills/experience-agent-access/SKILL.md","entry":"skills/codex-experience-capture/subskills/experience-agent-access/SKILL.md","mode":"on-demand"},{"name":"codex-experience-capture-global-experience-system","owner":"codex-experience-capture","role":"local","path":"skills/codex-experience-capture/subskills/global-experience-system/SKILL.md","entry":"skills/codex-experience-capture/subskills/global-experience-system/SKILL.md","mode":"on-demand"},{"name":"codex-experience-capture-local-experience-iteration","owner":"codex-experience-capture","role":"local","path":"skills/codex-experience-capture/subskills/local-experience-iteration/SKILL.md","entry":"skills/codex-experience-capture/subskills/local-experience-iteration/SKILL.md","mode":"on-demand"},{"name":"codex-experience-capture-methodology-skill-distillation","owner":"codex-experience-capture","role":"local","path":"skills/codex-experience-capture/subskills/methodology-skill-distillation/SKILL.md","entry":"skills/codex-experience-capture/subskills/methodology-skill-distillation/SKILL.md","mode":"on-demand"},{"name":"codex-experience-capture-reverse-skill-collaboration","owner":"codex-experience-capture","role":"local","path":"skills/codex-experience-capture/subskills/reverse-skill-collaboration/SKILL.md","entry":"skills/codex-experience-capture/subskills/reverse-skill-collaboration/SKILL.md","mode":"on-demand"},{"name":"codex-experience-capture-skill-evolution-optimization","owner":"codex-experience-capture","role":"local","path":"skills/codex-experience-capture/subskills/skill-evolution-optimization/SKILL.md","entry":"skills/codex-experience-capture/subskills/skill-evolution-optimization/SKILL.md","mode":"on-demand"},{"name":"codex-experience-capture-workflow-learning","owner":"codex-experience-capture","role":"local","path":"skills/codex-experience-capture/subskills/workflow-learning/SKILL.md","entry":"skills/codex-experience-capture/subskills/workflow-learning/SKILL.md","mode":"on-demand"}],"count":7},{"id":10,"name":"codex-knowledge-system","zh":"知识管理","en":"Knowledge","plane":"evidence","x":1200,"y":1449.75,"skill":"skills/codex-knowledge-system/SKILL.md","branches":[{"name":"imported-nature-experiment-log","owner":"codex-knowledge-system","role":"wrapper","path":"skills/codex-knowledge-system/subskills/imported-codex-home/nature-experiment-log/SKILL.md","entry":"skills/codex-knowledge-system/subskills/imported-codex-home/nature-experiment-log/SKILL.md","mode":"on-demand","source":"skills/codex-knowledge-system/subskills/imported-codex-home/nature-experiment-log/upstream/SKILL.md"},{"name":"nature-experiment-log","owner":"codex-knowledge-system","role":"upstream","path":"skills/codex-knowledge-system/subskills/imported-codex-home/nature-experiment-log/upstream/SKILL.md","entry":"skills/codex-knowledge-system/subskills/imported-codex-home/nature-experiment-log/SKILL.md","mode":"on-demand"},{"name":"imported-notion-knowledge-capture","owner":"codex-knowledge-system","role":"wrapper","path":"skills/codex-knowledge-system/subskills/imported-codex-home/notion-knowledge-capture/SKILL.md","entry":"skills/codex-knowledge-system/subskills/imported-codex-home/notion-knowledge-capture/SKILL.md","mode":"on-demand","source":"skills/codex-knowledge-system/subskills/imported-codex-home/notion-knowledge-capture/upstream/SKILL.md"},{"name":"notion-knowledge-capture","owner":"codex-knowledge-system","role":"upstream","path":"skills/codex-knowledge-system/subskills/imported-codex-home/notion-knowledge-capture/upstream/SKILL.md","entry":"skills/codex-knowledge-system/subskills/imported-codex-home/notion-knowledge-capture/SKILL.md","mode":"on-demand"},{"name":"imported-notion-research-documentation","owner":"codex-knowledge-system","role":"wrapper","path":"skills/codex-knowledge-system/subskills/imported-codex-home/notion-research-documentation/SKILL.md","entry":"skills/codex-knowledge-system/subskills/imported-codex-home/notion-research-documentation/SKILL.md","mode":"on-demand","source":"skills/codex-knowledge-system/subskills/imported-codex-home/notion-research-documentation/upstream/SKILL.md"},{"name":"notion-research-documentation","owner":"codex-knowledge-system","role":"upstream","path":"skills/codex-knowledge-system/subskills/imported-codex-home/notion-research-documentation/upstream/SKILL.md","entry":"skills/codex-knowledge-system/subskills/imported-codex-home/notion-research-documentation/SKILL.md","mode":"on-demand"},{"name":"imported-zotero-management","owner":"codex-knowledge-system","role":"wrapper","path":"skills/codex-knowledge-system/subskills/imported-codex-home/zotero-management/SKILL.md","entry":"skills/codex-knowledge-system/subskills/imported-codex-home/zotero-management/SKILL.md","mode":"on-demand","source":"skills/codex-knowledge-system/subskills/imported-codex-home/zotero-management/upstream/SKILL.md"},{"name":"zotero-management","owner":"codex-knowledge-system","role":"upstream","path":"skills/codex-knowledge-system/subskills/imported-codex-home/zotero-management/upstream/SKILL.md","entry":"skills/codex-knowledge-system/subskills/imported-codex-home/zotero-management/SKILL.md","mode":"on-demand"},{"name":"codex-knowledge-system-private-public-conversion","owner":"codex-knowledge-system","role":"local","path":"skills/codex-knowledge-system/subskills/private-public-conversion/SKILL.md","entry":"skills/codex-knowledge-system/subskills/private-public-conversion/SKILL.md","mode":"on-demand"},{"name":"codex-knowledge-system-workflow-learning-record","owner":"codex-knowledge-system","role":"local","path":"skills/codex-knowledge-system/subskills/workflow-learning-record/SKILL.md","entry":"skills/codex-knowledge-system/subskills/workflow-learning-record/SKILL.md","mode":"on-demand"}],"count":10},{"id":11,"name":"codex-error-feedback","zh":"错误反馈","en":"Error feedback","plane":"evidence","x":1663.54,"y":1642.41,"skill":"skills/codex-error-feedback/SKILL.md","branches":[{"name":"codex-error-feedback-continuous-diagnosis-feedback","owner":"codex-error-feedback","role":"local","path":"skills/codex-error-feedback/subskills/continuous-diagnosis-feedback/SKILL.md","entry":"skills/codex-error-feedback/subskills/continuous-diagnosis-feedback/SKILL.md","mode":"on-demand"},{"name":"codex-error-feedback-global-inbox","owner":"codex-error-feedback","role":"local","path":"skills/codex-error-feedback/subskills/global-inbox/SKILL.md","entry":"skills/codex-error-feedback/subskills/global-inbox/SKILL.md","mode":"on-demand"},{"name":"imported-systematic-debugging","owner":"codex-error-feedback","role":"wrapper","path":"skills/codex-error-feedback/subskills/imported-codex-home/systematic-debugging/SKILL.md","entry":"skills/codex-error-feedback/subskills/imported-codex-home/systematic-debugging/SKILL.md","mode":"on-demand","source":"skills/codex-error-feedback/subskills/imported-codex-home/systematic-debugging/upstream/SKILL.md"},{"name":"systematic-debugging","owner":"codex-error-feedback","role":"upstream","path":"skills/codex-error-feedback/subskills/imported-codex-home/systematic-debugging/upstream/SKILL.md","entry":"skills/codex-error-feedback/subskills/imported-codex-home/systematic-debugging/SKILL.md","mode":"on-demand"}],"count":4},{"id":12,"name":"codex-exact-word-layout","zh":"Word 精排","en":"Word layout","plane":"capability","x":254,"y":1756.03,"skill":"skills/codex-exact-word-layout/SKILL.md","branches":[{"name":"imported-jme-word-formatting","owner":"codex-exact-word-layout","role":"wrapper","path":"skills/codex-exact-word-layout/subskills/imported-codex-home/jme-word-formatting/SKILL.md","entry":"skills/codex-exact-word-layout/subskills/imported-codex-home/jme-word-formatting/SKILL.md","mode":"on-demand","source":"skills/codex-exact-word-layout/subskills/imported-codex-home/jme-word-formatting/upstream/SKILL.md"},{"name":"jme-word-formatting","owner":"codex-exact-word-layout","role":"upstream","path":"skills/codex-exact-word-layout/subskills/imported-codex-home/jme-word-formatting/upstream/SKILL.md","entry":"skills/codex-exact-word-layout/subskills/imported-codex-home/jme-word-formatting/SKILL.md","mode":"on-demand"}],"count":2},{"id":13,"name":"codex-image-workflow","zh":"图像工作流","en":"Images","plane":"capability","x":656.05,"y":2114.1800000000003,"skill":"skills/codex-image-workflow/SKILL.md","branches":[{"name":"drawio-skill","owner":"codex-image-workflow","role":"local","path":"skills/codex-image-workflow/subskills/drawio-skill/SKILL.md","entry":"skills/codex-image-workflow/subskills/drawio-skill/SKILL.md","mode":"on-demand"},{"name":"codex-image-workflow-figure-optimization","owner":"codex-image-workflow","role":"local","path":"skills/codex-image-workflow/subskills/figure-optimization/SKILL.md","entry":"skills/codex-image-workflow/subskills/figure-optimization/SKILL.md","mode":"on-demand"},{"name":"imported-academic-figure-generation","owner":"codex-image-workflow","role":"wrapper","path":"skills/codex-image-workflow/subskills/imported-codex-home/academic-figure-generation/SKILL.md","entry":"skills/codex-image-workflow/subskills/imported-codex-home/academic-figure-generation/SKILL.md","mode":"on-demand","source":"skills/codex-image-workflow/subskills/imported-codex-home/academic-figure-generation/upstream/SKILL.md"},{"name":"academic-figure-generation","owner":"codex-image-workflow","role":"upstream","path":"skills/codex-image-workflow/subskills/imported-codex-home/academic-figure-generation/upstream/SKILL.md","entry":"skills/codex-image-workflow/subskills/imported-codex-home/academic-figure-generation/SKILL.md","mode":"on-demand"},{"name":"imported-hatch-pet","owner":"codex-image-workflow","role":"wrapper","path":"skills/codex-image-workflow/subskills/imported-codex-home/hatch-pet/SKILL.md","entry":"skills/codex-image-workflow/subskills/imported-codex-home/hatch-pet/SKILL.md","mode":"on-demand","source":"skills/codex-image-workflow/subskills/imported-codex-home/hatch-pet/upstream/SKILL.md"},{"name":"hatch-pet","owner":"codex-image-workflow","role":"upstream","path":"skills/codex-image-workflow/subskills/imported-codex-home/hatch-pet/upstream/SKILL.md","entry":"skills/codex-image-workflow/subskills/imported-codex-home/hatch-pet/SKILL.md","mode":"on-demand"},{"name":"imported-nature-figure","owner":"codex-image-workflow","role":"wrapper","path":"skills/codex-image-workflow/subskills/imported-codex-home/nature-figure/SKILL.md","entry":"skills/codex-image-workflow/subskills/imported-codex-home/nature-figure/SKILL.md","mode":"on-demand","source":"skills/codex-image-workflow/subskills/imported-codex-home/nature-figure/upstream/SKILL.md"},{"name":"nature-figure","owner":"codex-image-workflow","role":"upstream","path":"skills/codex-image-workflow/subskills/imported-codex-home/nature-figure/upstream/SKILL.md","entry":"skills/codex-image-workflow/subskills/imported-codex-home/nature-figure/SKILL.md","mode":"on-demand"},{"name":"imported-sci-me-figure-refinement","owner":"codex-image-workflow","role":"wrapper","path":"skills/codex-image-workflow/subskills/imported-codex-home/sci-me-figure-refinement/SKILL.md","entry":"skills/codex-image-workflow/subskills/imported-codex-home/sci-me-figure-refinement/SKILL.md","mode":"on-demand","source":"skills/codex-image-workflow/subskills/imported-codex-home/sci-me-figure-refinement/upstream/SKILL.md"},{"name":"sci-me-figure-refinement","owner":"codex-image-workflow","role":"upstream","path":"skills/codex-image-workflow/subskills/imported-codex-home/sci-me-figure-refinement/upstream/SKILL.md","entry":"skills/codex-image-workflow/subskills/imported-codex-home/sci-me-figure-refinement/SKILL.md","mode":"on-demand"},{"name":"scientific-illustrator","owner":"codex-image-workflow","role":"local","path":"skills/codex-image-workflow/subskills/scientific-illustrator/SKILL.md","entry":"skills/codex-image-workflow/subskills/scientific-illustrator/SKILL.md","mode":"on-demand"},{"name":"codex-image-workflow-solution-visualization","owner":"codex-image-workflow","role":"local","path":"skills/codex-image-workflow/subskills/solution-visualization/SKILL.md","entry":"skills/codex-image-workflow/subskills/solution-visualization/SKILL.md","mode":"on-demand"},{"name":"visual-design-agent","owner":"codex-image-workflow","role":"local","path":"skills/codex-image-workflow/subskills/visual-design-agent/SKILL.md","entry":"skills/codex-image-workflow/subskills/visual-design-agent/SKILL.md","mode":"on-demand"},{"name":"visual-format-selection","owner":"codex-image-workflow","role":"local","path":"skills/codex-image-workflow/subskills/visual-format-selection/SKILL.md","entry":"skills/codex-image-workflow/subskills/visual-format-selection/SKILL.md","mode":"on-demand"}],"count":14},{"id":14,"name":"codex-office-cli","zh":"办公文档","en":"Office CLI","plane":"capability","x":727,"y":1756.03,"skill":"skills/codex-office-cli/SKILL.md","branches":[{"name":"codex-office-cli-doc-parse-pipeline","owner":"codex-office-cli","role":"local","path":"skills/codex-office-cli/subskills/doc-parse-pipeline/SKILL.md","entry":"skills/codex-office-cli/subskills/doc-parse-pipeline/SKILL.md","mode":"on-demand"},{"name":"imported-guizang-ppt-skill","owner":"codex-office-cli","role":"wrapper","path":"skills/codex-office-cli/subskills/imported-codex-home/guizang-ppt-skill/SKILL.md","entry":"skills/codex-office-cli/subskills/imported-codex-home/guizang-ppt-skill/SKILL.md","mode":"on-demand","source":"skills/codex-office-cli/subskills/imported-codex-home/guizang-ppt-skill/upstream/SKILL.md"},{"name":"guizang-ppt-skill","owner":"codex-office-cli","role":"upstream","path":"skills/codex-office-cli/subskills/imported-codex-home/guizang-ppt-skill/upstream/SKILL.md","entry":"skills/codex-office-cli/subskills/imported-codex-home/guizang-ppt-skill/SKILL.md","mode":"on-demand"},{"name":"imported-nature-paper2ppt","owner":"codex-office-cli","role":"wrapper","path":"skills/codex-office-cli/subskills/imported-codex-home/nature-paper2ppt/SKILL.md","entry":"skills/codex-office-cli/subskills/imported-codex-home/nature-paper2ppt/SKILL.md","mode":"on-demand","source":"skills/codex-office-cli/subskills/imported-codex-home/nature-paper2ppt/upstream/SKILL.md"},{"name":"nature-paper2ppt","owner":"codex-office-cli","role":"upstream","path":"skills/codex-office-cli/subskills/imported-codex-home/nature-paper2ppt/upstream/SKILL.md","entry":"skills/codex-office-cli/subskills/imported-codex-home/nature-paper2ppt/SKILL.md","mode":"on-demand"},{"name":"imported-ningzimu-codex-ppt","owner":"codex-office-cli","role":"wrapper","path":"skills/codex-office-cli/subskills/imported-codex-home/ningzimu-codex-ppt/SKILL.md","entry":"skills/codex-office-cli/subskills/imported-codex-home/ningzimu-codex-ppt/SKILL.md","mode":"on-demand","source":"skills/codex-office-cli/subskills/imported-codex-home/ningzimu-codex-ppt/upstream/SKILL.md"},{"name":"codex-ppt","owner":"codex-office-cli","role":"upstream","path":"skills/codex-office-cli/subskills/imported-codex-home/ningzimu-codex-ppt/upstream/SKILL.md","entry":"skills/codex-office-cli/subskills/imported-codex-home/ningzimu-codex-ppt/SKILL.md","mode":"on-demand"},{"name":"imported-pdf","owner":"codex-office-cli","role":"wrapper","path":"skills/codex-office-cli/subskills/imported-codex-home/pdf/SKILL.md","entry":"skills/codex-office-cli/subskills/imported-codex-home/pdf/SKILL.md","mode":"on-demand","source":"skills/codex-office-cli/subskills/imported-codex-home/pdf/upstream/SKILL.md"},{"name":"pdf","owner":"codex-office-cli","role":"upstream","path":"skills/codex-office-cli/subskills/imported-codex-home/pdf/upstream/SKILL.md","entry":"skills/codex-office-cli/subskills/imported-codex-home/pdf/SKILL.md","mode":"on-demand"},{"name":"imported-ppt-generator","owner":"codex-office-cli","role":"wrapper","path":"skills/codex-office-cli/subskills/imported-codex-home/ppt-generator/SKILL.md","entry":"skills/codex-office-cli/subskills/imported-codex-home/ppt-generator/SKILL.md","mode":"on-demand","source":"skills/codex-office-cli/subskills/imported-codex-home/ppt-generator/upstream/SKILL.md"},{"name":"ppt-generator-pro","owner":"codex-office-cli","role":"upstream","path":"skills/codex-office-cli/subskills/imported-codex-home/ppt-generator/upstream/SKILL.md","entry":"skills/codex-office-cli/subskills/imported-codex-home/ppt-generator/SKILL.md","mode":"on-demand"},{"name":"codex-office-cli-ppt-deck-factory","owner":"codex-office-cli","role":"local","path":"skills/codex-office-cli/subskills/ppt-deck-factory/SKILL.md","entry":"skills/codex-office-cli/subskills/ppt-deck-factory/SKILL.md","mode":"on-demand"}],"count":12},{"id":15,"name":"codex-text-style","zh":"文本风格","en":"Text style","plane":"capability","x":727,"y":2506.91,"skill":"skills/codex-text-style/SKILL.md","branches":[{"name":"imported-chinese-academic-prose-polish","owner":"codex-text-style","role":"wrapper","path":"skills/codex-text-style/subskills/imported-codex-home/chinese-academic-prose-polish/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/chinese-academic-prose-polish/SKILL.md","mode":"on-demand","source":"skills/codex-text-style/subskills/imported-codex-home/chinese-academic-prose-polish/upstream/SKILL.md"},{"name":"chinese-academic-prose-polish","owner":"codex-text-style","role":"upstream","path":"skills/codex-text-style/subskills/imported-codex-home/chinese-academic-prose-polish/upstream/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/chinese-academic-prose-polish/SKILL.md","mode":"on-demand"},{"name":"imported-chinese-me-paper-workflow","owner":"codex-text-style","role":"wrapper","path":"skills/codex-text-style/subskills/imported-codex-home/chinese-me-paper-workflow/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/chinese-me-paper-workflow/SKILL.md","mode":"on-demand","source":"skills/codex-text-style/subskills/imported-codex-home/chinese-me-paper-workflow/upstream/SKILL.md"},{"name":"chinese-me-paper-workflow","owner":"codex-text-style","role":"upstream","path":"skills/codex-text-style/subskills/imported-codex-home/chinese-me-paper-workflow/upstream/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/chinese-me-paper-workflow/SKILL.md","mode":"on-demand"},{"name":"imported-empirical-paper-workflow","owner":"codex-text-style","role":"wrapper","path":"skills/codex-text-style/subskills/imported-codex-home/empirical-paper-workflow/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/empirical-paper-workflow/SKILL.md","mode":"on-demand","source":"skills/codex-text-style/subskills/imported-codex-home/empirical-paper-workflow/upstream/SKILL.md"},{"name":"empirical-paper-workflow","owner":"codex-text-style","role":"upstream","path":"skills/codex-text-style/subskills/imported-codex-home/empirical-paper-workflow/upstream/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/empirical-paper-workflow/SKILL.md","mode":"on-demand"},{"name":"imported-nature-paper-to-patent","owner":"codex-text-style","role":"wrapper","path":"skills/codex-text-style/subskills/imported-codex-home/nature-paper-to-patent/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/nature-paper-to-patent/SKILL.md","mode":"on-demand","source":"skills/codex-text-style/subskills/imported-codex-home/nature-paper-to-patent/upstream/SKILL.md"},{"name":"nature-paper-to-patent","owner":"codex-text-style","role":"upstream","path":"skills/codex-text-style/subskills/imported-codex-home/nature-paper-to-patent/upstream/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/nature-paper-to-patent/SKILL.md","mode":"on-demand"},{"name":"imported-nature-polishing","owner":"codex-text-style","role":"wrapper","path":"skills/codex-text-style/subskills/imported-codex-home/nature-polishing/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/nature-polishing/SKILL.md","mode":"on-demand","source":"skills/codex-text-style/subskills/imported-codex-home/nature-polishing/upstream/SKILL.md"},{"name":"nature-polishing","owner":"codex-text-style","role":"upstream","path":"skills/codex-text-style/subskills/imported-codex-home/nature-polishing/upstream/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/nature-polishing/SKILL.md","mode":"on-demand"},{"name":"imported-nature-proposal-writer","owner":"codex-text-style","role":"wrapper","path":"skills/codex-text-style/subskills/imported-codex-home/nature-proposal-writer/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/nature-proposal-writer/SKILL.md","mode":"on-demand","source":"skills/codex-text-style/subskills/imported-codex-home/nature-proposal-writer/upstream/SKILL.md"},{"name":"researchwrite","owner":"codex-text-style","role":"upstream","path":"skills/codex-text-style/subskills/imported-codex-home/nature-proposal-writer/upstream/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/nature-proposal-writer/SKILL.md","mode":"on-demand"},{"name":"imported-nature-response","owner":"codex-text-style","role":"wrapper","path":"skills/codex-text-style/subskills/imported-codex-home/nature-response/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/nature-response/SKILL.md","mode":"on-demand","source":"skills/codex-text-style/subskills/imported-codex-home/nature-response/upstream/SKILL.md"},{"name":"nature-response","owner":"codex-text-style","role":"upstream","path":"skills/codex-text-style/subskills/imported-codex-home/nature-response/upstream/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/nature-response/SKILL.md","mode":"on-demand"},{"name":"imported-nature-reviewer","owner":"codex-text-style","role":"wrapper","path":"skills/codex-text-style/subskills/imported-codex-home/nature-reviewer/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/nature-reviewer/SKILL.md","mode":"on-demand","source":"skills/codex-text-style/subskills/imported-codex-home/nature-reviewer/upstream/SKILL.md"},{"name":"nature-reviewer","owner":"codex-text-style","role":"upstream","path":"skills/codex-text-style/subskills/imported-codex-home/nature-reviewer/upstream/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/nature-reviewer/SKILL.md","mode":"on-demand"},{"name":"imported-nature-writing","owner":"codex-text-style","role":"wrapper","path":"skills/codex-text-style/subskills/imported-codex-home/nature-writing/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/nature-writing/SKILL.md","mode":"on-demand","source":"skills/codex-text-style/subskills/imported-codex-home/nature-writing/upstream/SKILL.md"},{"name":"nature-writing","owner":"codex-text-style","role":"upstream","path":"skills/codex-text-style/subskills/imported-codex-home/nature-writing/upstream/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/nature-writing/SKILL.md","mode":"on-demand"},{"name":"imported-thesis-polish","owner":"codex-text-style","role":"wrapper","path":"skills/codex-text-style/subskills/imported-codex-home/thesis-polish/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/thesis-polish/SKILL.md","mode":"on-demand","source":"skills/codex-text-style/subskills/imported-codex-home/thesis-polish/upstream/SKILL.md"},{"name":"thesis-polish","owner":"codex-text-style","role":"upstream","path":"skills/codex-text-style/subskills/imported-codex-home/thesis-polish/upstream/SKILL.md","entry":"skills/codex-text-style/subskills/imported-codex-home/thesis-polish/SKILL.md","mode":"on-demand"}],"count":20},{"id":16,"name":"codex-file-organization","zh":"文件整理","en":"File handling","plane":"capability","x":254,"y":1427.52,"skill":"skills/codex-file-organization/SKILL.md","branches":[],"count":0},{"id":17,"name":"codex-credential-management","zh":"凭据管理","en":"Credentials","plane":"platform","x":2075.05,"y":2529.14,"skill":"skills/codex-credential-management/SKILL.md","branches":[{"name":"imported-api-provider-routing","owner":"codex-credential-management","role":"wrapper","path":"skills/codex-credential-management/subskills/imported-codex-home/api-provider-routing/SKILL.md","entry":"skills/codex-credential-management/subskills/imported-codex-home/api-provider-routing/SKILL.md","mode":"on-demand","source":"skills/codex-credential-management/subskills/imported-codex-home/api-provider-routing/upstream/SKILL.md"},{"name":"api-provider-routing","owner":"codex-credential-management","role":"upstream","path":"skills/codex-credential-management/subskills/imported-codex-home/api-provider-routing/upstream/SKILL.md","entry":"skills/codex-credential-management/subskills/imported-codex-home/api-provider-routing/SKILL.md","mode":"on-demand"},{"name":"codex-credential-management-provider-routing","owner":"codex-credential-management","role":"local","path":"skills/codex-credential-management/subskills/provider-routing/SKILL.md","entry":"skills/codex-credential-management/subskills/provider-routing/SKILL.md","mode":"on-demand"},{"name":"codex-credential-management-provider-transport-proxy","owner":"codex-credential-management","role":"local","path":"skills/codex-credential-management/subskills/provider-transport-proxy/SKILL.md","entry":"skills/codex-credential-management/subskills/provider-transport-proxy/SKILL.md","mode":"on-demand"}],"count":4},{"id":18,"name":"codex-tool-installation","zh":"工具安装","en":"Install tools","plane":"platform","x":1696.6499999999999,"y":2247.5600000000004,"skill":"skills/codex-tool-installation/SKILL.md","branches":[],"count":0},{"id":19,"name":"codex-runtime-environments","zh":"运行环境","en":"Environments","plane":"platform","x":2146,"y":2054.9,"skill":"skills/codex-runtime-environments/SKILL.md","branches":[],"count":0},{"id":20,"name":"codex-git-operations","zh":"Git 操作","en":"Git operations","plane":"platform","x":254,"y":1042.2,"skill":"skills/codex-git-operations/SKILL.md","branches":[{"name":"loopx-issue-fix","owner":"codex-git-operations","role":"local","path":"skills/codex-git-operations/subskills/loopx-issue-fix/SKILL.md","entry":"skills/codex-git-operations/subskills/loopx-issue-fix/SKILL.md","mode":"on-demand"},{"name":"codex-git-operations-scoped-network-proxy","owner":"codex-git-operations","role":"local","path":"skills/codex-git-operations/subskills/scoped-network-proxy/SKILL.md","entry":"skills/codex-git-operations/subskills/scoped-network-proxy/SKILL.md","mode":"on-demand"}],"count":2},{"id":21,"name":"codex-project-optimization","zh":"项目优化","en":"Project setup","plane":"platform","x":1304.0600000000002,"y":619.83,"skill":"skills/codex-project-optimization/SKILL.md","branches":[],"count":0},{"id":22,"name":"codex-skill-packaging","zh":"技能封装","en":"Packaging","plane":"platform","x":717.54,"y":1079.25,"skill":"skills/codex-skill-packaging/SKILL.md","branches":[{"name":"local-codex-home-consolidation","owner":"codex-skill-packaging","role":"local","path":"skills/codex-skill-packaging/subskills/local-codex-home-consolidation/SKILL.md","entry":"skills/codex-skill-packaging/subskills/local-codex-home-consolidation/SKILL.md","mode":"on-demand"}],"count":1},{"id":23,"name":"codex-skill-portability","zh":"技能迁移","en":"Portability","plane":"platform","x":698.6199999999999,"y":805.0799999999999,"skill":"skills/codex-skill-portability/SKILL.md","branches":[],"count":0}],"edges":[{"a":1,"b":21,"event":"project_authority_required","artifact":"project-entry state","zh":"项目启动状态"},{"a":21,"b":8,"event":"session_context_initialized","artifact":"lifecycle scaffold","zh":"项目生命周期配置"},{"a":8,"b":2,"event":"goal_context_restored","artifact":"bounded context","zh":"任务上下文"},{"a":2,"b":6,"event":"evidence_requested","artifact":"evidence questions","zh":"待核实的问题"},{"a":6,"b":7,"event":"learning_candidate_found","artifact":"capability-gap evidence","zh":"能力缺口的证据"},{"a":7,"b":3,"event":"method_ready_for_workflow","artifact":"adapted method record","zh":"适配后的方法记录"},{"a":3,"b":19,"event":"runtime_preflight_requested","artifact":"runtime requirements","zh":"运行环境要求"},{"a":19,"b":17,"event":"credential_route_required","artifact":"runtime provider boundary","zh":"服务提供方的配置边界"},{"a":17,"b":18,"event":"missing_tool_confirmed","artifact":"redacted capability state","zh":"脱敏后的可用能力"},{"a":18,"b":4,"event":"execution_resource_ready","artifact":"installation proof","zh":"安装验证结果"},{"a":4,"b":15,"event":"text_specialist_selected","artifact":"text delivery brief","zh":"文本交付要求"},{"a":15,"b":13,"event":"visual_support_selected","artifact":"visual handoff brief","zh":"配图需求"},{"a":13,"b":14,"event":"office_assembly_selected","artifact":"visual asset and provenance","zh":"图片与来源记录"},{"a":14,"b":12,"event":"exact_layout_required","artifact":"structured office artifact","zh":"结构化办公文档"},{"a":12,"b":16,"event":"delivery_state_ready","artifact":"render-verified deliverable","zh":"经渲染核对的交付文件"},{"a":16,"b":20,"event":"git_gate_requested","artifact":"rollback-ready file state","zh":"可回退的文件状态"},{"a":20,"b":9,"event":"experience_capture_required","artifact":"Git milestone evidence","zh":"Git 里程碑证据"},{"a":9,"b":11,"event":"failure_classification_required","artifact":"unexpected-result candidate","zh":"异常结果候选"},{"a":11,"b":10,"event":"knowledge_link_requested","artifact":"verified repair lesson","zh":"已验证的修复经验"},{"a":10,"b":22,"event":"functional_packaging_requested","artifact":"governing knowledge","zh":"适用的知识规则"},{"a":22,"b":23,"event":"portability_review_requested","artifact":"validated skill package","zh":"已验证的技能包"},{"a":23,"b":5,"event":"architecture_review_requested","artifact":"portability boundary evidence","zh":"可移植范围的验证结果"},{"a":5,"b":1,"event":"save_point_returned","artifact":"verified architecture decision","zh":"已验证的架构决策"},{"a":6,"b":2,"event":"requirements_grounded","artifact":"ranked evidence bundle","zh":"按相关性排序的证据"},{"a":2,"b":3,"event":"workflow_ready","artifact":"normalized requirement brief","zh":"整理后的需求说明"},{"a":3,"b":4,"event":"execution_ready","artifact":"owner handoff chain","zh":"各技能的交接顺序"},{"a":4,"b":13,"event":"image_specialist_selected","artifact":"visual delivery brief","zh":"图像交付要求"},{"a":4,"b":14,"event":"office_specialist_selected","artifact":"office operation brief or document parse request","zh":"办公操作或解析请求"},{"a":4,"b":12,"event":"word_layout_specialist_selected","artifact":"exact-layout brief","zh":"精确排版要求"},{"a":4,"b":11,"event":"error_feedback_required","artifact":"failed proving check","zh":"失败的验证项"},{"a":11,"b":4,"event":"retest_requested","artifact":"verified repair path","zh":"已验证的修复路径"},{"a":15,"b":4,"event":"specialist_result_returned","artifact":"constraint-preserving revision","zh":"保留约束的修订稿"},{"a":13,"b":4,"event":"specialist_result_returned","artifact":"verified visual asset","zh":"已核对的图片"},{"a":14,"b":4,"event":"specialist_result_returned","artifact":"validated Office artifact or Document/Chunk parse record","zh":"已验证的办公文件或解析记录"},{"a":14,"b":10,"event":"knowledge_intake_ready","artifact":"validated Document/Chunk parse record","zh":"已核对的文档和分块记录"},{"a":14,"b":9,"event":"parse_experience_observed","artifact":"document parse validation result","zh":"文档解析验证结果"},{"a":12,"b":4,"event":"specialist_result_returned","artifact":"render-verified DOCX","zh":"经渲染核对的 DOCX"},{"a":4,"b":9,"event":"outcome_observed","artifact":"verified deliverable evidence","zh":"已验证的交付证据"},{"a":9,"b":10,"event":"durable_knowledge_requested","artifact":"verified experience","zh":"已验证的经验"},{"a":10,"b":7,"event":"next_learning_snapshot","artifact":"known-method context","zh":"现有方法背景"},{"a":10,"b":5,"event":"owner_economy_review","artifact":"linked topology evidence","zh":"知识关联的结构证据"},{"a":7,"b":5,"event":"adaptation_review","artifact":"owner-fit comparison","zh":"技能归属对照"},{"a":19,"b":4,"event":"runtime_ready","artifact":"environment proof","zh":"运行环境验证结果"},{"a":17,"b":4,"event":"provider_ready","artifact":"redacted provider route","zh":"脱敏后的服务调用路径"},{"a":18,"b":19,"event":"runtime_integration_required","artifact":"installed executable boundary","zh":"已安装的可执行文件及其使用范围"},{"a":16,"b":5,"event":"structure_verified","artifact":"replacement and rollback proof","zh":"替换与恢复结果"},{"a":20,"b":8,"event":"task_route_checkpointed","artifact":"repository checkpoint","zh":"仓库检查点"},{"a":21,"b":2,"event":"requirements_refresh_requested","artifact":"project requirements surface","zh":"项目需求说明"},{"a":22,"b":20,"event":"publication_scope_ready","artifact":"validated discovery interface","zh":"经验证的技能发现入口"},{"a":23,"b":21,"event":"target_project_initialization","artifact":"first-use profile","zh":"首次使用配置"}]}
+const {nodes,edges}=data, $=id=>document.getElementById(id), chart=$('chart'), svg=chart.querySelector('svg'), q=$('query'), panel=$('panel'), info=$('info')
+let current=0, direction='all', zoom=1
+const num=i=>('0'+i).slice(-2)
+const label=n=>num(n.id)+'  '+n.zh
+const item=(tag,txt,cls='')=>{const el=document.createElement(tag);el.textContent=txt;el.className=cls;return el}
+const go=(n,cls='route')=>{const b=item('button','',cls);b.append(item('strong',label(n)));b.onclick=()=>pick(n.id,true);return b}
+const link=(txt,path)=>{const a=item('a',txt);a.href='https://github.com/eacq/codex-operating-architecture/blob/main/'+path.split('/').map(encodeURIComponent).join('/');a.target='_blank';a.rel='noopener noreferrer';return a}
+const kind={local:'本地',wrapper:'导入入口',upstream:'上游文件'}
+const ids=nodes.map(n=>n.id)
+function display(){
+ const visible=edges.filter(e=>!current||(direction!=='in'&&e.a===current)||(direction!=='out'&&e.b===current))
+ const active=new Set([current,...visible.flatMap(e=>[e.a,e.b])])
+ for(const i of ids){
+  const g=$('skill-'+i)
+  g.classList.toggle('dim',!active.has(i));g.classList.toggle('picked',current===i);g.setAttribute('aria-pressed',String(current===i))
+ }
+ for(const g of svg.querySelectorAll('g[id^="edge-"]')){
+  const [,a,b]=g.id.split('-').map(Number)
+  const match=visible.filter(e=>e.a===a&&e.b===b||e.a===b&&e.b===a)
+  g.classList.toggle('dim',!match.length)
+  const paths=g.querySelectorAll('path')
+  if(paths.length===4){
+   paths[2].style.visibility=match.length===1&&match[0].a!==a?'hidden':''
+   paths[3].style.visibility=match.length===1&&match[0].a!==b?'hidden':''
+  }
+ }
+ info.replaceChildren()
+ if(!current){
+   info.append(item('h2','从哪个技能开始？'),item('p','23 个主技能 · 50 条交接 · 136 个按需分支 · 2 个旧名跳转','muted'))
+   const grid=item('div','','pair');for(const n of nodes)grid.append(go(n));info.append(grid);return
+ }
+ const owner=nodes[current-1]
+ info.append(item('h2',label(owner)))
+ const h=link(owner.name,owner.skill);h.id='name';info.append(h)
+ const incoming=edges.filter(e=>e.b===current), outgoing=edges.filter(e=>e.a===current)
+ const tabs=item('div','','tabs')
+ for(const [key,name] of [['all','全部'],['in','接收 '+incoming.length],['out','交出 '+outgoing.length]]){
+   const b=item('button',name);b.setAttribute('aria-pressed',String(direction===key));b.onclick=()=>{direction=key;display()};tabs.append(b)
+ }
+ info.append(tabs)
+ for(const [key,list,title] of [['in',incoming,'接收自'],['out',outgoing,'交给']]){
+   if(direction!=='all'&&direction!==key)continue
+   info.append(item('h3',title))
+   for(const e of list){
+    const other=nodes[(e.a===current?e.b:e.a)-1]
+    const b=go(other);b.append(item('span',e.zh),item('code',e.event,'muted'));info.append(b)
+   }
+ }
+ info.append(item('h3','按需分支 '+owner.count))
+ for(const row of owner.branches){
+  const d=item('div','','branch')
+  d.append(item('small',row.successor?'旧名跳转':kind[row.role]),link(row.name,row.path))
+  if(row.path!==row.entry){d.append(item('span',' → '),link(row.successor||'实际入口',row.entry))}
+  info.append(d)
+ }
+ if(!owner.branches.length)info.append(item('p','直接使用主技能。','muted'))
+}
+function pick(id,reveal=false){
+ current=id;direction='all';q.value='';$('results').replaceChildren();display();panel.scrollTop=0
+ if(id&&reveal){
+  const node=$('skill-'+id).getBoundingClientRect(),view=chart.getBoundingClientRect()
+  chart.scrollBy({left:node.left+node.width/2-view.left-view.width/2,top:node.top+node.height/2-view.top-view.height/2})
+ }
+}
+function search(){
+ const key=q.value.trim().toLowerCase();const list=$('results');list.replaceChildren();if(!key)return
+ for(const n of nodes){
+   const match=[num(n.id),n.zh,n.name,n.en,...n.branches.map(j=>j.name),...edges.filter(e=>e.a===n.id||e.b===n.id).flatMap(e=>[e.artifact,e.event,e.zh])].filter(z=>z.toLowerCase().includes(key))
+   if(match.length){const b=go(n);b.append(item('small',match.slice(0,3).join(' · ')));list.append(b)}
+ }
+ if(!list.childElementCount)list.append(item('p','没有匹配项，请试试其他名称。'))
+}
+for(const n of nodes){
+ const g=$('skill-'+n.id);g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',label(n))
+ g.onclick=()=>pick(n.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n.id)}}
+}
+function scale(k){zoom=Math.max(1,Math.min(k,3));svg.style.width=(zoom*100)+'%';svg.style.maxWidth=zoom===1?'1190px':'none'}
+$('minus').onclick=()=>scale(zoom-.25);$('plus').onclick=()=>scale(zoom+.25);$('fit').onclick=()=>scale(1)
+$('reset').onclick=()=>{pick(0);scale(1);chart.scrollTo(0,0)}
+q.oninput=search;q.onkeydown=e=>{if(e.key==='Enter')$('results').querySelector('button')?.click();if(e.key==='Escape'){q.value='';search()}}
+display()
+</script></body></html>

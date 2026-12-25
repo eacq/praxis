@@ -15,6 +15,47 @@ if ([string]::IsNullOrWhiteSpace($designSystem.in_image_text.decision_rule) -or
     throw 'Reader-facing visual delivery requires a complete in-image-text contract in the README design system.'
 }
 
+# Bind the displayed language, order and bytes to the reviewed diagram sources.
+$gallery = $designSystem.readme_figures
+$topics = @('network','workflow','skills','reuse','dependencies','recovery','history')
+if (@($gallery.items).Count -ne 2 * $topics.Count -or
+    -not (Test-Path -LiteralPath (Join-Path $root $gallery.provenance) -PathType Leaf)) {
+    throw 'Missing README figure inventory or provenance.'
+}
+$registry = [IO.File]::ReadAllText((Join-Path $root 'config/agent-owner-connections.json')).Replace([string][char]13 + [char]10, [string][char]10)
+$digest = [Security.Cryptography.SHA256]::Create()
+try { $registryHash = [BitConverter]::ToString($digest.ComputeHash([Text.Encoding]::UTF8.GetBytes($registry))).Replace('-','') }
+finally { $digest.Dispose() }
+if ($registryHash -ne $gallery.registry_sha256) { throw 'Recheck the skill map and handoff index against the updated registry.' }
+$entries = @(Get-ChildItem -LiteralPath (Join-Path $root 'skills') -Recurse -File -Filter 'SKILL.md')
+$owners = @($entries | Where-Object { $_.Directory.Parent.FullName -eq (Join-Path $root 'skills') })
+if ($entries.Count -ne $gallery.catalog.total -or $owners.Count -ne $gallery.catalog.owners) {
+    throw 'Skill inventory changed. Recheck both localized discovery charts.'
+}
+foreach ($lang in 'zh','en') {
+    $doc = if ($lang -eq 'zh') { 'README.md' } else { 'README.en.md' }
+    $text = [IO.File]::ReadAllText((Join-Path $root $doc))
+    $images = [regex]::Matches($text, '!\[(?<alt>[^\]\r\n]+)\]\((?<url>[^)\s]+)\)')
+    if ($images.Count -ne $topics.Count) { throw "Review image count and alt text in $doc." }
+    for ($n = 0; $n -lt $topics.Count; $n++) {
+        $topic = $topics[$n]
+        $entry = @($gallery.items | Where-Object { $_.lang -ceq $lang -and $_.topic -ceq $topic })
+        $name = "docs/assets/praxis/$topic-$lang"
+        if ($entry.Count -ne 1 -or $entry[0].path -cne "$name.png" -or $entry[0].source -cne "$name.svg" -or
+            $images[$n].Groups['url'].Value -cne "$name.png" -or -not $images[$n].Groups['alt'].Value.Trim()) {
+            throw "Wrong language, order or source for $topic in $doc."
+        }
+        $source = [IO.File]::ReadAllText((Join-Path $root "$name.svg")).Replace([string][char]13 + [char]10, [string][char]10)
+        $digest = [Security.Cryptography.SHA256]::Create()
+        try { $hash = [BitConverter]::ToString($digest.ComputeHash([Text.Encoding]::UTF8.GetBytes($source))).Replace('-','') }
+        finally { $digest.Dispose() }
+        if ($hash -ne $entry[0].source_sha256 -or
+            (Get-FileHash -LiteralPath (Join-Path $root "$name.png") -Algorithm SHA256).Hash -ne $entry[0].sha256) {
+            throw "Unreviewed README figure change for $name. Check the source and export together."
+        }
+    }
+}
+
 $readerDocuments = New-Object System.Collections.Generic.List[string]
 foreach ($name in @('README.md','README.en.md','CHANGELOG.md')) {
     $path = Join-Path $root $name

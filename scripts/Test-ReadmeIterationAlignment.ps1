@@ -6,13 +6,18 @@ $zh = Get-Content -LiteralPath (Join-Path $root 'README.md') -Raw -Encoding UTF8
 $en = Get-Content -LiteralPath (Join-Path $root 'README.en.md') -Raw -Encoding UTF8
 if ($zh -notmatch '\(CHANGELOG\.md\)' -or $en -notmatch '\(CHANGELOG\.md\)') { throw 'Both README files must link to CHANGELOG.md.' }
 if ($zh -notmatch 'ITERATION-STATUS\.md' -or $en -notmatch 'ITERATION-STATUS\.md') { throw 'Both README files must link to iteration status.' }
-if ($zh -notmatch 'readme-collaboration-loop-labeled\.png' -or $en -notmatch '## How it works') { throw 'Both README files must explain the collaboration model.' }
-foreach ($asset in @('docs/assets/readme-collaboration-loop-labeled.png','docs/assets/readme-architecture-overview-labeled.png','docs/assets/file-organization-architecture-labeled.png','docs/assets/file-organization-concept-labeled.png')) {
-  if (-not (Test-Path -LiteralPath (Join-Path $root $asset))) { throw "README-linked organization visual is missing: $asset" }
+$zhFlow = [char[]]@(0x4E00,0x6B21,0x4EFB,0x52A1,0x600E,0x6837,0x5B8C,0x6210) -join ''
+if (-not $zh.Contains("## $zhFlow") -or $en -notmatch '## How it works') { throw 'Missing README workflow section.' }
+& (Join-Path $root 'scripts/Test-ReaderFacingVisualDelivery.ps1') -RepositoryRoot $root | Out-Null
+$python = if ($env:CODEX_PYTHON) { $env:CODEX_PYTHON } else { 'python' }
+$python = (Get-Command -Name $python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+$mapReport = & $python -I -B -X utf8 (Join-Path $root 'scripts/build_skill_map.py') --check
+if ($LASTEXITCODE -ne 0) { throw 'The skill map, handoff index or interactive README is stale.' }
+$map = $mapReport | ConvertFrom-Json
+$catalog = (Get-Content -LiteralPath (Join-Path $root 'docs/readme-design-system.json') -Raw -Encoding UTF8 | ConvertFrom-Json).readme_figures.catalog
+if ($map.owners -ne $catalog.owners -or $map.connections -ne $catalog.connections -or $map.branches -ne $catalog.on_demand) {
+    throw 'Skill map coverage differs from the reviewed README inventory.'
 }
-if ($zh -notmatch 'codebase-memory-mcp-graph\.png' -or $en -notmatch 'codebase-memory-mcp-graph\.png') { throw 'Both README files must link to the Codebase Memory MCP architecture graph canvas.' }
-if (-not (Test-Path -LiteralPath (Join-Path $root 'docs/assets/codebase-memory-mcp-graph.png'))) { throw 'README-linked Codebase Memory MCP graph canvas is missing.' }
-if ($zh -notmatch 'file-organization-concept-labeled\.png' -or $en -notmatch 'file-organization-concept-labeled\.png') { throw 'Both README files must link to the labeled file-organization visual.' }
 $commonDocs = @('docs/CONTEXT-EFFICIENCY.md','docs/WORKFLOW-REUSE.md','docs/SKILL-DEPENDENCIES.md','docs/SKILL-CATALOG.md','docs/catalog.md','docs/troubleshooting/README.md')
 foreach ($doc in $commonDocs) {
     if (-not $zh.Contains("]($doc)") -or -not $en.Contains("]($doc)") -or
