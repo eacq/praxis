@@ -6,6 +6,8 @@ description: "Transcribe audio files to text with optional diarization and known
 
 # Audio Transcribe
 
+Open the API reference only from an approved matching local checkout if it is missing here. The CLI dry run can validate request shape without sending audio; a live transcription is a separate action requiring authority to send the audio. Do not restore deleted files or copy credentials between checkouts.
+
 Transcribe audio using OpenAI, with optional speaker diarization when requested. Prefer the bundled CLI for deterministic, repeatable runs.
 
 ## Workflow

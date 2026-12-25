@@ -1,0 +1,6 @@
+interface:
+  display_name: "Agent Collaboration Workspace"
+  short_description: "Open and operate the local Agent teamwork board"
+  default_prompt: "Use $agent-collaboration-workspace to open the current Agent teamwork workspace."
+policy:
+  allow_implicit_invocation: true

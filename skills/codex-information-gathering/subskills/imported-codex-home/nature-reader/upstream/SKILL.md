@@ -9,6 +9,8 @@ metadata:
 
 # Full-Paper Markdown Reader — Router
 
+> [Missing files](../../../../../../docs/SKILL-DEPENDENCIES.md) · `manifest.yaml` is absent in this checkout. Use page-linked evidence from the supplied text. Distinguish excerpts from full-paper coverage. Steps requiring missing files apply only to a verified complete copy.
+
 This skill is split into two layers:
 
 - A **static layer** under `static/` that holds versioned, reusable content fragments (core principles, the reading workflow, the output contract, and per-source-format extraction guidance).
@@ -22,7 +24,7 @@ Follow these five steps every time the skill is invoked.
 
 ### 1. Load the manifest and the core layer
 
-Read [manifest.yaml](manifest.yaml). It declares the `source_format` axis, the allowed values, and the file paths each value maps to.
+In a complete copy, read `manifest.yaml`. It declares the `source_format` axis, the allowed values, and the file paths each value maps to.
 
 Also read every file listed under `always_load`. These hold the core principles, the reading workflow, and the output contract that apply to every reading job, plus the shared Terminology Ledger used to build the recurring-term table.
 
@@ -51,7 +53,7 @@ Apply the loaded fragments in this priority order:
 3. Reading workflow (`core/workflow.md`) — the six-step source-map-first process.
 4. Output contract (`core/output-contract.md`) — required files and the pre-response verification checklist.
 
-Build the Terminology Ledger as you translate (`../_shared/core/terminology-ledger.md`); it becomes the `paper.md` recurring-term table and the `source_map.json` glossary.
+Build a terminology ledger from the provided source: record the source term and span, chosen translation, alternate rendering when uncertain, and any unit to preserve. Reuse the same verified terms in the `paper.md` recurring-term table and the `source_map.json` glossary. Do not infer absent definitions.
 
 If constraints prevent full processing, still create a draft reader and label missing pages, figures, or low-confidence crops in `translation_notes.md`. Do not switch to summary mode.
 

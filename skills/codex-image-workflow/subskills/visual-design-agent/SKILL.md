@@ -12,6 +12,13 @@ new visual format selected through the format gate. It composes existing
 specialist owners; it does not replace their tools, credentials, validation,
 or safety boundaries.
 
+All image generation and image-edit requests enter through this child Agent,
+including one-off raster requests and ChatGPT Plus requests. The parent Agent
+must delegate before any backend, browser handoff, prompt request script, or
+image-edit tool is selected. The child owns the design brief, format decision,
+route plan, and visual QA handoff; it may stop at an authority gate and return
+a typed exit without generating an image.
+
 The primary design-intelligence core is
 `nextlevelbuilder/ui-ux-pro-max-skill` (MIT, pinned through
 `config/ui-ux-pro-max-runtime.template.json`). It supplies product/domain
@@ -38,6 +45,11 @@ The child returns `design_brief.md`, `route_plan.json`, final assets, the
 selected route's validation evidence, `templates/design-template.json`, and a
 typed exit. It must stop at provider, installation, external, publication,
 or unresolved-source authority gates instead of selecting around them.
+For generated or edited raster output, the child must also return the request's
+`completion.json`, `visual-qa.json`, and `provenance.md` produced by
+`scripts/Complete-ImageGenerationRequest.ps1`. The parent may join only an
+`accepted` result with complete evidence, or a typed `rejected`/authority-blocked
+exit with the failure evidence preserved.
 
 ## Layered capability map
 
@@ -198,6 +210,8 @@ two only after a current-task health check).
 
 ## Verification
 
-Run `scripts/Test-VisualDesignAgent.ps1 -RepositoryRoot F:\codex` after
+Run `scripts/Test-VisualDesignAgent.ps1` after
 changing this contract or its planner/template script, then run registry,
 topology, filesystem, and affected route tests.
+
+If the imported scientific-illustrator role sources are absent locally, use the existing file-based fallback. Do not report a completed imported route.

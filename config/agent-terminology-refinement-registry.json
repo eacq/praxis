@@ -1,0 +1,1115 @@
+{
+  "schema_version": 1,
+  "result": "terminology-refinement-registry",
+  "status": "active",
+  "refinement_mode": "evidence-driven-automatic-refinement",
+  "stability_rule": "Canonical terms are stable for current routing but are not immutable. Refine them when current evidence proves a clearer or more accurate expression.",
+  "policy": "config/agent-terminology-normalization-policy.json",
+  "normalization_report": ".codex/project/terminology-normalization/agent-unit-terminology-normalization.json",
+  "source_operation": "praxis-first-series",
+  "summary": {
+    "term_mapping_count": 30,
+    "active_observed_count": 29,
+    "active_unobserved_count": 1,
+    "deprecated_count": 0,
+    "added_count": 0,
+    "definition_refined_count": 3,
+    "canonical_term_changed_count": 0,
+    "retained_count": 27,
+    "registry_change_count": 3,
+    "pending_refinement_count": 0,
+    "applied_policy_change_count": 0
+  },
+  "applied_policy_changes": null,
+  "hard_boundaries": [
+    "automatic refinement must not rename a machine identifier or callable path",
+    "automatic refinement must not change authority, owner, Agent role, or structural topology",
+    "the previous canonical term remains a compatibility alias after a canonical-term change",
+    "unverified external wording remains a candidate and cannot become a routing rule",
+    "every applied refinement is versioned, hash-evidenced, reversible, and admitted through the terminology gate"
+  ],
+  "terms": [
+    {
+      "semantic_key": "agent_role_terms:child",
+      "mapping_layer": "agent_role_terms",
+      "mapping_key": "child",
+      "canonical_term": "Child Agent",
+      "definition": "Child Agent is the current canonical term for agent_role_terms:child and is evidenced by 5 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 1,
+      "compatibility_aliases": [],
+      "observed_count": 5,
+      "actual_function_classifications": [],
+      "authority_boundaries": [
+        "codex-git-operations",
+        "codex-image-workflow",
+        "codex-information-gathering",
+        "codex-requirement-authoring",
+        "codex-task-execution"
+      ],
+      "example_identifiers": [
+        "visual-design-agent",
+        "career-planning-agent",
+        "issue-fix-agent",
+        "auto-ml-experiment-agent",
+        "auto-research-agent"
+      ],
+      "evidence_signature": "e050748df8fa6dc34f2c7127a4df6017b3e373cc130384c7624a611709443848",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "e050748df8fa6dc34f2c7127a4df6017b3e373cc130384c7624a611709443848",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "agent_role_terms:concept",
+      "mapping_layer": "agent_role_terms",
+      "mapping_key": "concept",
+      "canonical_term": "Concept Agent",
+      "definition": "Concept Agent is the current canonical term for agent_role_terms:concept and is evidenced by 6 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 1,
+      "compatibility_aliases": [],
+      "observed_count": 6,
+      "actual_function_classifications": [],
+      "authority_boundaries": [
+        "Global Experience Agent owner routing"
+      ],
+      "example_identifiers": [
+        "work-orchestration-agent",
+        "experience-memory-agent",
+        "delivery-agent",
+        "platform-agent",
+        "self-evolution-agent",
+        "long-running-trajectory-agent"
+      ],
+      "evidence_signature": "886aad6c3a4d25da9c1fa4c2d1257984a1ce237f6b8205e8dee82bc5c2a3bc43",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "886aad6c3a4d25da9c1fa4c2d1257984a1ce237f6b8205e8dee82bc5c2a3bc43",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "agent_role_terms:root",
+      "mapping_layer": "agent_role_terms",
+      "mapping_key": "root",
+      "canonical_term": "Global Experience Agent",
+      "definition": "Global Experience Agent is the current canonical term for agent_role_terms:root and is evidenced by 1 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 10,
+      "compatibility_aliases": [],
+      "observed_count": 1,
+      "actual_function_classifications": [],
+      "authority_boundaries": [
+        "codex-self-evolution"
+      ],
+      "example_identifiers": [
+        "global-experience-agent"
+      ],
+      "evidence_signature": "f39388f6d43baa75ebebf266ece6d550beb07ada79401368a1322c706ab461cb",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "f39388f6d43baa75ebebf266ece6d550beb07ada79401368a1322c706ab461cb",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "agent_role_terms:specialist",
+      "mapping_layer": "agent_role_terms",
+      "mapping_key": "specialist",
+      "canonical_term": "Specialist Agent",
+      "definition": "Specialist Agent is the current canonical term for agent_role_terms:specialist and is evidenced by 23 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 1,
+      "compatibility_aliases": [],
+      "observed_count": 23,
+      "actual_function_classifications": [],
+      "authority_boundaries": [
+        "codex-architecture-iteration",
+        "codex-conversation-continuity",
+        "codex-credential-management",
+        "codex-error-feedback",
+        "codex-exact-word-layout",
+        "codex-experience-capture",
+        "codex-file-organization",
+        "codex-git-operations",
+        "codex-image-workflow",
+        "codex-information-gathering",
+        "codex-knowledge-system",
+        "codex-learning",
+        "codex-office-cli",
+        "codex-project-optimization",
+        "codex-requirement-authoring",
+        "codex-runtime-environments",
+        "codex-self-evolution",
+        "codex-skill-packaging",
+        "codex-skill-portability",
+        "codex-task-execution",
+        "codex-text-style",
+        "codex-tool-installation",
+        "codex-workflow-design"
+      ],
+      "example_identifiers": [
+        "codex-self-evolution",
+        "codex-requirement-authoring",
+        "codex-workflow-design",
+        "codex-task-execution",
+        "codex-architecture-iteration",
+        "codex-information-gathering",
+        "codex-learning",
+        "codex-conversation-continuity"
+      ],
+      "evidence_signature": "f6aa2359f24013aee5b56f8d2449599c002ededa80d06763d5a2aded12ada3e2",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "f6aa2359f24013aee5b56f8d2449599c002ededa80d06763d5a2aded12ada3e2",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "functional_terms:controller",
+      "mapping_layer": "functional_terms",
+      "mapping_key": "controller",
+      "canonical_term": "Controller",
+      "definition": "Controller is the current canonical term for functional_terms:controller and is evidenced by 42 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 8,
+      "compatibility_aliases": [],
+      "observed_count": 42,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-architecture-iteration",
+        "codex-error-feedback",
+        "codex-experience-capture",
+        "codex-file-organization",
+        "codex-git-operations",
+        "codex-image-workflow",
+        "codex-information-gathering",
+        "codex-learning",
+        "codex-office-cli",
+        "codex-runtime-environments",
+        "codex-self-evolution",
+        "codex-workflow-design"
+      ],
+      "example_identifiers": [
+        "agent/40-runtime/Invoke-AgentMemoryStore.py",
+        "agent/40-runtime/Invoke-GlobalExperienceAgent.ps1",
+        "agent/40-runtime/Invoke-GlobalExperienceAgentRuntime.ps1",
+        "scripts/Invoke-CompleteGlobalExperienceIteration.ps1",
+        "skills/codex-architecture-iteration/scripts/Invoke-AgentTerminologyAdmissionGate.ps1",
+        "skills/codex-architecture-iteration/scripts/Invoke-AgentTerminologyNormalizationReview.ps1",
+        "skills/codex-architecture-iteration/scripts/Invoke-AgentTerminologyRefinement.ps1",
+        "skills/codex-architecture-iteration/scripts/Invoke-DeepArchitectureAudit.ps1"
+      ],
+      "evidence_signature": "3d42f4d19d649b53680724af235c5f2e67b457bb80b74c075e80e4f09daea929",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "3d42f4d19d649b53680724af235c5f2e67b457bb80b74c075e80e4f09daea929",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "functional_terms:converter",
+      "mapping_layer": "functional_terms",
+      "mapping_key": "converter",
+      "canonical_term": "Converter",
+      "definition": "Converter is the current canonical term for functional_terms:converter and is evidenced by 2 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 1,
+      "compatibility_aliases": [],
+      "observed_count": 2,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-knowledge-system",
+        "codex-skill-portability"
+      ],
+      "example_identifiers": [
+        "skills/codex-knowledge-system/scripts/Convert-PrivateKnowledgeToPublic.ps1",
+        "skills/codex-skill-portability/scripts/Convert-PrivateSkillToPublic.ps1"
+      ],
+      "evidence_signature": "18cd91d88bd390d2cf234b3bf7978d775d92376327761ea387786c8317d19636",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "18cd91d88bd390d2cf234b3bf7978d775d92376327761ea387786c8317d19636",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "functional_terms:executable",
+      "mapping_layer": "functional_terms",
+      "mapping_key": "executable",
+      "canonical_term": "Executable Functional Unit",
+      "definition": "Executable Functional Unit is the current canonical term for functional_terms:executable and is evidenced by 230 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 16,
+      "compatibility_aliases": [],
+      "observed_count": 230,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate",
+        "current-owner-policy-candidate",
+        "upstream-review-target"
+      ],
+      "authority_boundaries": [
+        "codex-architecture-iteration",
+        "codex-credential-management",
+        "codex-error-feedback",
+        "codex-exact-word-layout",
+        "codex-experience-capture",
+        "codex-file-organization",
+        "codex-git-operations",
+        "codex-image-workflow",
+        "codex-information-gathering",
+        "codex-knowledge-system",
+        "codex-learning",
+        "codex-office-cli",
+        "codex-project-optimization",
+        "codex-runtime-environments",
+        "codex-self-evolution",
+        "codex-skill-packaging",
+        "codex-skill-portability",
+        "codex-task-execution",
+        "codex-text-style",
+        "codex-workflow-design"
+      ],
+      "example_identifiers": [
+        "agent/40-runtime/HostTransportRecovery.ps1",
+        "agent/40-runtime/TransportRecovery.ps1",
+        "agent/80-maintenance/Resolve-AgentFilesystemPath.ps1",
+        "agent/agent-filesystem.json",
+        "config/agent-autonomous-capability-decision-policy.json",
+        "config/agent-capability-routing-policy.json",
+        "config/agent-chunking-retrieval-policy.json",
+        "config/agent-codebase-memory-policy.json"
+      ],
+      "evidence_signature": "ecd1140330a6df977883d2176cc579e4683288a6455b4865769078a506ccb907",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "ecd1140330a6df977883d2176cc579e4683288a6455b4865769078a506ccb907",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "functional_terms:generator",
+      "mapping_layer": "functional_terms",
+      "mapping_key": "generator",
+      "canonical_term": "Generator",
+      "definition": "Generator is the current canonical term for functional_terms:generator and is evidenced by 33 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 3,
+      "compatibility_aliases": [],
+      "observed_count": 33,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-conversation-continuity",
+        "codex-error-feedback",
+        "codex-experience-capture",
+        "codex-file-organization",
+        "codex-git-operations",
+        "codex-image-workflow",
+        "codex-knowledge-system",
+        "codex-office-cli",
+        "codex-requirement-authoring",
+        "codex-self-evolution",
+        "codex-task-execution",
+        "codex-text-style",
+        "codex-workflow-design"
+      ],
+      "example_identifiers": [
+        "agent/80-maintenance/New-AgentCollaborationWorkspaceView.ps1",
+        "skills/codex-conversation-continuity/scripts/build_context_inheritance.py",
+        "skills/codex-conversation-continuity/scripts/build_conversation_catalog.py",
+        "skills/codex-error-feedback/scripts/New-ErrorFeedbackReport.ps1",
+        "skills/codex-experience-capture/scripts/New-GlobalIterationCandidateReport.ps1",
+        "skills/codex-experience-capture/scripts/New-MinimalAgentPlan.ps1",
+        "skills/codex-file-organization/scripts/New-FileOrganizationBackup.ps1",
+        "skills/codex-file-organization/scripts/New-FileOrganizationPlan.ps1"
+      ],
+      "evidence_signature": "6c1b85745d7516bba433abfa19e89b4a67e590b0134ded71cfae03a9637f979e",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "6c1b85745d7516bba433abfa19e89b4a67e590b0134ded71cfae03a9637f979e",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "functional_terms:installer",
+      "mapping_layer": "functional_terms",
+      "mapping_key": "installer",
+      "canonical_term": "Installer",
+      "definition": "Installer is the current canonical term for functional_terms:installer and is evidenced by 3 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 2,
+      "compatibility_aliases": [],
+      "observed_count": 3,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-experience-capture",
+        "codex-knowledge-system",
+        "codex-tool-installation"
+      ],
+      "example_identifiers": [
+        "skills/codex-experience-capture/scripts/Install-CandidateReportUrlProtocol.ps1",
+        "skills/codex-knowledge-system/scripts/install_obsidian_plugins.ps1",
+        "skills/codex-tool-installation/scripts/install_software.ps1"
+      ],
+      "evidence_signature": "e9c0196c93ffde8e8d60ea0319a8ddd970e0c6ffb702beb1becc3c9ff4163325",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "e9c0196c93ffde8e8d60ea0319a8ddd970e0c6ffb702beb1becc3c9ff4163325",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "functional_terms:owner-internal-subskill",
+      "mapping_layer": "functional_terms",
+      "mapping_key": "owner-internal-subskill",
+      "canonical_term": "Owner-internal Subskill",
+      "definition": "Owner-internal Subskill is the current canonical term for functional_terms:owner-internal-subskill and is evidenced by 92 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 4,
+      "compatibility_aliases": [],
+      "observed_count": 92,
+      "actual_function_classifications": [
+        "current-owner-contract-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-credential-management",
+        "codex-error-feedback",
+        "codex-exact-word-layout",
+        "codex-experience-capture",
+        "codex-git-operations",
+        "codex-image-workflow",
+        "codex-information-gathering",
+        "codex-knowledge-system",
+        "codex-learning",
+        "codex-office-cli",
+        "codex-requirement-authoring",
+        "codex-self-evolution",
+        "codex-skill-packaging",
+        "codex-task-execution",
+        "codex-text-style",
+        "codex-workflow-design"
+      ],
+      "example_identifiers": [
+        "skills/codex-credential-management/subskills/imported-codex-home/api-provider-routing/SKILL.md",
+        "skills/codex-credential-management/subskills/provider-routing/SKILL.md",
+        "skills/codex-credential-management/subskills/provider-transport-proxy/SKILL.md",
+        "skills/codex-error-feedback/subskills/continuous-diagnosis-feedback/SKILL.md",
+        "skills/codex-error-feedback/subskills/global-inbox/SKILL.md",
+        "skills/codex-error-feedback/subskills/imported-codex-home/systematic-debugging/SKILL.md",
+        "skills/codex-exact-word-layout/subskills/imported-codex-home/jme-word-formatting/SKILL.md",
+        "skills/codex-experience-capture/subskills/experience-agent-access/SKILL.md"
+      ],
+      "evidence_signature": "daf30c1d4ea3d356bb7a973c9a42cba892493e3b5d80accea6f0fbd0f177d610",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "daf30c1d4ea3d356bb7a973c9a42cba892493e3b5d80accea6f0fbd0f177d610",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "functional_terms:owner-skill",
+      "mapping_layer": "functional_terms",
+      "mapping_key": "owner-skill",
+      "canonical_term": "Owner Skill",
+      "definition": "Owner Skill is the current canonical term for functional_terms:owner-skill and is evidenced by 23 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 1,
+      "compatibility_aliases": [],
+      "observed_count": 23,
+      "actual_function_classifications": [
+        "current-owner-contract-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-architecture-iteration",
+        "codex-conversation-continuity",
+        "codex-credential-management",
+        "codex-error-feedback",
+        "codex-exact-word-layout",
+        "codex-experience-capture",
+        "codex-file-organization",
+        "codex-git-operations",
+        "codex-image-workflow",
+        "codex-information-gathering",
+        "codex-knowledge-system",
+        "codex-learning",
+        "codex-office-cli",
+        "codex-project-optimization",
+        "codex-requirement-authoring",
+        "codex-runtime-environments",
+        "codex-self-evolution",
+        "codex-skill-packaging",
+        "codex-skill-portability",
+        "codex-task-execution",
+        "codex-text-style",
+        "codex-tool-installation",
+        "codex-workflow-design"
+      ],
+      "example_identifiers": [
+        "skills/codex-architecture-iteration/SKILL.md",
+        "skills/codex-conversation-continuity/SKILL.md",
+        "skills/codex-credential-management/SKILL.md",
+        "skills/codex-error-feedback/SKILL.md",
+        "skills/codex-exact-word-layout/SKILL.md",
+        "skills/codex-experience-capture/SKILL.md",
+        "skills/codex-file-organization/SKILL.md",
+        "skills/codex-git-operations/SKILL.md"
+      ],
+      "evidence_signature": "48e73b8a0d765e19724e0ba8e71e17e70fd7c7af3eaceb2651bbd32e9e32ff20",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "48e73b8a0d765e19724e0ba8e71e17e70fd7c7af3eaceb2651bbd32e9e32ff20",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "functional_terms:query",
+      "mapping_layer": "functional_terms",
+      "mapping_key": "query",
+      "canonical_term": "Query Function",
+      "definition": "Query Function is the current canonical term for functional_terms:query and is evidenced by 16 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 11,
+      "compatibility_aliases": [],
+      "observed_count": 16,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-error-feedback",
+        "codex-experience-capture",
+        "codex-git-operations",
+        "codex-information-gathering",
+        "codex-office-cli",
+        "codex-self-evolution"
+      ],
+      "example_identifiers": [
+        "agent/40-runtime/Get-AgentCollaborationWorkspace.ps1",
+        "agent/40-runtime/Get-AgentHarnessState.ps1",
+        "agent/40-runtime/Get-AgentHostRecoverySignal.ps1",
+        "agent/40-runtime/Get-AgentRelationSnapshot.ps1",
+        "agent/40-runtime/Get-AgentRuntimeSourceSnapshot.ps1",
+        "agent/40-runtime/Get-AgentRuntimeSourceSnapshot.py",
+        "agent/40-runtime/Get-AgentStructuralOptimizationSnapshot.ps1",
+        "agent/40-runtime/Get-AgentTransportRecoverySignal.ps1"
+      ],
+      "evidence_signature": "22156a847587c75d25dce44b8e1ab2e036942cfca3701cef070cc51dc1e7fc18",
+      "refinement_disposition": "definition-and-usage-refined-from-current-evidence",
+      "previous_evidence_signature": "9a67c73f073f394047238365a423e7fc23b2ddcd9766b87ef3b8b6d57b4dd9c3",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "functional_terms:synchronizer",
+      "mapping_layer": "functional_terms",
+      "mapping_key": "synchronizer",
+      "canonical_term": "Synchronizer",
+      "definition": "Synchronizer is the current canonical term for functional_terms:synchronizer and is evidenced by 5 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 4,
+      "compatibility_aliases": [],
+      "observed_count": 5,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-architecture-iteration",
+        "codex-file-organization",
+        "codex-git-operations"
+      ],
+      "example_identifiers": [
+        "agent/80-maintenance/Sync-AgentFilesystem.ps1",
+        "agent/80-maintenance/Sync-AgentRelationEvolution.ps1",
+        "agent/80-maintenance/Sync-ChildAgentStructuralOptimizations.ps1",
+        "skills/codex-git-operations/scripts/Update-ExperienceChangelog.ps1",
+        "skills/codex-git-operations/scripts/Update-ReleaseReadmeAndVisuals.ps1"
+      ],
+      "evidence_signature": "72baf52ff7635e3da17fc83cc003b49ad6d612af8122e861a7c1a2e32837e2d7",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "72baf52ff7635e3da17fc83cc003b49ad6d612af8122e861a7c1a2e32837e2d7",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "functional_terms:upstream-material",
+      "mapping_layer": "functional_terms",
+      "mapping_key": "upstream-material",
+      "canonical_term": "Upstream Material",
+      "definition": "Upstream Material is the current canonical term for functional_terms:upstream-material and is evidenced by 46 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 2,
+      "compatibility_aliases": [],
+      "observed_count": 46,
+      "actual_function_classifications": [
+        "indirectly-owner-governed-contract"
+      ],
+      "authority_boundaries": [
+        "codex-credential-management",
+        "codex-error-feedback",
+        "codex-exact-word-layout",
+        "codex-image-workflow",
+        "codex-information-gathering",
+        "codex-knowledge-system",
+        "codex-learning",
+        "codex-office-cli",
+        "codex-self-evolution",
+        "codex-task-execution",
+        "codex-text-style"
+      ],
+      "example_identifiers": [
+        "skills/codex-credential-management/subskills/imported-codex-home/api-provider-routing/upstream/SKILL.md",
+        "skills/codex-error-feedback/subskills/imported-codex-home/systematic-debugging/upstream/SKILL.md",
+        "skills/codex-exact-word-layout/subskills/imported-codex-home/jme-word-formatting/upstream/SKILL.md",
+        "skills/codex-image-workflow/subskills/imported-codex-home/academic-figure-generation/upstream/SKILL.md",
+        "skills/codex-image-workflow/subskills/imported-codex-home/hatch-pet/upstream/SKILL.md",
+        "skills/codex-image-workflow/subskills/imported-codex-home/nature-figure/upstream/SKILL.md",
+        "skills/codex-image-workflow/subskills/imported-codex-home/sci-me-figure-refinement/upstream/SKILL.md",
+        "skills/codex-information-gathering/subskills/imported-codex-home/literature-search/upstream/SKILL.md"
+      ],
+      "evidence_signature": "6eb063f65b4d5c55dfec8fff0a55dfb47d1adf8703a6051c91cbdf3fd53694ef",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "6eb063f65b4d5c55dfec8fff0a55dfb47d1adf8703a6051c91cbdf3fd53694ef",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "functional_terms:validator",
+      "mapping_layer": "functional_terms",
+      "mapping_key": "validator",
+      "canonical_term": "Validator",
+      "definition": "Validator is the current canonical term for functional_terms:validator and is evidenced by 142 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 19,
+      "compatibility_aliases": [],
+      "observed_count": 142,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate",
+        "upstream-review-target"
+      ],
+      "authority_boundaries": [
+        "codex-architecture-iteration",
+        "codex-conversation-continuity",
+        "codex-credential-management",
+        "codex-error-feedback",
+        "codex-experience-capture",
+        "codex-file-organization",
+        "codex-git-operations",
+        "codex-image-workflow",
+        "codex-information-gathering",
+        "codex-knowledge-system",
+        "codex-learning",
+        "codex-office-cli",
+        "codex-project-optimization",
+        "codex-requirement-authoring",
+        "codex-runtime-environments",
+        "codex-self-evolution",
+        "codex-skill-packaging",
+        "codex-skill-portability",
+        "codex-task-execution",
+        "codex-text-style",
+        "codex-tool-installation",
+        "codex-workflow-design"
+      ],
+      "example_identifiers": [
+        "agent/80-maintenance/Test-AgentFilesystem.ps1",
+        "scripts/Test-AgentAutonomousCapabilityDecision.ps1",
+        "scripts/Test-AgentCapabilityRoutingPolicy.ps1",
+        "scripts/Test-AgentCareerPlanningAgent.ps1",
+        "scripts/Test-AgentChunkingRetrieval.ps1",
+        "scripts/Test-AgentCodebaseMemoryPolicy.ps1",
+        "scripts/Test-AgentCollaborationWorkspace.ps1",
+        "scripts/Test-AgentDocParsePipeline.ps1"
+      ],
+      "evidence_signature": "607b805e2e5f427d52c830cb8c0e1632ceec89356c1058fac9a86ad195a8728c",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "607b805e2e5f427d52c830cb8c0e1632ceec89356c1058fac9a86ad195a8728c",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "information_terms:knowledge-information",
+      "mapping_layer": "information_terms",
+      "mapping_key": "knowledge-information",
+      "canonical_term": "Knowledge Information Unit",
+      "definition": "Knowledge Information Unit is the current canonical term for information_terms:knowledge-information and is evidenced by 58 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 21,
+      "compatibility_aliases": [],
+      "observed_count": 58,
+      "actual_function_classifications": [
+        "aligned"
+      ],
+      "authority_boundaries": [
+        "codex-architecture-iteration",
+        "codex-credential-management",
+        "codex-error-feedback",
+        "codex-exact-word-layout",
+        "codex-experience-capture",
+        "codex-image-workflow",
+        "codex-information-gathering",
+        "codex-knowledge-system",
+        "codex-learning",
+        "codex-office-cli",
+        "codex-project-optimization",
+        "codex-requirement-authoring",
+        "codex-self-evolution",
+        "codex-skill-packaging",
+        "codex-skill-portability",
+        "codex-task-execution",
+        "codex-text-style",
+        "Global Experience Agent owner routing"
+      ],
+      "example_identifiers": [
+        "knowledge-vault/30-Knowledge/2026-08-06 历史学习资产全面复训记录.md",
+        "knowledge-vault/30-Knowledge/2026-08-06 全书架重新学习记录.md",
+        "knowledge-vault/30-Knowledge/Academic Manuscript Revision Boundaries.md",
+        "knowledge-vault/30-Knowledge/Agency Agents Specialist Design Method.md",
+        "knowledge-vault/30-Knowledge/Agent Chunking Retrieval System.md",
+        "knowledge-vault/30-Knowledge/Agent Collaboration Workspace.md",
+        "knowledge-vault/30-Knowledge/Agent Document Parse Pipeline.md",
+        "knowledge-vault/30-Knowledge/Agent Intent Recognition System.md"
+      ],
+      "evidence_signature": "1870bb641877c33e71df1168f1008e35f38ac8383fa0b1b51cbaffc2c7b80be6",
+      "refinement_disposition": "definition-and-usage-refined-from-current-evidence",
+      "previous_evidence_signature": "4182acd4f9ce56b2c206c5d3b21a84601c60180884e93602c0491474e10849af",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "information_terms:registered-information",
+      "mapping_layer": "information_terms",
+      "mapping_key": "registered-information",
+      "canonical_term": "Registered Information Unit",
+      "definition": "Registered Information Unit is the current canonical term for information_terms:registered-information and is evidenced by 46 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 16,
+      "compatibility_aliases": [],
+      "observed_count": 46,
+      "actual_function_classifications": [
+        "aligned"
+      ],
+      "authority_boundaries": [
+        "codex-architecture-iteration",
+        "codex-credential-management",
+        "codex-error-feedback",
+        "codex-experience-capture",
+        "codex-image-workflow",
+        "codex-information-gathering",
+        "codex-learning",
+        "codex-office-cli",
+        "codex-requirement-authoring",
+        "codex-self-evolution",
+        "Global Experience Agent owner routing"
+      ],
+      "example_identifiers": [
+        ".codex/project/EXPERIENCE.md",
+        "knowledge-vault/30-Knowledge/Agent Loop System.md",
+        "knowledge-vault/30-Knowledge/Agent Memory System.md",
+        "knowledge-vault/30-Knowledge/Agent Relationship Evolution.md",
+        "knowledge-vault/30-Knowledge/Agent Skill Evolution Optimization.md",
+        "knowledge-vault/30-Knowledge/Agent Skill Invocation Governance.md",
+        "knowledge-vault/30-Knowledge/Career Planning Agent Workflow.md",
+        "knowledge-vault/30-Knowledge/Cherry Studio Capability Routing and Durable Workflow Learning.md"
+      ],
+      "evidence_signature": "31c4746531e66212fa743d0058727e6c33cacf0e644266a3e3f56ca8d24014bb",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "31c4746531e66212fa743d0058727e6c33cacf0e644266a3e3f56ca8d24014bb",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "script_verb_terms:Build",
+      "mapping_layer": "script_verb_terms",
+      "mapping_key": "Build",
+      "canonical_term": "Generator",
+      "definition": "Generator is the current canonical term for script_verb_terms:Build and is evidenced by 7 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 1,
+      "compatibility_aliases": [],
+      "observed_count": 7,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-conversation-continuity",
+        "codex-knowledge-system",
+        "codex-text-style"
+      ],
+      "example_identifiers": [
+        "skills/codex-conversation-continuity/scripts/build_context_inheritance.py",
+        "skills/codex-conversation-continuity/scripts/build_conversation_catalog.py",
+        "skills/codex-knowledge-system/scripts/build_architecture_overview.py",
+        "skills/codex-knowledge-system/scripts/build_knowledge.py",
+        "skills/codex-knowledge-system/scripts/build_mindmaps.py",
+        "skills/codex-text-style/subskills/imported-codex-home/nature-paper-to-patent/upstream/scripts/build_patent_package.py",
+        "skills/codex-text-style/subskills/imported-codex-home/nature-proposal-writer/upstream/scripts/build_proposal_docx.py"
+      ],
+      "evidence_signature": "70cef3afb1ea2d96f8c74b9749a043622eb5749ad17a0fe4570f9e9fa8637856",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "70cef3afb1ea2d96f8c74b9749a043622eb5749ad17a0fe4570f9e9fa8637856",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "script_verb_terms:Check",
+      "mapping_layer": "script_verb_terms",
+      "mapping_key": "Check",
+      "canonical_term": "Validator",
+      "definition": "Validator is the current canonical term for script_verb_terms:Check and is evidenced by 3 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 1,
+      "compatibility_aliases": [],
+      "observed_count": 3,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-credential-management",
+        "codex-image-workflow"
+      ],
+      "example_identifiers": [
+        "skills/codex-credential-management/subskills/imported-codex-home/api-provider-routing/upstream/scripts/check_api_env.py",
+        "skills/codex-credential-management/subskills/provider-routing/scripts/check_provider_routing.py",
+        "skills/codex-image-workflow/subskills/imported-codex-home/academic-figure-generation/upstream/scripts/check_runtime.py"
+      ],
+      "evidence_signature": "ec3df1add7fa53341dd8071a2d1baa8f95447357d9b6f038dc453b95313da422",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "ec3df1add7fa53341dd8071a2d1baa8f95447357d9b6f038dc453b95313da422",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "script_verb_terms:Convert",
+      "mapping_layer": "script_verb_terms",
+      "mapping_key": "Convert",
+      "canonical_term": "Converter",
+      "definition": "Converter is the current canonical term for script_verb_terms:Convert and is evidenced by 2 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 1,
+      "compatibility_aliases": [],
+      "observed_count": 2,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-knowledge-system",
+        "codex-skill-portability"
+      ],
+      "example_identifiers": [
+        "skills/codex-knowledge-system/scripts/Convert-PrivateKnowledgeToPublic.ps1",
+        "skills/codex-skill-portability/scripts/Convert-PrivateSkillToPublic.ps1"
+      ],
+      "evidence_signature": "86ecd84302581fb46ff017683c9297b4d4d13901c3486fcf1d406b1f496b175f",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "86ecd84302581fb46ff017683c9297b4d4d13901c3486fcf1d406b1f496b175f",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "script_verb_terms:Get",
+      "mapping_layer": "script_verb_terms",
+      "mapping_key": "Get",
+      "canonical_term": "Query Function",
+      "definition": "Query Function is the current canonical term for script_verb_terms:Get and is evidenced by 15 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 11,
+      "compatibility_aliases": [],
+      "observed_count": 15,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-error-feedback",
+        "codex-experience-capture",
+        "codex-git-operations",
+        "codex-office-cli",
+        "codex-self-evolution"
+      ],
+      "example_identifiers": [
+        "agent/40-runtime/Get-AgentCollaborationWorkspace.ps1",
+        "agent/40-runtime/Get-AgentHarnessState.ps1",
+        "agent/40-runtime/Get-AgentHostRecoverySignal.ps1",
+        "agent/40-runtime/Get-AgentRelationSnapshot.ps1",
+        "agent/40-runtime/Get-AgentRuntimeSourceSnapshot.ps1",
+        "agent/40-runtime/Get-AgentRuntimeSourceSnapshot.py",
+        "agent/40-runtime/Get-AgentStructuralOptimizationSnapshot.ps1",
+        "agent/40-runtime/Get-AgentTransportRecoverySignal.ps1"
+      ],
+      "evidence_signature": "dcab0555b4514e2d2da466263a132707a170bb5a67de02d18950454a7351222f",
+      "refinement_disposition": "definition-and-usage-refined-from-current-evidence",
+      "previous_evidence_signature": "2298e8db766ddc4c75b2b4df339fa51a276c71679912fdc872409e31028b8ffd",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "script_verb_terms:Install",
+      "mapping_layer": "script_verb_terms",
+      "mapping_key": "Install",
+      "canonical_term": "Installer",
+      "definition": "Installer is the current canonical term for script_verb_terms:Install and is evidenced by 3 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 2,
+      "compatibility_aliases": [],
+      "observed_count": 3,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-experience-capture",
+        "codex-knowledge-system",
+        "codex-tool-installation"
+      ],
+      "example_identifiers": [
+        "skills/codex-experience-capture/scripts/Install-CandidateReportUrlProtocol.ps1",
+        "skills/codex-knowledge-system/scripts/install_obsidian_plugins.ps1",
+        "skills/codex-tool-installation/scripts/install_software.ps1"
+      ],
+      "evidence_signature": "9f9d8ecf3208204be33f561e74507cd0eba6f551e7a30bf093a609fbe3204577",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "9f9d8ecf3208204be33f561e74507cd0eba6f551e7a30bf093a609fbe3204577",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "script_verb_terms:Invoke",
+      "mapping_layer": "script_verb_terms",
+      "mapping_key": "Invoke",
+      "canonical_term": "Controller",
+      "definition": "Controller is the current canonical term for script_verb_terms:Invoke and is evidenced by 42 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 8,
+      "compatibility_aliases": [],
+      "observed_count": 42,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-architecture-iteration",
+        "codex-error-feedback",
+        "codex-experience-capture",
+        "codex-file-organization",
+        "codex-git-operations",
+        "codex-image-workflow",
+        "codex-information-gathering",
+        "codex-learning",
+        "codex-office-cli",
+        "codex-runtime-environments",
+        "codex-self-evolution",
+        "codex-workflow-design"
+      ],
+      "example_identifiers": [
+        "agent/40-runtime/Invoke-AgentMemoryStore.py",
+        "agent/40-runtime/Invoke-GlobalExperienceAgent.ps1",
+        "agent/40-runtime/Invoke-GlobalExperienceAgentRuntime.ps1",
+        "scripts/Invoke-CompleteGlobalExperienceIteration.ps1",
+        "skills/codex-architecture-iteration/scripts/Invoke-AgentTerminologyAdmissionGate.ps1",
+        "skills/codex-architecture-iteration/scripts/Invoke-AgentTerminologyNormalizationReview.ps1",
+        "skills/codex-architecture-iteration/scripts/Invoke-AgentTerminologyRefinement.ps1",
+        "skills/codex-architecture-iteration/scripts/Invoke-DeepArchitectureAudit.ps1"
+      ],
+      "evidence_signature": "f2926ea136897b71b86996937fafaa2a097f8658753272c76c1274b991611c6d",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "f2926ea136897b71b86996937fafaa2a097f8658753272c76c1274b991611c6d",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "script_verb_terms:New",
+      "mapping_layer": "script_verb_terms",
+      "mapping_key": "New",
+      "canonical_term": "Generator",
+      "definition": "Generator is the current canonical term for script_verb_terms:New and is evidenced by 22 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 3,
+      "compatibility_aliases": [],
+      "observed_count": 22,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-error-feedback",
+        "codex-experience-capture",
+        "codex-file-organization",
+        "codex-git-operations",
+        "codex-image-workflow",
+        "codex-knowledge-system",
+        "codex-office-cli",
+        "codex-requirement-authoring",
+        "codex-self-evolution",
+        "codex-task-execution",
+        "codex-text-style",
+        "codex-workflow-design"
+      ],
+      "example_identifiers": [
+        "agent/80-maintenance/New-AgentCollaborationWorkspaceView.ps1",
+        "skills/codex-error-feedback/scripts/New-ErrorFeedbackReport.ps1",
+        "skills/codex-experience-capture/scripts/New-GlobalIterationCandidateReport.ps1",
+        "skills/codex-experience-capture/scripts/New-MinimalAgentPlan.ps1",
+        "skills/codex-file-organization/scripts/New-FileOrganizationBackup.ps1",
+        "skills/codex-file-organization/scripts/New-FileOrganizationPlan.ps1",
+        "skills/codex-file-organization/scripts/New-PreIterationRollbackSnapshot.ps1",
+        "skills/codex-file-organization/scripts/New-TaskWorkspace.ps1"
+      ],
+      "evidence_signature": "44c6bd5b371f0a57876b8396761a358ad70e77f5b46778a02cdfc72eca630505",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "44c6bd5b371f0a57876b8396761a358ad70e77f5b46778a02cdfc72eca630505",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "script_verb_terms:Read",
+      "mapping_layer": "script_verb_terms",
+      "mapping_key": "Read",
+      "canonical_term": "Query Function",
+      "definition": "Query Function is the current canonical term for script_verb_terms:Read and is evidenced by 1 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 2,
+      "compatibility_aliases": [],
+      "observed_count": 1,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-information-gathering"
+      ],
+      "example_identifiers": [
+        "skills/codex-information-gathering/scripts/read_evidence.py"
+      ],
+      "evidence_signature": "338443cf9d64af8bd8da5136b34ecdd2af7df4e3194b94f2f700d28343b86931",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "338443cf9d64af8bd8da5136b34ecdd2af7df4e3194b94f2f700d28343b86931",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "script_verb_terms:Search",
+      "mapping_layer": "script_verb_terms",
+      "mapping_key": "Search",
+      "canonical_term": "Query Function",
+      "definition": "Query Function is an available canonical mapping for script_verb_terms:Search with no current normalized use; it remains reviewable and may be refined or deprecated when evidence changes.",
+      "status": "active-unobserved",
+      "version": 1,
+      "compatibility_aliases": [],
+      "observed_count": 0,
+      "actual_function_classifications": [],
+      "authority_boundaries": [],
+      "example_identifiers": [],
+      "evidence_signature": "4cf3c8302f87d021073a23d0d8b12495f7291a3f09d1bd46187762e1688912bd",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "4cf3c8302f87d021073a23d0d8b12495f7291a3f09d1bd46187762e1688912bd",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "script_verb_terms:Sync",
+      "mapping_layer": "script_verb_terms",
+      "mapping_key": "Sync",
+      "canonical_term": "Synchronizer",
+      "definition": "Synchronizer is the current canonical term for script_verb_terms:Sync and is evidenced by 3 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 4,
+      "compatibility_aliases": [],
+      "observed_count": 3,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-architecture-iteration",
+        "codex-file-organization"
+      ],
+      "example_identifiers": [
+        "agent/80-maintenance/Sync-AgentFilesystem.ps1",
+        "agent/80-maintenance/Sync-AgentRelationEvolution.ps1",
+        "agent/80-maintenance/Sync-ChildAgentStructuralOptimizations.ps1"
+      ],
+      "evidence_signature": "33c5c94d354f22bfe3cbce034c7129d6b2466f60fdf7039cf60b335162d694be",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "33c5c94d354f22bfe3cbce034c7129d6b2466f60fdf7039cf60b335162d694be",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "script_verb_terms:Test",
+      "mapping_layer": "script_verb_terms",
+      "mapping_key": "Test",
+      "canonical_term": "Validator",
+      "definition": "Validator is the current canonical term for script_verb_terms:Test and is evidenced by 131 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 18,
+      "compatibility_aliases": [],
+      "observed_count": 131,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate",
+        "upstream-review-target"
+      ],
+      "authority_boundaries": [
+        "codex-architecture-iteration",
+        "codex-conversation-continuity",
+        "codex-credential-management",
+        "codex-error-feedback",
+        "codex-experience-capture",
+        "codex-file-organization",
+        "codex-git-operations",
+        "codex-image-workflow",
+        "codex-information-gathering",
+        "codex-knowledge-system",
+        "codex-learning",
+        "codex-office-cli",
+        "codex-project-optimization",
+        "codex-requirement-authoring",
+        "codex-runtime-environments",
+        "codex-self-evolution",
+        "codex-skill-packaging",
+        "codex-skill-portability",
+        "codex-task-execution",
+        "codex-text-style",
+        "codex-tool-installation",
+        "codex-workflow-design"
+      ],
+      "example_identifiers": [
+        "agent/80-maintenance/Test-AgentFilesystem.ps1",
+        "scripts/Test-AgentAutonomousCapabilityDecision.ps1",
+        "scripts/Test-AgentCapabilityRoutingPolicy.ps1",
+        "scripts/Test-AgentCareerPlanningAgent.ps1",
+        "scripts/Test-AgentChunkingRetrieval.ps1",
+        "scripts/Test-AgentCodebaseMemoryPolicy.ps1",
+        "scripts/Test-AgentCollaborationWorkspace.ps1",
+        "scripts/Test-AgentDocParsePipeline.ps1"
+      ],
+      "evidence_signature": "aaddde46eb93b90642a9b6e0e66c483268e34cc81fdcd135dc4b403b9787e028",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "aaddde46eb93b90642a9b6e0e66c483268e34cc81fdcd135dc4b403b9787e028",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "script_verb_terms:Update",
+      "mapping_layer": "script_verb_terms",
+      "mapping_key": "Update",
+      "canonical_term": "Synchronizer",
+      "definition": "Synchronizer is the current canonical term for script_verb_terms:Update and is evidenced by 2 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 1,
+      "compatibility_aliases": [],
+      "observed_count": 2,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-git-operations"
+      ],
+      "example_identifiers": [
+        "skills/codex-git-operations/scripts/Update-ExperienceChangelog.ps1",
+        "skills/codex-git-operations/scripts/Update-ReleaseReadmeAndVisuals.ps1"
+      ],
+      "evidence_signature": "f705a421e626f005e51714d8907a40d75f63c568cfea5c74e1a34ec02ffe433f",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "f705a421e626f005e51714d8907a40d75f63c568cfea5c74e1a34ec02ffe433f",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    },
+    {
+      "semantic_key": "script_verb_terms:Validate",
+      "mapping_layer": "script_verb_terms",
+      "mapping_key": "Validate",
+      "canonical_term": "Validator",
+      "definition": "Validator is the current canonical term for script_verb_terms:Validate and is evidenced by 7 current normalized use(s); its meaning and scope are refined when actual-function, relation, consumer, or authority evidence changes.",
+      "status": "active-observed",
+      "version": 3,
+      "compatibility_aliases": [],
+      "observed_count": 7,
+      "actual_function_classifications": [
+        "behavior-evidence-candidate"
+      ],
+      "authority_boundaries": [
+        "codex-image-workflow",
+        "codex-office-cli",
+        "codex-self-evolution",
+        "codex-text-style"
+      ],
+      "example_identifiers": [
+        "scripts/validate.ps1",
+        "skills/codex-image-workflow/subskills/drawio-skill/scripts/validate.py",
+        "skills/codex-image-workflow/subskills/figure-optimization/scripts/Validate-ScientificFigureSource.ps1",
+        "skills/codex-image-workflow/subskills/imported-codex-home/hatch-pet/upstream/scripts/validate_atlas.py",
+        "skills/codex-image-workflow/subskills/imported-codex-home/hatch-pet/upstream/scripts/validate_direction_blind_verdicts.py",
+        "skills/codex-office-cli/subskills/imported-codex-home/guizang-ppt-skill/upstream/scripts/validate-swiss-deck.mjs",
+        "skills/codex-text-style/subskills/imported-codex-home/nature-paper-to-patent/upstream/scripts/validate_patent_draft.py"
+      ],
+      "evidence_signature": "d72d5f7684c83af9e7995878a1935b99bf1c987f8273e150220d082a177bbed7",
+      "refinement_disposition": "retained-current-evidence-aligned",
+      "previous_evidence_signature": "d72d5f7684c83af9e7995878a1935b99bf1c987f8273e150220d082a177bbed7",
+      "invalidation_condition": "refine when current user meaning, actual function, Agent relation, consumer behavior, validator evidence, or authoritative definition no longer matches"
+    }
+  ],
+  "updated_at": "2026-12-25T08:55:39.9307070Z"
+}

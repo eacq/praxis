@@ -38,4 +38,4 @@ unavailable.
 
 - Parent module: [[Academic Text Style Module]]
 - Related workflow: [[Academic Text Style Workflow]]
-- Related workflow: [[Local Experience Iteration Workflow]]
+- Related workflow: [[20-Workflows/Local Experience Iteration Workflow|Local Experience Iteration Workflow]]

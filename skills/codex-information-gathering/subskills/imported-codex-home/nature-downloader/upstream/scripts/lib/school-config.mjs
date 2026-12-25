@@ -11,11 +11,33 @@ export function configPathFromEnv(env = process.env) {
 
 export function loadSchoolConfig(env = process.env) {
   const file = configPathFromEnv(env);
-  if (!fs.existsSync(file)) return null;
+  let raw;
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
+    raw = fs.readFileSync(file, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw new Error("Library profile cannot be read");
+  }
+  try {
+    const config = JSON.parse(raw.replace(/^\uFEFF/, ""));
+    const object = value => value && typeof value === "object" && !Array.isArray(value);
+    if (!object(config) || config.version !== 1 || !object(config.auth) || !config.auth.sso_domain
+        || !object(config.school) || !config.school.name || !Array.isArray(config.libraries)
+        || !config.libraries.length || ("discovery" in config && !object(config.discovery))) {
+      throw new Error();
+    }
+    for (const key of ["web_of_science_url", "wos_url", "url", "cnki_url", "cnki"]) {
+      const link = config.discovery?.[key];
+      if (!link) continue;
+      const u = new URL(link);
+      if (!["https:", "http:"].includes(u.protocol) || u.username || u.password || u.hash
+          || [...u.searchParams.keys()].some(k => /ticket|token|session|password|signature|^code$|^key$/i.test(k))) {
+        throw new Error();
+      }
+    }
+    return config;
   } catch {
-    return null;
+    throw new Error("Invalid library profile. Check the local configuration before continuing.");
   }
 }
 

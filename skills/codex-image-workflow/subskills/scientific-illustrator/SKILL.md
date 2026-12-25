@@ -2,10 +2,13 @@
 name: scientific-illustrator
 description: Create or reconstruct editable scientific figures through a governed Designer, Drawer, Reviewer, and Corrector loop using approved PowerPoint, WPS, or draw.io backends.
 license: MIT
-homepage: https://github.com/icebird1998/scientific-illustrator
+metadata:
+  homepage: "https://github.com/icebird1998/scientific-illustrator"
 ---
 
 # Scientific Illustrator
+
+Check the imported role files required for this task before selecting the upstream role loop. If any are missing, skip that loop and use **Local fallback** below. Do not report imported role execution.
 
 Use this owner-internal subskill when a scientific figure, graphical abstract,
 mechanism diagram, workflow, or multi-panel schematic needs maximum
@@ -30,6 +33,12 @@ entrypoint.
 4. Require both structural and actual-render evidence after each material
    region and for the final figure. The Reviewer cannot approve its own
    correction plan; return material findings through a fresh review pass.
+
+## Local fallback
+
+- For an editable schematic, use the maintained [draw.io route](../drawio-skill/SKILL.md). Keep the editable source, validate its structure and labels, and render a preview when a supported exporter is available.
+- If no renderer is available, state that visual review is pending. If the brief requires the upstream role loop itself, report the missing dependency instead of substituting a local export.
+- Describe the result as local editable output or a backend-neutral specification. Do not label it as upstream Scientific Illustrator execution.
 
 ## Boundaries
 

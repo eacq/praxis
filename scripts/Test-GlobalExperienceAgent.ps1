@@ -30,6 +30,21 @@ if ($verify.status -ne 'passed' -or $verify.model -ne 'global-experience-agent')
 foreach ($event in @('user_goal_received', 'experience_context_loaded', 'agent_resources_selected', 'tool_gate_requested', 'tool_result_recorded', 'save_point_committed')) {
     if ($event -notin @($verify.events.event)) { throw "Verify compatibility run is missing event: $event" }
 }
+$verifyCheckNames = @(@($verify.events | Where-Object event -eq 'tool_result_recorded')[0].evidence.checks.name)
+foreach ($expectedCheck in @('agent-system-topology', 'agent-harness-contract', 'agent-owner-connections', 'agent-interface-policy', 'agent-filesystem')) {
+    if ($expectedCheck -notin $verifyCheckNames) { throw "Verify compatibility run is missing check: $expectedCheck" }
+}
+
+$inspectOutput = Join-Path $outDir 'inspect.json'
+$inspectJson = & $controller -RepositoryRoot $root -Goal 'test global experience agent canonical read-only inspection' -Mode Inspect -OutputPath $inspectOutput -Apply
+$inspect = $inspectJson | ConvertFrom-Json
+if ($inspect.status -ne 'passed' -or $inspect.mode -ne 'Inspect') {
+    throw 'Global experience agent Inspect mode did not return a read-only passed inspection.'
+}
+$inspectCheckNames = @(@($inspect.events | Where-Object event -eq 'tool_result_recorded')[0].evidence.checks.name)
+foreach ($expectedCheck in @('agent-system-topology', 'agent-harness-contract', 'agent-owner-connections', 'agent-interface-policy', 'agent-filesystem')) {
+    if ($expectedCheck -notin $inspectCheckNames) { throw "Inspect mode is missing check: $expectedCheck" }
+}
 
 $registry = Get-Content -LiteralPath (Join-Path $root 'module-registry.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $activeOwners = @($registry.modules | Where-Object status -eq 'active' | ForEach-Object { [string]$_.name })
@@ -98,6 +113,12 @@ $externalRunJson = & $controller `
     -Authority 'test fixture authority' `
     -Apply
 $externalRun = $externalRunJson | ConvertFrom-Json
+$externalStartState = Get-Content -LiteralPath (Join-Path (Join-Path $externalStateRoot $externalSessionId) 'state.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$practice = $externalStartState.work.local_practice
+if ($practice.status -notin @('ok','no-reports') -or $practice.discovery.searched -lt 1 -or
+    $practice.discovery.search_id -notmatch '^[0-9a-f]{64}$' -or $null -eq $practice.health) {
+    throw 'StartWork did not surface the local evidence check and existing approaches.'
+}
 if ($externalRun.status -ne 'passed' -or $externalRun.durable_state.phase -ne 'idle') {
     throw 'External project fixture session did not start from an idle save point.'
 }
@@ -177,7 +198,7 @@ foreach ($entryType in @('session', 'operation_started', 'turn_started', 'queue_
 }
 
 $resumeOutput = Join-Path $outDir 'resume.json'
-$resumeJson = & $controller -RepositoryRoot $root -Mode Resume -SessionId $sessionId -StateRoot $stateRoot -OutputPath $resumeOutput -Apply
+$resumeJson = & $controller -RepositoryRoot $root -Mode Resume -SessionId $sessionId -StateRoot $stateRoot -OutputPath $resumeOutput -NextTurn 'preserve for the next user turn' -Apply
 $resume = $resumeJson | ConvertFrom-Json
 if ($resume.status -ne 'passed' -or $resume.phase -ne 'idle' -or $resume.recovered_interrupted_operation) {
     throw 'Agent Resume did not reconstruct the settled durable boundary.'
@@ -203,6 +224,7 @@ foreach ($path in @($verifyOutput, $routeOutput, $runOutput, $resumeOutput, $abo
     status = 'passed'
     model = $run.model
     compatibility_events = @($verify.events).Count
+    inspect_mode = 'five-check-read-only'
     durable_entries = $entries.Count
     session_id = $sessionId
     save_point = $run.save_point.id

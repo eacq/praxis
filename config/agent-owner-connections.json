@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "model": "global-experience-agent-owner-network",
   "authority": "module-registry.json",
   "presentation": "config/agent-architecture-diagram.json",
@@ -16,306 +16,1255 @@
       "plane": "control",
       "stage": "harness",
       "skill": "skills/codex-self-evolution/SKILL.md",
-      "triggers": ["project entry", "global experience system", "agent architecture", "complete iteration"],
-      "consumes": ["user goal", "authority snapshot", "project lifecycle state"],
-      "produces": ["bounded task contract", "owner selection", "accepted save point"],
+      "triggers": [
+        "project entry",
+        "global experience system",
+        "agent architecture",
+        "complete iteration"
+      ],
+      "consumes": [
+        "user goal",
+        "authority snapshot",
+        "project lifecycle state"
+      ],
+      "produces": [
+        "bounded task contract",
+        "owner selection",
+        "accepted save point"
+      ],
       "verification": "agent topology, harness contract, and save-point settlement",
-      "tool_gate": "global_iteration"
+      "tool_gate": "global_iteration",
+      "capability": {
+        "capability_class": "control",
+        "cost_class": "high",
+        "subskill_count": 10,
+        "non_triggers": [
+          "codex-requirement-authoring: ambiguous goal",
+          "codex-workflow-design: multi-step plan"
+        ],
+        "resource_needs": {
+          "time_minutes": 90,
+          "tokens": 50000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentHarnessContract.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-requirement-authoring",
       "plane": "control",
       "stage": "contract",
       "skill": "skills/codex-requirement-authoring/SKILL.md",
-      "triggers": ["ambiguous goal", "acceptance criteria", "requirement normalization"],
-      "consumes": ["user direction", "evidence bundle", "authority boundary"],
-      "produces": ["normalized requirement brief", "acceptance criteria"],
+      "triggers": [
+        "ambiguous goal",
+        "acceptance criteria",
+        "requirement normalization"
+      ],
+      "consumes": [
+        "user direction",
+        "evidence bundle",
+        "authority boundary"
+      ],
+      "produces": [
+        "normalized requirement brief",
+        "acceptance criteria"
+      ],
       "verification": "every acceptance criterion has observable proof and inferred assumptions remain explicit",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "control",
+        "cost_class": "low",
+        "subskill_count": 3,
+        "non_triggers": [
+          "codex-workflow-design: multi-step plan",
+          "codex-task-execution: implementation"
+        ],
+        "resource_needs": {
+          "time_minutes": 15,
+          "tokens": 8000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-workflow-design",
       "plane": "control",
       "stage": "dispatch",
       "skill": "skills/codex-workflow-design/SKILL.md",
-      "triggers": ["multi-step plan", "repeatable workflow", "handoff design"],
-      "consumes": ["normalized requirement brief", "verified surfaces", "owner boundaries"],
-      "produces": ["dependency-aware workflow", "owner handoff chain"],
+      "triggers": [
+        "multi-step plan",
+        "repeatable workflow",
+        "handoff design"
+      ],
+      "consumes": [
+        "normalized requirement brief",
+        "verified surfaces",
+        "owner boundaries"
+      ],
+      "produces": [
+        "dependency-aware workflow",
+        "owner handoff chain"
+      ],
       "verification": "acceptance-to-validation traceability and explicit authority checkpoints",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "control",
+        "cost_class": "low",
+        "subskill_count": 2,
+        "non_triggers": [
+          "codex-task-execution: implementation",
+          "codex-architecture-iteration: owner topology"
+        ],
+        "resource_needs": {
+          "time_minutes": 15,
+          "tokens": 8000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-task-execution",
       "plane": "control",
       "stage": "execute",
       "skill": "skills/codex-task-execution/SKILL.md",
-      "triggers": ["implementation", "verification", "content delivery"],
-      "consumes": ["bounded task contract", "workflow", "selected specialist resources"],
-      "produces": ["verified deliverable", "current-task test evidence"],
+      "triggers": [
+        "implementation",
+        "verification",
+        "content delivery"
+      ],
+      "consumes": [
+        "bounded task contract",
+        "workflow",
+        "selected specialist resources"
+      ],
+      "produces": [
+        "verified deliverable",
+        "current-task test evidence"
+      ],
       "verification": "narrowest proving check plus delivery review",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "control",
+        "cost_class": "medium",
+        "subskill_count": 5,
+        "non_triggers": [
+          "codex-architecture-iteration: owner topology",
+          "codex-information-gathering: repository orientation"
+        ],
+        "resource_needs": {
+          "time_minutes": 45,
+          "tokens": 25000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-architecture-iteration",
       "plane": "control",
       "stage": "savepoint",
       "skill": "skills/codex-architecture-iteration/SKILL.md",
-      "triggers": ["owner topology", "contract evolution", "module merge or split"],
-      "consumes": ["unit topology review", "verified handoff evidence", "current authorization"],
-      "produces": ["architecture decision", "registry update", "rollback or migration boundary"],
+      "triggers": [
+        "owner topology",
+        "contract evolution",
+        "module merge or split"
+      ],
+      "consumes": [
+        "unit topology review",
+        "verified handoff evidence",
+        "current authorization"
+      ],
+      "produces": [
+        "architecture decision",
+        "registry update",
+        "rollback or migration boundary"
+      ],
       "verification": "owner-network correspondence, topology validation, and global interface validation",
-      "tool_gate": "top_owner_change"
+      "tool_gate": "top_owner_change",
+      "capability": {
+        "capability_class": "control",
+        "cost_class": "high",
+        "subskill_count": 0,
+        "non_triggers": [
+          "codex-information-gathering: repository orientation",
+          "codex-learning: capability gap"
+        ],
+        "resource_needs": {
+          "time_minutes": 90,
+          "tokens": 50000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentHarnessContract.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-information-gathering",
       "plane": "evidence",
       "stage": "snapshot",
       "skill": "skills/codex-information-gathering/SKILL.md",
-      "triggers": ["repository orientation", "evidence search", "impact analysis"],
-      "consumes": ["decision question", "project authority", "callable evidence sources"],
-      "produces": ["ranked evidence bundle", "source-targeted findings"],
+      "triggers": [
+        "repository orientation",
+        "evidence search",
+        "impact analysis"
+      ],
+      "consumes": [
+        "decision question",
+        "project authority",
+        "callable evidence sources"
+      ],
+      "produces": [
+        "ranked evidence bundle",
+        "source-targeted findings"
+      ],
       "verification": "fresh graph coverage plus cited source-file confirmation",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "evidence",
+        "cost_class": "medium",
+        "subskill_count": 4,
+        "non_triggers": [
+          "codex-learning: capability gap",
+          "codex-conversation-continuity: task continuity"
+        ],
+        "resource_needs": {
+          "time_minutes": 45,
+          "tokens": 25000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-learning",
       "plane": "evidence",
       "stage": "snapshot",
       "skill": "skills/codex-learning/SKILL.md",
-      "triggers": ["capability gap", "external method comparison", "network learning"],
-      "consumes": ["qualifying gap evidence", "trusted sources", "owner-fit constraints"],
-      "produces": ["dated learning record", "adaptation candidate"],
+      "triggers": [
+        "capability gap",
+        "external method comparison",
+        "network learning"
+      ],
+      "consumes": [
+        "qualifying gap evidence",
+        "trusted sources",
+        "owner-fit constraints"
+      ],
+      "produces": [
+        "dated learning record",
+        "adaptation candidate"
+      ],
       "verification": "reversible local comparison and post-learning owner review",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "evidence",
+        "cost_class": "low",
+        "subskill_count": 2,
+        "non_triggers": [
+          "codex-conversation-continuity: task continuity",
+          "codex-experience-capture: verified iteration"
+        ],
+        "resource_needs": {
+          "time_minutes": 15,
+          "tokens": 8000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-conversation-continuity",
       "plane": "evidence",
       "stage": "session",
       "skill": "skills/codex-conversation-continuity/SKILL.md",
-      "triggers": ["task continuity", "provider switch", "compacted context"],
-      "consumes": ["metadata-only task lineage", "project state", "branch summary"],
-      "produces": ["conversation metadata catalog", "bounded context inheritance"],
+      "triggers": [
+        "task continuity",
+        "provider switch",
+        "compacted context"
+      ],
+      "consumes": [
+        "metadata-only task lineage",
+        "project state",
+        "branch summary"
+      ],
+      "produces": [
+        "conversation metadata catalog",
+        "bounded context inheritance"
+      ],
       "verification": "metadata retrieval without raw private-session publication",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "evidence",
+        "cost_class": "low",
+        "subskill_count": 0,
+        "non_triggers": [
+          "codex-experience-capture: verified iteration",
+          "codex-knowledge-system: durable concept"
+        ],
+        "resource_needs": {
+          "time_minutes": 15,
+          "tokens": 8000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-experience-capture",
       "plane": "evidence",
       "stage": "observe",
       "skill": "skills/codex-experience-capture/SKILL.md",
-      "triggers": ["verified iteration", "Git milestone", "reusable lesson"],
-      "consumes": ["tool result", "test evidence", "error feedback", "Git evidence"],
-      "produces": ["experience candidate", "candidate report", "verified ledger entry"],
+      "triggers": [
+        "verified iteration",
+        "Git milestone",
+        "reusable lesson"
+      ],
+      "consumes": [
+        "tool result",
+        "test evidence",
+        "error feedback",
+        "Git evidence"
+      ],
+      "produces": [
+        "experience candidate",
+        "candidate report",
+        "verified ledger entry"
+      ],
       "verification": "source, scope, invalidation, deduplication, and promotion status are explicit",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "evidence",
+        "cost_class": "medium",
+        "subskill_count": 7,
+        "non_triggers": [
+          "codex-knowledge-system: durable concept",
+          "codex-error-feedback: unexpected behavior"
+        ],
+        "resource_needs": {
+          "time_minutes": 45,
+          "tokens": 25000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-knowledge-system",
       "plane": "evidence",
       "stage": "next",
       "skill": "skills/codex-knowledge-system/SKILL.md",
-      "triggers": ["durable concept", "workflow learning", "linked retrieval"],
-      "consumes": ["verified experience", "learning record", "workflow hash"],
-      "produces": ["linked knowledge note", "learning index", "knowledge map"],
+      "triggers": [
+        "durable concept",
+        "workflow learning",
+        "linked retrieval"
+      ],
+      "consumes": [
+        "verified experience",
+        "learning record",
+        "workflow hash"
+      ],
+      "produces": [
+        "linked knowledge note",
+        "learning index",
+        "knowledge map"
+      ],
       "verification": "bidirectional links, provenance, and generated-index validation",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "evidence",
+        "cost_class": "low",
+        "subskill_count": 3,
+        "non_triggers": [
+          "codex-error-feedback: unexpected behavior",
+          "codex-exact-word-layout: locked Word template"
+        ],
+        "resource_needs": {
+          "time_minutes": 15,
+          "tokens": 8000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-error-feedback",
       "plane": "evidence",
       "stage": "observe",
       "skill": "skills/codex-error-feedback/SKILL.md",
-      "triggers": ["unexpected behavior", "failed validation", "wrong route"],
-      "consumes": ["observed symptom", "reproduction evidence", "one root-cause hypothesis"],
-      "produces": ["structured error report", "verified repair evidence"],
+      "triggers": [
+        "unexpected behavior",
+        "failed validation",
+        "wrong route"
+      ],
+      "consumes": [
+        "observed symptom",
+        "reproduction evidence",
+        "one root-cause hypothesis"
+      ],
+      "produces": [
+        "structured error report",
+        "verified repair evidence"
+      ],
       "verification": "same failure probe passes and workflow-error review is settled",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "evidence",
+        "cost_class": "low",
+        "subskill_count": 3,
+        "non_triggers": [
+          "codex-exact-word-layout: locked Word template",
+          "codex-image-workflow: image generation"
+        ],
+        "resource_needs": {
+          "time_minutes": 15,
+          "tokens": 8000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-exact-word-layout",
       "plane": "capability",
       "stage": "execute",
       "skill": "skills/codex-exact-word-layout/SKILL.md",
-      "triggers": ["locked Word template", "pagination fidelity", "OOXML repair"],
-      "consumes": ["source DOCX", "layout constraints", "render baseline"],
-      "produces": ["render-verified DOCX", "layout QA evidence"],
+      "triggers": [
+        "locked Word template",
+        "pagination fidelity",
+        "OOXML repair"
+      ],
+      "consumes": [
+        "source DOCX",
+        "layout constraints",
+        "render baseline"
+      ],
+      "produces": [
+        "render-verified DOCX",
+        "layout QA evidence"
+      ],
       "verification": "structural validation plus rendered page comparison",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "capability",
+        "cost_class": "low",
+        "subskill_count": 1,
+        "non_triggers": [
+          "codex-image-workflow: image generation",
+          "codex-office-cli: Office automation"
+        ],
+        "resource_needs": {
+          "time_minutes": 15,
+          "tokens": 8000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-image-workflow",
       "plane": "capability",
       "stage": "execute",
       "skill": "skills/codex-image-workflow/SKILL.md",
-      "triggers": ["image generation", "visual explanation", "figure optimization"],
-      "consumes": ["visual brief", "format selection", "source constraints"],
-      "produces": ["visual asset", "provenance record", "preview QA"],
+      "triggers": [
+        "image generation",
+        "visual explanation",
+        "figure optimization"
+      ],
+      "consumes": [
+        "visual brief",
+        "format selection",
+        "source constraints"
+      ],
+      "produces": [
+        "visual asset",
+        "provenance record",
+        "preview QA"
+      ],
       "verification": "semantic fidelity, final-size inspection, and provenance validation",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "capability",
+        "cost_class": "medium",
+        "subskill_count": 7,
+        "non_triggers": [
+          "codex-office-cli: Office automation",
+          "codex-text-style: academic prose"
+        ],
+        "resource_needs": {
+          "time_minutes": 45,
+          "tokens": 25000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-office-cli",
       "plane": "capability",
       "stage": "execute",
       "skill": "skills/codex-office-cli/SKILL.md",
-      "triggers": ["Office automation", "PDF transformation", "cross-format document operation", "Agent document intake", "document parse pipeline"],
-      "consumes": ["source office artifact", "structured operation", "delivery constraints", "document parse request", "business validation keywords"],
-      "produces": ["validated Office artifact", "issue report", "unified Document/Chunk parse record", "content-structure-performance-robustness validation result"],
+      "triggers": [
+        "Office automation",
+        "PDF transformation",
+        "cross-format document operation",
+        "Agent document intake",
+        "document parse pipeline"
+      ],
+      "consumes": [
+        "source office artifact",
+        "structured operation",
+        "delivery constraints",
+        "document parse request",
+        "business validation keywords"
+      ],
+      "produces": [
+        "validated Office artifact",
+        "issue report",
+        "unified Document/Chunk parse record",
+        "content-structure-performance-robustness validation result"
+      ],
       "verification": "format validation, issue checks, visual QA when layout matters, and Agent document parse pipeline validation before memory or knowledge intake",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "capability",
+        "cost_class": "low",
+        "subskill_count": 3,
+        "non_triggers": [
+          "codex-text-style: academic prose",
+          "codex-file-organization: file organization"
+        ],
+        "resource_needs": {
+          "time_minutes": 15,
+          "tokens": 8000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-text-style",
       "plane": "capability",
       "stage": "execute",
       "skill": "skills/codex-text-style/SKILL.md",
-      "triggers": ["academic prose", "bilingual revision", "meaning-preserving style"],
-      "consumes": ["source text", "protected claims", "style profile"],
-      "produces": ["constraint-preserving revision", "change rationale"],
+      "triggers": [
+        "academic prose",
+        "bilingual revision",
+        "meaning-preserving style"
+      ],
+      "consumes": [
+        "source text",
+        "protected claims",
+        "style profile"
+      ],
+      "produces": [
+        "constraint-preserving revision",
+        "change rationale"
+      ],
       "verification": "claims, numbers, citations, formulas, and markup remain protected",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "capability",
+        "cost_class": "low",
+        "subskill_count": 1,
+        "non_triggers": [
+          "codex-file-organization: file organization",
+          "codex-credential-management: credential state"
+        ],
+        "resource_needs": {
+          "time_minutes": 15,
+          "tokens": 8000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-file-organization",
       "plane": "capability",
       "stage": "savepoint",
       "skill": "skills/codex-file-organization/SKILL.md",
-      "triggers": ["file organization", "cleanup", "replacement rollback"],
-      "consumes": ["scoped file set", "protected roots", "pre-change snapshot"],
-      "produces": ["organized tree", "rollback-ready snapshot", "cleanup proof"],
+      "triggers": [
+        "file organization",
+        "cleanup",
+        "replacement rollback"
+      ],
+      "consumes": [
+        "scoped file set",
+        "protected roots",
+        "pre-change snapshot"
+      ],
+      "produces": [
+        "organized tree",
+        "rollback-ready snapshot",
+        "cleanup proof"
+      ],
       "verification": "quarantine, hash verification, replacement validation, and exact rollback readiness",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "capability",
+        "cost_class": "low",
+        "subskill_count": 0,
+        "non_triggers": [
+          "codex-credential-management: credential state",
+          "codex-tool-installation: software installation"
+        ],
+        "resource_needs": {
+          "time_minutes": 15,
+          "tokens": 8000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-credential-management",
       "plane": "platform",
       "stage": "dispatch",
       "skill": "skills/codex-credential-management/SKILL.md",
-      "triggers": ["credential state", "provider routing", "authentication diagnostics"],
-      "consumes": ["provider metadata", "secure credential source", "explicit authority"],
-      "produces": ["redacted authentication state", "provider route evidence"],
+      "triggers": [
+        "credential state",
+        "provider routing",
+        "authentication diagnostics"
+      ],
+      "consumes": [
+        "provider metadata",
+        "secure credential source",
+        "explicit authority"
+      ],
+      "produces": [
+        "redacted authentication state",
+        "provider route evidence"
+      ],
       "verification": "no secret echo, correct auth source, and redacted diagnostics",
-      "tool_gate": "credential"
+      "tool_gate": "credential",
+      "capability": {
+        "capability_class": "platform",
+        "cost_class": "high",
+        "subskill_count": 3,
+        "non_triggers": [
+          "codex-tool-installation: software installation",
+          "codex-runtime-environments: runtime selection"
+        ],
+        "resource_needs": {
+          "time_minutes": 90,
+          "tokens": 50000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentHarnessContract.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-tool-installation",
       "plane": "platform",
       "stage": "execute",
       "skill": "skills/codex-tool-installation/SKILL.md",
-      "triggers": ["software installation", "tool update", "plugin setup"],
-      "consumes": ["necessity evidence", "trusted source", "current install authority"],
-      "produces": ["installation proof", "rollback record", "capability smoke test"],
+      "triggers": [
+        "software installation",
+        "tool update",
+        "plugin setup"
+      ],
+      "consumes": [
+        "necessity evidence",
+        "trusted source",
+        "current install authority"
+      ],
+      "produces": [
+        "installation proof",
+        "rollback record",
+        "capability smoke test"
+      ],
       "verification": "source, checksum or version, target path, rollback, and smoke test",
-      "tool_gate": "install"
+      "tool_gate": "install",
+      "capability": {
+        "capability_class": "platform",
+        "cost_class": "high",
+        "subskill_count": 0,
+        "non_triggers": [
+          "codex-runtime-environments: runtime selection",
+          "codex-git-operations: Git milestone"
+        ],
+        "resource_needs": {
+          "time_minutes": 90,
+          "tokens": 50000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentHarnessContract.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-runtime-environments",
       "plane": "platform",
       "stage": "dispatch",
       "skill": "skills/codex-runtime-environments/SKILL.md",
-      "triggers": ["runtime selection", "dependency isolation", "project launcher"],
-      "consumes": ["runtime requirements", "dependency manifest", "isolation boundary"],
-      "produces": ["environment proof", "reproducible launcher", "dependency record"],
+      "triggers": [
+        "runtime selection",
+        "dependency isolation",
+        "project launcher"
+      ],
+      "consumes": [
+        "runtime requirements",
+        "dependency manifest",
+        "isolation boundary"
+      ],
+      "produces": [
+        "environment proof",
+        "reproducible launcher",
+        "dependency record"
+      ],
       "verification": "runtime probe and isolated dependency import or command test",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "platform",
+        "cost_class": "low",
+        "subskill_count": 0,
+        "non_triggers": [
+          "codex-git-operations: Git milestone",
+          "codex-project-optimization: missing project lifecycle"
+        ],
+        "resource_needs": {
+          "time_minutes": 15,
+          "tokens": 8000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-git-operations",
       "plane": "platform",
       "stage": "savepoint",
       "skill": "skills/codex-git-operations/SKILL.md",
-      "triggers": ["Git milestone", "commit", "release", "remote synchronization"],
-      "consumes": ["scoped changed paths", "validation proof", "publication metadata", "current authority"],
-      "produces": ["validated commit", "publication envelope", "release evidence"],
+      "triggers": [
+        "Git milestone",
+        "commit",
+        "release",
+        "remote synchronization"
+      ],
+      "consumes": [
+        "scoped changed paths",
+        "validation proof",
+        "publication metadata",
+        "current authority"
+      ],
+      "produces": [
+        "validated commit",
+        "publication envelope",
+        "release evidence"
+      ],
       "verification": "repository route, exact scope, metadata, privacy, remote, tag, and visibility evidence as applicable",
-      "tool_gate": "git"
+      "tool_gate": "git",
+      "capability": {
+        "capability_class": "platform",
+        "cost_class": "high",
+        "subskill_count": 2,
+        "non_triggers": [
+          "codex-project-optimization: missing project lifecycle",
+          "codex-skill-packaging: skill packaging"
+        ],
+        "resource_needs": {
+          "time_minutes": 90,
+          "tokens": 50000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentHarnessContract.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-project-optimization",
       "plane": "platform",
       "stage": "session",
       "skill": "skills/codex-project-optimization/SKILL.md",
-      "triggers": ["missing project lifecycle", "project initialization", "lifecycle reconciliation"],
-      "consumes": ["project files", "Git state", "user objective"],
-      "produces": ["project lifecycle scaffold", "requirements", "workflows", "state"],
+      "triggers": [
+        "missing project lifecycle",
+        "project initialization",
+        "lifecycle reconciliation"
+      ],
+      "consumes": [
+        "project files",
+        "Git state",
+        "user objective"
+      ],
+      "produces": [
+        "project lifecycle scaffold",
+        "requirements",
+        "workflows",
+        "state"
+      ],
       "verification": "project authority files exist and managed interfaces preserve user content",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "platform",
+        "cost_class": "low",
+        "subskill_count": 0,
+        "non_triggers": [
+          "codex-skill-packaging: skill packaging",
+          "codex-skill-portability: cross-environment transfer"
+        ],
+        "resource_needs": {
+          "time_minutes": 15,
+          "tokens": 8000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-skill-packaging",
       "plane": "platform",
       "stage": "next",
       "skill": "skills/codex-skill-packaging/SKILL.md",
-      "triggers": ["skill packaging", "subskill import", "discovery interface"],
-      "consumes": ["owner decision", "portable source", "validation contract"],
-      "produces": ["discoverable skill package", "interface mapping", "package validation"],
+      "triggers": [
+        "skill packaging",
+        "subskill import",
+        "discovery interface"
+      ],
+      "consumes": [
+        "owner decision",
+        "portable source",
+        "validation contract"
+      ],
+      "produces": [
+        "discoverable skill package",
+        "interface mapping",
+        "package validation"
+      ],
       "verification": "owner fit, secret scan, skill validation, migration and global-interface checks",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "platform",
+        "cost_class": "low",
+        "subskill_count": 1,
+        "non_triggers": [
+          "codex-skill-portability: cross-environment transfer",
+          "codex-self-evolution: project entry"
+        ],
+        "resource_needs": {
+          "time_minutes": 15,
+          "tokens": 8000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     },
     {
       "owner": "codex-skill-portability",
       "plane": "platform",
       "stage": "dispatch",
       "skill": "skills/codex-skill-portability/SKILL.md",
-      "triggers": ["cross-environment transfer", "cloneable skill", "private-to-generic conversion"],
-      "consumes": ["canonical skill", "local profile boundary", "privacy constraints"],
-      "produces": ["sanitized portability profile", "first-use contract", "rollback copy"],
+      "triggers": [
+        "cross-environment transfer",
+        "cloneable skill",
+        "private-to-generic conversion"
+      ],
+      "consumes": [
+        "canonical skill",
+        "local profile boundary",
+        "privacy constraints"
+      ],
+      "produces": [
+        "sanitized portability profile",
+        "first-use contract",
+        "rollback copy"
+      ],
       "verification": "no credentials or personal paths and target discovery remains valid",
-      "tool_gate": null
+      "tool_gate": null,
+      "capability": {
+        "capability_class": "platform",
+        "cost_class": "low",
+        "subskill_count": 0,
+        "non_triggers": [
+          "codex-self-evolution: project entry",
+          "codex-requirement-authoring: ambiguous goal"
+        ],
+        "resource_needs": {
+          "time_minutes": 15,
+          "tokens": 8000,
+          "basis": "derived-from-cost-class; not measured"
+        },
+        "verifier": "scripts/Test-AgentOwnerConnections.ps1",
+        "rollback": "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+        "next_authority_boundary": "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates"
+      }
     }
   ],
   "connections": [
-    {"from": "codex-self-evolution", "to": "codex-project-optimization", "artifact": "project-entry state", "event": "project_authority_required"},
-    {"from": "codex-project-optimization", "to": "codex-conversation-continuity", "artifact": "lifecycle scaffold", "event": "session_context_initialized"},
-    {"from": "codex-conversation-continuity", "to": "codex-requirement-authoring", "artifact": "bounded context", "event": "goal_context_restored"},
-    {"from": "codex-requirement-authoring", "to": "codex-information-gathering", "artifact": "evidence questions", "event": "evidence_requested"},
-    {"from": "codex-information-gathering", "to": "codex-learning", "artifact": "capability-gap evidence", "event": "learning_candidate_found"},
-    {"from": "codex-learning", "to": "codex-workflow-design", "artifact": "adapted method record", "event": "method_ready_for_workflow"},
-    {"from": "codex-workflow-design", "to": "codex-runtime-environments", "artifact": "runtime requirements", "event": "runtime_preflight_requested"},
-    {"from": "codex-runtime-environments", "to": "codex-credential-management", "artifact": "runtime provider boundary", "event": "credential_route_required"},
-    {"from": "codex-credential-management", "to": "codex-tool-installation", "artifact": "redacted capability state", "event": "missing_tool_confirmed"},
-    {"from": "codex-tool-installation", "to": "codex-task-execution", "artifact": "installation proof", "event": "execution_resource_ready"},
-    {"from": "codex-task-execution", "to": "codex-text-style", "artifact": "text delivery brief", "event": "text_specialist_selected"},
-    {"from": "codex-text-style", "to": "codex-image-workflow", "artifact": "visual handoff brief", "event": "visual_support_selected"},
-    {"from": "codex-image-workflow", "to": "codex-office-cli", "artifact": "visual asset and provenance", "event": "office_assembly_selected"},
-    {"from": "codex-office-cli", "to": "codex-exact-word-layout", "artifact": "structured office artifact", "event": "exact_layout_required"},
-    {"from": "codex-exact-word-layout", "to": "codex-file-organization", "artifact": "render-verified deliverable", "event": "delivery_state_ready"},
-    {"from": "codex-file-organization", "to": "codex-git-operations", "artifact": "rollback-ready file state", "event": "git_gate_requested"},
-    {"from": "codex-git-operations", "to": "codex-experience-capture", "artifact": "Git milestone evidence", "event": "experience_capture_required"},
-    {"from": "codex-experience-capture", "to": "codex-error-feedback", "artifact": "unexpected-result candidate", "event": "failure_classification_required"},
-    {"from": "codex-error-feedback", "to": "codex-knowledge-system", "artifact": "verified repair lesson", "event": "knowledge_link_requested"},
-    {"from": "codex-knowledge-system", "to": "codex-skill-packaging", "artifact": "governing knowledge", "event": "functional_packaging_requested"},
-    {"from": "codex-skill-packaging", "to": "codex-skill-portability", "artifact": "validated skill package", "event": "portability_review_requested"},
-    {"from": "codex-skill-portability", "to": "codex-architecture-iteration", "artifact": "portability boundary evidence", "event": "architecture_review_requested"},
-    {"from": "codex-architecture-iteration", "to": "codex-self-evolution", "artifact": "verified architecture decision", "event": "save_point_returned"},
-
-    {"from": "codex-information-gathering", "to": "codex-requirement-authoring", "artifact": "ranked evidence bundle", "event": "requirements_grounded"},
-    {"from": "codex-requirement-authoring", "to": "codex-workflow-design", "artifact": "normalized requirement brief", "event": "workflow_ready"},
-    {"from": "codex-workflow-design", "to": "codex-task-execution", "artifact": "owner handoff chain", "event": "execution_ready"},
-    {"from": "codex-task-execution", "to": "codex-image-workflow", "artifact": "visual delivery brief", "event": "image_specialist_selected"},
-    {"from": "codex-task-execution", "to": "codex-office-cli", "artifact": "office operation brief or document parse request", "event": "office_specialist_selected"},
-    {"from": "codex-task-execution", "to": "codex-exact-word-layout", "artifact": "exact-layout brief", "event": "word_layout_specialist_selected"},
-    {"from": "codex-task-execution", "to": "codex-error-feedback", "artifact": "failed proving check", "event": "error_feedback_required"},
-    {"from": "codex-error-feedback", "to": "codex-task-execution", "artifact": "verified repair path", "event": "retest_requested"},
-    {"from": "codex-text-style", "to": "codex-task-execution", "artifact": "constraint-preserving revision", "event": "specialist_result_returned"},
-    {"from": "codex-image-workflow", "to": "codex-task-execution", "artifact": "verified visual asset", "event": "specialist_result_returned"},
-    {"from": "codex-office-cli", "to": "codex-task-execution", "artifact": "validated Office artifact or Document/Chunk parse record", "event": "specialist_result_returned"},
-    {"from": "codex-office-cli", "to": "codex-knowledge-system", "artifact": "validated Document/Chunk parse record", "event": "knowledge_intake_ready"},
-    {"from": "codex-office-cli", "to": "codex-experience-capture", "artifact": "document parse validation result", "event": "parse_experience_observed"},
-    {"from": "codex-exact-word-layout", "to": "codex-task-execution", "artifact": "render-verified DOCX", "event": "specialist_result_returned"},
-    {"from": "codex-task-execution", "to": "codex-experience-capture", "artifact": "verified deliverable evidence", "event": "outcome_observed"},
-    {"from": "codex-experience-capture", "to": "codex-knowledge-system", "artifact": "verified experience", "event": "durable_knowledge_requested"},
-    {"from": "codex-knowledge-system", "to": "codex-learning", "artifact": "known-method context", "event": "next_learning_snapshot"},
-    {"from": "codex-knowledge-system", "to": "codex-architecture-iteration", "artifact": "linked topology evidence", "event": "owner_economy_review"},
-    {"from": "codex-learning", "to": "codex-architecture-iteration", "artifact": "owner-fit comparison", "event": "adaptation_review"},
-    {"from": "codex-runtime-environments", "to": "codex-task-execution", "artifact": "environment proof", "event": "runtime_ready"},
-    {"from": "codex-credential-management", "to": "codex-task-execution", "artifact": "redacted provider route", "event": "provider_ready"},
-    {"from": "codex-tool-installation", "to": "codex-runtime-environments", "artifact": "installed executable boundary", "event": "runtime_integration_required"},
-    {"from": "codex-file-organization", "to": "codex-architecture-iteration", "artifact": "replacement and rollback proof", "event": "structure_verified"},
-    {"from": "codex-git-operations", "to": "codex-conversation-continuity", "artifact": "repository checkpoint", "event": "task_route_checkpointed"},
-    {"from": "codex-project-optimization", "to": "codex-requirement-authoring", "artifact": "project requirements surface", "event": "requirements_refresh_requested"},
-    {"from": "codex-skill-packaging", "to": "codex-git-operations", "artifact": "validated discovery interface", "event": "publication_scope_ready"},
-    {"from": "codex-skill-portability", "to": "codex-project-optimization", "artifact": "first-use profile", "event": "target_project_initialization"}
-  ]
+    {
+      "from": "codex-self-evolution",
+      "to": "codex-project-optimization",
+      "artifact": "project-entry state",
+      "event": "project_authority_required"
+    },
+    {
+      "from": "codex-project-optimization",
+      "to": "codex-conversation-continuity",
+      "artifact": "lifecycle scaffold",
+      "event": "session_context_initialized"
+    },
+    {
+      "from": "codex-conversation-continuity",
+      "to": "codex-requirement-authoring",
+      "artifact": "bounded context",
+      "event": "goal_context_restored"
+    },
+    {
+      "from": "codex-requirement-authoring",
+      "to": "codex-information-gathering",
+      "artifact": "evidence questions",
+      "event": "evidence_requested"
+    },
+    {
+      "from": "codex-information-gathering",
+      "to": "codex-learning",
+      "artifact": "capability-gap evidence",
+      "event": "learning_candidate_found"
+    },
+    {
+      "from": "codex-learning",
+      "to": "codex-workflow-design",
+      "artifact": "adapted method record",
+      "event": "method_ready_for_workflow"
+    },
+    {
+      "from": "codex-workflow-design",
+      "to": "codex-runtime-environments",
+      "artifact": "runtime requirements",
+      "event": "runtime_preflight_requested"
+    },
+    {
+      "from": "codex-runtime-environments",
+      "to": "codex-credential-management",
+      "artifact": "runtime provider boundary",
+      "event": "credential_route_required"
+    },
+    {
+      "from": "codex-credential-management",
+      "to": "codex-tool-installation",
+      "artifact": "redacted capability state",
+      "event": "missing_tool_confirmed"
+    },
+    {
+      "from": "codex-tool-installation",
+      "to": "codex-task-execution",
+      "artifact": "installation proof",
+      "event": "execution_resource_ready"
+    },
+    {
+      "from": "codex-task-execution",
+      "to": "codex-text-style",
+      "artifact": "text delivery brief",
+      "event": "text_specialist_selected"
+    },
+    {
+      "from": "codex-text-style",
+      "to": "codex-image-workflow",
+      "artifact": "visual handoff brief",
+      "event": "visual_support_selected"
+    },
+    {
+      "from": "codex-image-workflow",
+      "to": "codex-office-cli",
+      "artifact": "visual asset and provenance",
+      "event": "office_assembly_selected"
+    },
+    {
+      "from": "codex-office-cli",
+      "to": "codex-exact-word-layout",
+      "artifact": "structured office artifact",
+      "event": "exact_layout_required"
+    },
+    {
+      "from": "codex-exact-word-layout",
+      "to": "codex-file-organization",
+      "artifact": "render-verified deliverable",
+      "event": "delivery_state_ready"
+    },
+    {
+      "from": "codex-file-organization",
+      "to": "codex-git-operations",
+      "artifact": "rollback-ready file state",
+      "event": "git_gate_requested"
+    },
+    {
+      "from": "codex-git-operations",
+      "to": "codex-experience-capture",
+      "artifact": "Git milestone evidence",
+      "event": "experience_capture_required"
+    },
+    {
+      "from": "codex-experience-capture",
+      "to": "codex-error-feedback",
+      "artifact": "unexpected-result candidate",
+      "event": "failure_classification_required"
+    },
+    {
+      "from": "codex-error-feedback",
+      "to": "codex-knowledge-system",
+      "artifact": "verified repair lesson",
+      "event": "knowledge_link_requested"
+    },
+    {
+      "from": "codex-knowledge-system",
+      "to": "codex-skill-packaging",
+      "artifact": "governing knowledge",
+      "event": "functional_packaging_requested"
+    },
+    {
+      "from": "codex-skill-packaging",
+      "to": "codex-skill-portability",
+      "artifact": "validated skill package",
+      "event": "portability_review_requested"
+    },
+    {
+      "from": "codex-skill-portability",
+      "to": "codex-architecture-iteration",
+      "artifact": "portability boundary evidence",
+      "event": "architecture_review_requested"
+    },
+    {
+      "from": "codex-architecture-iteration",
+      "to": "codex-self-evolution",
+      "artifact": "verified architecture decision",
+      "event": "save_point_returned"
+    },
+    {
+      "from": "codex-information-gathering",
+      "to": "codex-requirement-authoring",
+      "artifact": "ranked evidence bundle",
+      "event": "requirements_grounded"
+    },
+    {
+      "from": "codex-requirement-authoring",
+      "to": "codex-workflow-design",
+      "artifact": "normalized requirement brief",
+      "event": "workflow_ready"
+    },
+    {
+      "from": "codex-workflow-design",
+      "to": "codex-task-execution",
+      "artifact": "owner handoff chain",
+      "event": "execution_ready"
+    },
+    {
+      "from": "codex-task-execution",
+      "to": "codex-image-workflow",
+      "artifact": "visual delivery brief",
+      "event": "image_specialist_selected"
+    },
+    {
+      "from": "codex-task-execution",
+      "to": "codex-office-cli",
+      "artifact": "office operation brief or document parse request",
+      "event": "office_specialist_selected"
+    },
+    {
+      "from": "codex-task-execution",
+      "to": "codex-exact-word-layout",
+      "artifact": "exact-layout brief",
+      "event": "word_layout_specialist_selected"
+    },
+    {
+      "from": "codex-task-execution",
+      "to": "codex-error-feedback",
+      "artifact": "failed proving check",
+      "event": "error_feedback_required"
+    },
+    {
+      "from": "codex-error-feedback",
+      "to": "codex-task-execution",
+      "artifact": "verified repair path",
+      "event": "retest_requested"
+    },
+    {
+      "from": "codex-text-style",
+      "to": "codex-task-execution",
+      "artifact": "constraint-preserving revision",
+      "event": "specialist_result_returned"
+    },
+    {
+      "from": "codex-image-workflow",
+      "to": "codex-task-execution",
+      "artifact": "verified visual asset",
+      "event": "specialist_result_returned"
+    },
+    {
+      "from": "codex-office-cli",
+      "to": "codex-task-execution",
+      "artifact": "validated Office artifact or Document/Chunk parse record",
+      "event": "specialist_result_returned"
+    },
+    {
+      "from": "codex-office-cli",
+      "to": "codex-knowledge-system",
+      "artifact": "validated Document/Chunk parse record",
+      "event": "knowledge_intake_ready"
+    },
+    {
+      "from": "codex-office-cli",
+      "to": "codex-experience-capture",
+      "artifact": "document parse validation result",
+      "event": "parse_experience_observed"
+    },
+    {
+      "from": "codex-exact-word-layout",
+      "to": "codex-task-execution",
+      "artifact": "render-verified DOCX",
+      "event": "specialist_result_returned"
+    },
+    {
+      "from": "codex-task-execution",
+      "to": "codex-experience-capture",
+      "artifact": "verified deliverable evidence",
+      "event": "outcome_observed"
+    },
+    {
+      "from": "codex-experience-capture",
+      "to": "codex-knowledge-system",
+      "artifact": "verified experience",
+      "event": "durable_knowledge_requested"
+    },
+    {
+      "from": "codex-knowledge-system",
+      "to": "codex-learning",
+      "artifact": "known-method context",
+      "event": "next_learning_snapshot"
+    },
+    {
+      "from": "codex-knowledge-system",
+      "to": "codex-architecture-iteration",
+      "artifact": "linked topology evidence",
+      "event": "owner_economy_review"
+    },
+    {
+      "from": "codex-learning",
+      "to": "codex-architecture-iteration",
+      "artifact": "owner-fit comparison",
+      "event": "adaptation_review"
+    },
+    {
+      "from": "codex-runtime-environments",
+      "to": "codex-task-execution",
+      "artifact": "environment proof",
+      "event": "runtime_ready"
+    },
+    {
+      "from": "codex-credential-management",
+      "to": "codex-task-execution",
+      "artifact": "redacted provider route",
+      "event": "provider_ready"
+    },
+    {
+      "from": "codex-tool-installation",
+      "to": "codex-runtime-environments",
+      "artifact": "installed executable boundary",
+      "event": "runtime_integration_required"
+    },
+    {
+      "from": "codex-file-organization",
+      "to": "codex-architecture-iteration",
+      "artifact": "replacement and rollback proof",
+      "event": "structure_verified"
+    },
+    {
+      "from": "codex-git-operations",
+      "to": "codex-conversation-continuity",
+      "artifact": "repository checkpoint",
+      "event": "task_route_checkpointed"
+    },
+    {
+      "from": "codex-project-optimization",
+      "to": "codex-requirement-authoring",
+      "artifact": "project requirements surface",
+      "event": "requirements_refresh_requested"
+    },
+    {
+      "from": "codex-skill-packaging",
+      "to": "codex-git-operations",
+      "artifact": "validated discovery interface",
+      "event": "publication_scope_ready"
+    },
+    {
+      "from": "codex-skill-portability",
+      "to": "codex-project-optimization",
+      "artifact": "first-use profile",
+      "event": "target_project_initialization"
+    }
+  ],
+  "capability_model": {
+    "contract": "config/agent-owner-capability-contract.json",
+    "derivation": {
+      "cost_class_thresholds": {
+        "gate_owners": "high",
+        "subskill_at_or_above": 4,
+        "subskill_medium": "medium",
+        "otherwise": "low"
+      },
+      "resource_by_cost_class": {
+        "low": {
+          "time_minutes": 15,
+          "tokens": 8000
+        },
+        "medium": {
+          "time_minutes": 45,
+          "tokens": 25000
+        },
+        "high": {
+          "time_minutes": 90,
+          "tokens": 50000
+        }
+      },
+      "non_trigger_peer_window": 2,
+      "non_trigger_format": "<owner-id>: <peer first trigger>",
+      "verifier_by_gate": {
+        "gated": "scripts/Test-AgentHarnessContract.ps1",
+        "ungated": "scripts/Test-AgentOwnerConnections.ps1"
+      }
+    },
+    "descriptor_projection_only": true,
+    "descriptors_do_not_grant_authority": true
+  }
 }

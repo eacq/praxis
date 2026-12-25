@@ -9,6 +9,7 @@ from pathlib import Path
 from slide_run_state import (
     deck_dir_from_target,
     find_slide,
+    dispatch_slots_available,
     locked_jobs,
     now_iso,
     rel_to_deck,
@@ -34,6 +35,10 @@ def main() -> int:
         if slide.get("status") != "pending":
             raise SystemExit(f"{slide['slide_id']} must be pending before dispatch; got {slide.get('status')}")
 
+        if not args.agent_id.strip():
+            raise SystemExit("Agent id must not be empty.")
+        if not dispatch_slots_available(jobs):
+            raise SystemExit("No dispatch slots available.")
         prompt_ref = args.prompt_file or slide.get("job")
         if not prompt_ref:
             raise SystemExit(f"{slide['slide_id']} has no prompt job path.")
@@ -42,7 +47,7 @@ def main() -> int:
             prompt_path.relative_to(deck_dir)
         except ValueError as exc:
             raise SystemExit(f"Prompt file must live inside deck dir: {prompt_path}") from exc
-        if not prompt_path.exists():
+        if not prompt_path.is_file():
             raise SystemExit(f"Prompt file does not exist: {prompt_path}")
 
         slide["dispatch"] = {

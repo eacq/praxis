@@ -1,0 +1,32 @@
+{
+  "rules": [
+    {
+      "provider": "deepseek",
+      "match": "deepseek-*",
+      "upstream": "https://api.deepseek.com",
+      "patches": ["root-type-object"],
+      "note": "DeepSeek family: add root type:object to function tool schemas"
+    },
+    {
+      "provider": "openai",
+      "match": "*",
+      "upstream": null,
+      "patches": [],
+      "note": "Example: OpenAI models pass through without rewrite; set upstream when configured"
+    },
+    {
+      "provider": "anthropic",
+      "match": "claude-*",
+      "upstream": null,
+      "patches": [],
+      "note": "Example: Claude models pass through; set upstream when configured"
+    },
+    {
+      "provider": "*",
+      "match": "*",
+      "upstream": null,
+      "patches": [],
+      "note": "Fallback: passthrough without rewrite; upstream resolved from --upstream or rule"
+    }
+  ]
+}

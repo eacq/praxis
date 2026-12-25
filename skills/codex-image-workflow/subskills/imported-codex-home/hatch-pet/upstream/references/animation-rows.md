@@ -16,7 +16,7 @@ Every newly hatched pet uses an 8-column x 11-row atlas with 192x208 cells. The 
 | 9   | look directions A |          0-7 | 000, 022.5, 045, 067.5, 090, 112.5, 135, 157.5 degrees |
 | 10  | look directions B |          0-7 | 180, 202.5, 225, 247.5, 270, 292.5, 315, 337.5 degrees |
 
-Unused cells after each standard animation row's final used column must be fully transparent. All look-row cells are used.
+In a v2 atlas, row 0 column 6 (zero-based) is a required neutral asset, separate from the six idle playback cells. Row 0 column 7 and all other unused standard cells remain transparent. All look-row cells are used.
 
 `000` degrees means looking up / 12 o'clock. Neutral/front is the pointer deadzone and falls back to the normal idle animation.
 

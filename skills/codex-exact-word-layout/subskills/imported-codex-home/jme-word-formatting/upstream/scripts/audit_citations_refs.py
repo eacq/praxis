@@ -7,7 +7,7 @@ import sys
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 NS = {"w": W}
 Q = lambda tag: f"{{{W}}}{tag}"
-CIT_RE = re.compile(r"\[[1-9][0-9]*(?:[-,，][1-9][0-9]*)*\]")
+CIT_RE = re.compile(r"\[[1-9][0-9]*(?:\s*[-,，]\s*[1-9][0-9]*)*\]")
 
 
 def text_of(el):
@@ -33,7 +33,7 @@ def main():
     interval_super = []
     for i, p in enumerate(body.findall("w:p", NS)):
         ptxt = text_of(p)
-        if "参考文献" in ptxt:
+        if "".join(ptxt.split()).casefold() in {"参考文献", "references"}:
             in_refs = True
         if "[0,1]" in ptxt:
             for r in p.findall(Q("r")):

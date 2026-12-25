@@ -63,8 +63,17 @@ try {
     if ('expected_calibration_error' -notin @($state.agent_chunking_retrieval.metrics)) { throw 'Agent chunking retrieval state does not expose calibration metrics.' }
     if ($state.agent_chunking_retrieval.calibration.default_refusal_threshold -ne 0.35) { throw 'Agent chunking retrieval state does not expose the default refusal threshold.' }
 
+    # The bounded file reader is the other source of line and hash evidence.
+    # Exercise its CLI too, including cursor validation, missing files and empty results.
+    $readerSuite = & python -B -X utf8 (Join-Path $root 'skills/codex-information-gathering/scripts/test_read_evidence.py') 2>&1
+    $caseCount = [regex]::Match(($readerSuite -join ' '), 'Ran ([1-9]\d*) tests?')
+    if ($LASTEXITCODE -ne 0 -or -not $caseCount.Success) {
+        throw "Bounded evidence-reader tests did not pass: $readerSuite"
+    }
+    $readerChecks = [int]$caseCount.Groups[1].Value
     [pscustomobject]@{
         status = 'passed'
+        evidence_reader_tests = $readerChecks
         model = 'agent-chunking-retrieval'
         chunks = @($result.chunks).Count
         top_query_result = $result.retrieval[0].id

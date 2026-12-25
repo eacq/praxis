@@ -38,6 +38,11 @@ $result = [ordered]@{
     safe_next_step = 'Review findings, move personal choices to a local profile, then rerun this audit.'
 }
 if ($OutputPath) {
-    $result | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $OutputPath -Encoding UTF8
+    if (Test-Path -LiteralPath $OutputPath) { throw 'Output already exists. Do not overwrite an input with an audit report.' }
+    $stream = [IO.File]::Open([IO.Path]::GetFullPath($OutputPath),'CreateNew','Write','None')
+    try {
+        $bytes = [Text.UTF8Encoding]::new($false).GetBytes(($result | ConvertTo-Json -Depth 5) + [Environment]::NewLine)
+        $stream.Write($bytes,0,$bytes.Length)
+    } finally { $stream.Dispose() }
 }
 $result | ConvertTo-Json -Depth 5

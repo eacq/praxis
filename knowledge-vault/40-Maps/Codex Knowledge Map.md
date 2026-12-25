@@ -14,15 +14,20 @@ mindmap
       Agent Skill Evolution Optimization Codex
       Baoyu Skills Network Learning Codex
       Codebase Memory MCP Codex
+      DeepSeek Harness Minimal Mode Codex
+      DeepSeek Harness Modes Synthesis Codex
       Experience Knowledge Subskill Refinement Codex
       Experience System Error Feedback Codex
       Experience and Knowledge Architecture Codex
+      GitHub README Presentation Network Learning Codex
       Global Experience System Codex
       Header Frame Body Wrap Diagnostic Codex
       Information and Functional Unit Principle Codex
       Learning Audience Boundary Codex + User Anki
       Learning Governance Codex
+      Local Experience Reconciliation Codex
       Locked Template DOCX Package Invariants Codex
+      LoopX Control Plane Codex
       Matt Pocock Skills Method System Relearning Codex
       Matt Pocock Skills Network Learning Codex
       Mother Skill Refinement Codex
@@ -32,19 +37,24 @@ mindmap
       Project Creation Capability Codex
       Project Knowledge Boundary
       Provider Capability Boundary Codex
+      Reverse Skill Collaboration Control Plane Codex
       Subskill Packaging Boundary Codex
       Verified Experience Promotion
       XLW1 JME Formatting Guardrails Codex
       XLW1 Source Figure Integrity Codex
       XLW1 Template Header and Visual Object Fidelity Codex
       XLW1 Version Authority Codex
+    functional-unit
+      DeepSeek Schema-Fix Proxy Codex
     index
       Home
       README
     information-unit
       Agent Chunking Retrieval System Codex
+      Agent Collaboration Workspace
       Agent Document Parse Pipeline Codex
       Agent Loop System Codex
+      Agent Relationship Evolution Codex
       Agent Skill Invocation Governance Codex
       Cherry Studio Capability Routing and Durable Workflow Learning Codex
       Minimal Agent Architecture Template Codex
@@ -63,24 +73,13 @@ mindmap
       XLW1 API Conversation Evidence
     subskill
       Figure Optimization Subskill Codex
-    untyped
-      Career Planning Agent Workflow
-      GitHub README Presentation Network Learning
-      Global Experience System
-      Knowledge System Module
-      Knowledge System Module
-      Learning Audience Boundary
-      Local Experience Iteration Workflow
-      LoopX Control Plane
-      Nature Scientific Figure Workflow
-      PPT Master Deck Factory Workflow
-      Reverse Skill Collaboration Control Plane
     workflow
       2026-08-06 全书架重新学习记录 Codex
       2026-08-06 历史学习资产全面复训记录 Codex
       Academic Research Workflow Codex
       Academic Text Style Workflow Codex
       Academic Writing and Citation Workflow
+      Career Planning Agent Workflow Codex
       Codebase Graph Evidence Workflow Codex
       Content Production Workflow Codex
       Exact Word Layout Workflow Codex
@@ -90,6 +89,8 @@ mindmap
       Literature Discovery Workflow
       Local Experience Iteration Workflow Codex
       Mind Map Knowledge Workflow Codex
+      Nature Scientific Figure Workflow Codex
+      PPT Master Deck Factory Workflow Codex
       Paper Reading and Evidence Workflow User Anki
       Project Creation From Experience Workflow Codex
       Project Vocabulary and Decision Brief Codex

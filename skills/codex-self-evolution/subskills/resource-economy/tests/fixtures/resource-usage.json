@@ -1,0 +1,26 @@
+{
+  "records": [
+    {
+      "run_id": "fixture-run-1",
+      "provider": "fixture-provider",
+      "model": "fixture-model",
+      "input_tokens": 100,
+      "cache_hit_tokens": 40,
+      "cache_miss_tokens": 60,
+      "output_tokens": 50,
+      "total_tokens": 150,
+      "source": "deterministic-test-fixture"
+    },
+    {
+      "run_id": "fixture-run-2",
+      "provider": "second-provider",
+      "model": "second-model",
+      "input_tokens": 80,
+      "cache_hit_tokens": 0,
+      "cache_miss_tokens": 80,
+      "output_tokens": 20,
+      "total_tokens": 100,
+      "source": "deterministic-test-fixture"
+    }
+  ]
+}

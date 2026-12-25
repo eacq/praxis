@@ -19,6 +19,8 @@ metadata:
 
 # Nature Data Availability — Router
 
+> [Missing files](../../../../../../docs/SKILL-DEPENDENCIES.md) · `manifest.yaml` is absent in this checkout. Inventory the supplied data and flag any unverified metadata requirements. Steps requiring missing files apply only to a verified complete copy.
+
 This skill is split into two layers:
 
 - A **static layer** under `static/` that holds versioned, reusable content fragments (the default stance and source hierarchy, the Chinese-user operating mode, and the workflow with output format).
@@ -32,7 +34,7 @@ Follow these four steps every time the skill is invoked.
 
 ### 1. Load the manifest and the core layer
 
-Read [manifest.yaml](manifest.yaml). Then read every file listed under `always_load`:
+In a complete copy, read `manifest.yaml`. Then read every file listed under `always_load`:
 
 - `static/core/stance.md` — what the data-availability package is, the default stance, and the source hierarchy.
 - `static/core/chinese-mode.md` — how to operate when the user writes in Chinese (accept Chinese, draft English, convert terms precisely).

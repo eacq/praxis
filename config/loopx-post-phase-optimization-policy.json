@@ -1,0 +1,513 @@
+{
+  "schema_version": 2,
+  "policy_id": "loopx-post-phase-optimization",
+  "owner": "codex-self-evolution",
+  "status": "active-current-and-successor-cycles",
+  "purpose": "Control the current and successor workbench optimization cycles with material-progress accounting, blocker-aware backoff, plan-before-execution gates, and one authoritative GEA/LoopX/automation path.",
+  "scope": {
+    "desktop_viewport": "1440x900",
+    "mobile_in_scope": false,
+    "preserve_contracts": [
+      "config/agent-task-summary-contract.json v2",
+      "config/agent-work-item-planning-contract.json v2",
+      "config/agent-optimization-assessment-contract.json v2"
+    ],
+    "preserve_native_interface": true,
+    "fusion_sync_phase": "phase3-only"
+  },
+  "design_quality_priority_contract": {
+    "rule": "Every successor cycle must claim and close at least one frontend/interaction and one information-architecture/visual-design bounded segment before a recovery-only candidate can dominate the gap frontier.",
+    "mandatory_dimensions_per_cycle": {
+      "frontend_and_interaction": 1,
+      "information_architecture_and_visual_design": 1
+    },
+    "source_direction": "workbench-module-maturity",
+    "visual_conformance_evidence": {
+      "required_for_ui_change": true,
+      "dimensions": ["design-token-parity", "compact-density", "selected-state", "viewport-overflow-1440x900", "typography-scaling"],
+      "native_required": true,
+      "degraded_path": "in-app Browser CDP on 127.0.0.1:4173 plus native overlay static harness",
+      "degraded_marking": "degraded visual evidence must set native_required=false and never be reported as Native"
+    },
+    "native_cdp_decoupling": {
+      "restore_native_channel_as_pre_todo": true,
+      "pre_todo_condition": "before any Native-required visual evidence, first claim a todo to recover the existing official Native CDP channel",
+      "fallback_while_blocked": "continue non-Native frontend/backend/interaction segments that do not require Native evidence; do not stall the whole cycle"
+    },
+    "material_progress_hook": "a UI change is material only when its visual-conformance evidence passes the narrowest design/layout regression",
+    "invalidation": [
+      "design dimensions become optional",
+      "degraded visual evidence is reported as Native",
+      "recovery-only segments crowd out design segments across a full cycle"
+    ]
+  },
+  "dependency_drift_repair_contract": {
+    "rule": "Before backing off from a version-locked or structurally pinned component refusal, classify the drift and attempt the smallest reversible repair; backoff is only the fallback after a verified repair attempt.",
+    "detection_signals": [
+      "version-locked component reports an updated or unsupported version",
+      "official package or ASAR hash changed",
+      "route/sidebar/preload/main anchor mismatch",
+      "a pinned adapter refuses to start against a new source revision"
+    ],
+    "classification": {
+      "version_lock_drift": "repair-first: re-discover anchors, rebuild the pinned component, verify, restart",
+      "structural_removal": "repair-first: re-engineer the pinned adapter for the new structure, then verify",
+      "external_blocker": "backoff-only: persist a typed blocker with a reentry condition"
+    },
+    "repair_sequence": [
+      "detect the drift and record old-versus-new version, hash, or anchor evidence",
+      "re-discover or re-derive the pinned anchors, schema, or binding from the new source",
+      "rebuild the pinned component against the new source without mutating the official package",
+      "verify the narrowest validator and the hash/schema binding",
+      "restart or re-arm the component",
+      "only if the repair fails or requires out-of-scope authority, persist a typed blocker with a repair plan"
+    ],
+    "owner_routes": {
+      "native_overlay_rebuild": "codex-architecture-iteration",
+      "provider_or_schema_rebuild": "codex-credential-management",
+      "runtime_or_package_rebuild": "codex-tool-installation"
+    },
+    "backoff_requires_repair_attempt": true,
+    "invalidation": [
+      "a version-lock drift is persisted as an external blocker without a repair attempt",
+      "a rebuild proceeds without re-verifying the new anchors or hash"
+    ]
+  },
+  "current_cycle_control": {
+    "phase_source": ".codex/project/agent-collaboration-workspace/phase-progress-state.json",
+    "plan_source": ".codex/project/agent-collaboration-workspace/phase-plan.json",
+    "one_claimed_advancement_todo": true,
+    "todo_required_before_execution": true,
+    "monitor_todo_is_not_advancement": true,
+    "phase_transition_is_final_phase_todo": true,
+    "earlier_phase_residual_action": "return-to-owning-phase-repair-revalidate-savepoint-then-resume",
+    "no_executable_todo_action": "derive-one-bounded-plan-item-from-trajectory-and-discovery-scan-then-persist-before-execution"
+  },
+  "pre_execution_trajectory_contract": {
+    "required_before_todo_selection": true,
+    "required_before_execution": true,
+    "durable_record_name": "past-current-future-envelope",
+    "authoritative_sources": [
+      "accepted GEA savepoint and prior validated outcomes",
+      "phase-plan.json and phase-progress-state.json",
+      "current claimed todo, blocker state, error feedback, and evidence fingerprint",
+      "active vision, successor boundary, and accepted long-horizon plan"
+    ],
+    "past_required_fields": ["validated_outcomes", "failed_or_repeated_attempts", "decisions_and_assumptions", "unresolved_residuals"],
+    "current_required_fields": ["phase", "claimed_todo", "material_state", "blockers", "available_capabilities", "evidence_fingerprint"],
+    "future_required_fields": ["intended_outcome", "next_bounded_change", "acceptance_signal", "rollback_path", "next_phase_or_successor_boundary"],
+    "execution_without_complete_envelope": "blocked-no-spend-write-durable-plan-or-typed-blocker",
+    "phase_jump_guard": "selected-work-must-map-to-current-phase-row-or-declare-earlier-phase-residual-and-rollback"
+  },
+  "autonomous_gap_discovery_contract": {
+    "run_before_selecting_each_advancement_todo": true,
+    "purpose": "Find the next important interaction, capability, visual-design, workflow, or resource gap instead of assuming the existing todo list is complete.",
+    "evidence_sources": [
+      "literal user requests and normalized requirement brief",
+      "accepted and rejected phase evidence",
+      "error-feedback clusters and repeated no-progress receipts",
+      "real interaction state transitions and recovery paths",
+      "light-theme screenshots and enlarged detail crops",
+      "at least three relevant authoritative project patterns when external comparison is needed",
+      "resource and timing measurements"
+    ],
+    "required_scan_categories": [
+      "task_refinement",
+      "requirement_clarity_without_user_interruption",
+      "approach_comparison",
+      "direct_task_actions",
+      "missing_or_weak_interactions",
+      "information_architecture_and_visual_design",
+      "capability_projection_and_backend_contract",
+      "failure_recovery_and_rollback",
+      "time_workflow_and_token_economy"
+    ],
+    "candidate_required_fields": ["problem", "evidence", "owning_phase", "user_outcome", "bounded_change", "validation", "rollback", "short_medium_long_value", "confidence"],
+    "ranking_rule": "Prefer the highest evidence-backed net contribution that is executable in the current phase; an earlier-phase residual outranks current-phase polish and triggers rollback.",
+    "empty_scan_action": "record-scan-coverage-and-derive-next-phase-transition-or-successor-planning-todo",
+    "new_candidate_action": "persist-candidate-then-select-at-most-one-bounded-advancement-todo"
+  },
+  "autonomous_reasoning_resolution_contract": {
+    "ordinary_information_or_reasoning_gap_must_not_be_sent_to_user": true,
+    "resolution_ladder": [
+      "reconstruct-past-current-future-context-from-durable-local-evidence",
+      "perform-independent-reasoning-and-record-assumptions-confidence-and-disproof-signals",
+      "run-one-bounded-reversible-local-experiment-when-it-can-resolve-the-gap",
+      "search-official-or-primary-online-sources-when-local-evidence-is-insufficient",
+      "compare-at-least-three-relevant-authoritative-projects-or-primary-patterns-when-a-design-answer-is-needed",
+      "synthesize-options-and-select-the-highest-evidence-backed-net-contribution",
+      "validate-the-selected-answer-before-promoting-it-into-a-phase-todo"
+    ],
+    "research_required_fields": ["question", "local_evidence", "primary_sources", "authoritative_projects", "options", "selected_answer", "confidence", "validation", "rollback"],
+    "minimum_authoritative_projects_when_project_comparison_applies": 3,
+    "source_priority": ["official_documentation", "primary_repository_or_specification", "maintainer_material", "independent_secondary_analysis"],
+    "no_answer_after_ladder_action": "persist-typed-evidence-blocker-and-next-research-probe-without-spend",
+    "owner_gate_is_not_grill": true,
+    "owner_gate_only_for": ["authority-expansion", "credentials", "paid-action", "publication", "production", "destructive-or-irreversible-choice"]
+  },
+  "grill_contract": {
+    "activation": "any-authorized-caller",
+    "allowed_callers": ["user", "current_llm", "same_global_experience_agent", "authorized_specialist_agent"],
+    "purpose": "Offer a structured requirement, reasoning, or plan clarification interaction whose default respondent is an Agent, not the user.",
+    "respondent_priority": ["same_global_experience_agent", "current_llm_or_specialist_agent", "user_only_when_the_user_voluntarily_answers_or_steers"],
+    "default_respondent": "global-experience-agent",
+    "user_role": "may-call-steer-correct-or-voluntarily-answer-not-required-respondent",
+    "when_invoked": "route-questions-to-the-same-GEA-by-default-and-allow-evidence-backed-agent-self-question-and-self-answer-cycles-until-the-caller-exits-or-the-brief-is-execution-ready",
+    "required_record_fields": ["question", "why_it_matters", "evidence_consulted", "answer", "confidence", "assumption_reversibility", "selected_action", "validation_or_disproof_signal"],
+    "answer_writeback": "store-in-the-same-GEA-session-and-normalized-requirement-brief",
+    "automation_use_rule": "Grill-may-structure-the-autonomous-reasoning-resolution-contract-but-must-not-replace-evidence-research-authoritative-comparison-or-validation",
+    "user_answer_required": false
+  },
+  "interaction_design_contract": {
+    "capability_to_interaction_rule": "Every important Experience Agent capability and necessary supporting function must have a discoverable, stateful, recoverable interaction in the appropriate frontend; a report-only projection is insufficient.",
+    "required_opportunity_types": ["refine_task", "clarify_with_grill", "compare_plans", "direct_action", "toggle_or_fold", "focus_and_return", "undo_or_recovery", "view_real_state_and_evidence"],
+    "state_transition_evidence": ["operation_input", "state_change", "correct_content_or_side_effect", "recovery_path"],
+    "usability_acceptance": {
+      "principles": ["direct", "concise", "discoverable", "predictable", "low-friction"],
+      "primary_workflow_rule": "Primary actions and current state must be understandable without reading implementation guidance or hidden documentation.",
+      "failure_rule": "A failed action keeps the dialog, user input, and actionable error visible without moving or removing the work item.",
+      "success_rule": "A successful action closes only the completed interaction, shows concise feedback, and keeps the affected work item in the correct visible state.",
+      "language_priority": "simplified-chinese-first",
+      "language_exceptions": ["canonical-contract-names", "identifiers", "raw-error-codes", "source-evidence"],
+      "encoding_contract": "Strict UTF-8 without BOM for durable JSON and web source; changed PowerShell follows the repository PowerShell encoding gate. Chinese-first UI text must pass changed-path byte validation before acceptance."
+    },
+    "visual_evidence_for_ui_work": {
+      "viewport": "1440x900",
+      "theme": "light",
+      "source_layout": "native_page_layout",
+      "full_screenshot_rule": "Capture the real page at the fixed 1440x900 viewport; do not use device emulation, CDP clip scaling, or post-capture upscaling as authoritative evidence.",
+      "reject_repeated_quadrants": true,
+      "record_actual_pixels_source_and_sha256": true,
+      "full_screenshot_required": true,
+      "enlarged_detail_crops_required": true,
+      "minimum_zoom_factor": 2,
+      "authoritative_comparison_required": true,
+      "code_only_review_sufficient": false
+    },
+    "phase2_completion_without_visual_and_interaction_evidence": false,
+    "phase3_consistency_without_native_evidence_when_native_is_required": false
+  },
+  "cross_model_reuse_contract": {
+    "purpose": "Allow another model host to resume the same optimization lane from durable machine-readable information and functional units without reconstructing intent from chat history.",
+    "information_units": [
+      {"id": "trajectory_envelope", "source": ".codex/project/agent-collaboration-workspace/post-phase-optimization-state.json", "fields": ["past", "current", "future"]},
+      {"id": "phase_authority", "source": ".codex/project/agent-collaboration-workspace/phase-plan.json", "fields": ["phase_order", "deliverables", "acceptance", "rollback", "owner_gate"]},
+      {"id": "phase_progress", "source": ".codex/project/agent-collaboration-workspace/phase-progress-state.json", "fields": ["implementation", "acceptance", "blockers", "evidence"]},
+      {"id": "gap_frontier", "source": ".codex/project/agent-collaboration-workspace/post-phase-optimization-state.json", "fields": ["candidates", "selected_for_this_turn", "owning_phase"]},
+      {"id": "requirement_authority", "source": ".codex/project/requirement-briefs/latest.json", "fields": ["goal", "constraints", "authority", "acceptance_criteria", "validation"]},
+      {"id": "failure_and_recovery", "source": ".codex/errors", "fields": ["error_id", "cause", "repair", "verification", "resume_condition"]}
+    ],
+    "functional_units": [
+      {"id": "resume_same_gea", "input": "session_id", "output": "accepted_savepoint_and_pending_state", "failure_boundary": "restart-required-or-savepoint-failure"},
+      {"id": "contextual_should_run", "input": "goal_agent_codex_app_rrule_capabilities", "output": "scheduler_and_work_lane_decision", "failure_boundary": "no-work-no-spend"},
+      {"id": "build_trajectory_envelope", "input": "durable_information_units", "output": "past_current_future_context", "failure_boundary": "block-execution"},
+      {"id": "discover_and_resolve_gap", "input": "trajectory_phase_evidence_and_resolution_ladder", "output": "ranked_bounded_candidate", "failure_boundary": "typed_blocker"},
+      {"id": "run_grill", "input": "authorized_caller_and_question", "output": "GEA-first_answer_decision_and_requirement_writeback", "failure_boundary": "return-to-autonomous-resolution-or-record-owner-gate"},
+      {"id": "route_phase_or_rollback", "input": "candidate_owning_phase", "output": "current_phase_todo_or_earlier_phase_return", "failure_boundary": "phase_jump_blocked"},
+      {"id": "validate_material_delta", "input": "artifact_state_transition_and_validator", "output": "material_progress_boolean_and_fingerprint", "failure_boundary": "reuse_evidence_no_spend"},
+      {"id": "durable_writeback_then_spend", "input": "validated_delta_savepoint_and_todo_update", "output": "state_receipt_and_one_slot_spend", "failure_boundary": "stop_before_spend"}
+    ],
+    "consumer_sequence": ["resume_same_gea", "contextual_should_run", "build_trajectory_envelope", "discover_and_resolve_gap", "run_grill", "route_phase_or_rollback", "validate_material_delta", "durable_writeback_then_spend"],
+    "optional_functional_units": ["run_grill"],
+    "compatibility_rule": "Preserve the three v2 contracts and Native interface; additive fields require validators and a terminology disposition before complete-iteration claims."
+  },
+  "material_progress_contract": {
+    "rule": "A turn is material only when it closes or advances a declared phase-plan row, changes a typed blocker state, changes an accepted source or contract revision with a proving validator, or records an accepted phase transition. A new artifact, repeated validator pass, scheduler ACK, unchanged monitor observation, or elapsed time alone is not progress.",
+    "authoritative_fields": [
+      "current_phase",
+      "implementation.completed",
+      "acceptance.completed",
+      "completed_items",
+      "blocked_remaining",
+      "owner_gate",
+      "native_cdp_target",
+      "accepted_savepoint"
+    ],
+    "evidence_fingerprint_inputs": [
+      "goal_id",
+      "agent_id",
+      "current_phase",
+      "selected_todo_id",
+      "implementation.completed",
+      "acceptance.completed",
+      "blocked_remaining",
+      "owner_gate",
+      "external_gate_state",
+      "source_revision",
+      "validator_profile"
+    ],
+    "new_artifact_without_state_delta": "no-progress-receipt",
+    "unchanged_fingerprint_action": "reuse-prior-evidence-no-new-audit-no-spend",
+    "spend_requires": [
+      "material_progress_true",
+      "artifact_validated",
+      "durable_writeback_passed",
+      "todo_or_phase_state_updated"
+    ],
+    "progress_regression_action": "fail-closed-record-error-feedback-and-restore-prior-checkpoint"
+  },
+  "external_blocker_contract": {
+    "stable_monitor_todo_required": true,
+    "examples": ["native_cdp_target_unavailable", "owner_gate_pending", "provider_quota_warning", "transport_restart_required"],
+    "probe_only_when_due_or_material_signal": true,
+    "unchanged_probe": "collapse-to-single-no-progress-receipt",
+    "unchanged_probe_spends_slot": false,
+    "backoff_minutes": [3, 6, 10],
+    "reset_backoff_on": ["blocker_state_changed", "todo_frontier_changed", "phase_row_changed", "user_steer"],
+    "max_consecutive_unchanged_receipts": 2,
+    "after_max_action": "durable-savepoint-and-wait-for-material-transition",
+    "autonomous_resolution": {
+      "enabled": true,
+      "decision_order": [
+        "classify-the-blocker-before-waiting",
+        "repair-recoverable-local-failure-through-error-feedback-and-the-narrowest-validator",
+        "for-a-knowledge-or-design-gap-compare-at-least-three-current-authoritative-projects-or-primary-sources",
+        "for-a-true-external-blocker-persist-typed-blocker-and-reentry-condition-in-the-same-gea-session"
+      ],
+      "recoverable_local_classes": [
+        "utf8",
+        "parameter",
+        "projection",
+        "stale-state",
+        "already-exists",
+        "scheduler-acknowledgement",
+        "narrow-validator",
+        "todo-selection",
+        "capability-projection",
+        "writeback"
+      ],
+      "authoritative_comparison_required_fields": [
+        "why-the-source-is-authoritative",
+        "frontend-lessons",
+        "backend-lessons",
+        "interaction-lessons",
+        "architecture-lessons",
+        "testing-lessons",
+        "recovery-lessons",
+        "resource-lessons",
+        "transferable-and-non-transferable-boundaries"
+      ],
+      "external_blocker_classes": [
+        "host-capability-unavailable",
+        "permission-or-owner-gate",
+        "official-provider-quota",
+        "transport-or-tls",
+        "native-cdp-only"
+      ],
+      "true_external_fallback": "accepted-savepoint-typed-blocker-reentry-condition-keep-automation-active",
+      "no_silent_wait": true,
+      "no_authority_bypass": true,
+      "no_unverified_project_adoption": true
+    }
+  },
+  "scheduler_contract": {
+    "surface": "codex_app",
+    "current_rrule_source": "host-observation",
+    "ack_once_per_reset_token_and_identity_signature": true,
+    "matching_rrule_ack_spends_slot": false,
+    "automation_update_when_rrule_matches": false,
+    "invalid_context_action": "savepoint-and-stop",
+    "official_quota_is_not_loopx_slot": true
+  },
+  "vision_contract": {
+    "preflight_before_refresh_state": true,
+    "schema": "goal_vision_replan_contract_v0",
+    "max_total_chars": 1200,
+    "max_retained_items": 3,
+    "required_sections": ["vision_patch", "path_delta", "validation"],
+    "required_path_delta_fields": ["prior_assumption", "observed_reality"],
+    "failed_preflight_spends_slot": false,
+    "template_ref": ".codex/project/agent-collaboration-workspace/evidence/20260814-goal-vision-phase3-continuation-v2.json"
+  },
+  "reporting_contract": {
+    "implementation_and_acceptance_separate": true,
+    "remaining_gap_formula": "remaining_items / total_items * 100",
+    "measured_and_estimated_values_labeled": true,
+    "loopx_slot_and_official_gpt_quota_separate": true,
+    "unchanged_state_must_not_report_new_completion": true,
+    "phase_elapsed_overrun_action": "re-estimate-from-open-items-and-blockers-not-from-original-baseline"
+  },
+  "continuous_cycle_contract": {
+    "enabled": true,
+    "cycle_completion_is_terminal": false,
+    "cycle_completion_action": "start-successor-current-state-study-and-plan",
+    "automation_status_between_cycles": "ACTIVE",
+    "reuse_same_automation": "automation",
+    "reuse_same_loopx_goal": "codex-agent-workbench-continuous-iteration",
+    "reuse_same_gea_session": true,
+    "fresh_study_before_plan": true,
+    "fresh_plan_before_implementation": true,
+    "zero_inheritance_between_cycles": true,
+    "minimum_authoritative_projects_per_learning_direction": 3,
+    "required_learning_directions": [
+      "revalidate-previously-studied-authoritative-projects",
+      "study-previously-unstudied-authoritative-projects",
+      "self-audit-workspace-frontend-ui-and-interaction",
+      "self-audit-workspace-backend-projection-and-recovery",
+      "self-audit-gea-information-and-functional-units",
+      "improve-workspace-and-gea-cross-layer-collaboration",
+      "verify-llm-integration-health",
+      "resource-workflow-and-token-economy"
+    ],
+    "optimization_scope": {
+      "frontend": {
+        "priority": "primary-user-surface",
+        "required_checks": ["information-architecture", "visual-hierarchy", "discoverability", "interaction-steps", "state-feedback", "failure-input-preservation", "simplified-chinese-first", "strict-utf8"]
+      },
+      "workspace_backend": {
+        "priority": "supporting-cross-layer",
+        "required_checks": ["typed-action-bridge", "projection-normalization", "state-transition-correctness", "error-propagation", "recovery"]
+      },
+      "global_experience_agent": {
+        "priority": "primary-backend-focus",
+        "required_checks": ["information-unit-inventory", "functional-unit-inventory", "producer-consumer-validator-links", "durable-memory", "queues", "savepoints", "owner-routing", "recovery", "workspace-projection"]
+      },
+      "llm_integration": {
+        "priority": "health-check-only",
+        "required_checks": ["configured-model-route-available", "representative-request-succeeds", "registered-functional-unit-call-usable", "typed-transport-or-quota-failure"],
+        "non_goal": "Do not expand provider architecture or tune model behavior unless a failed health check proves that work is required."
+      }
+    },
+    "repeated_project_rule": "A previously studied project requires a new source revision, new evidence, or a named unresolved question before it can count again.",
+    "quota_pressure_action": "persist-accepted-savepoint-and-typed-quota-blocker-stop-current-attempt-keep-automation-active"
+  },
+  "entry_gate": {
+    "requires_current_cycle_phase1_independent_closure": true,
+    "requires_current_cycle_phase2_ui_validation": true,
+    "requires_current_cycle_phase3_fusion_consistency": true,
+    "requires_durable_savepoint": true,
+    "requires_candidate_report": true,
+    "requires_error_feedback_coverage": true,
+    "if_not_ready": "continue-current-cycle-and-do-not-open-successor"
+  },
+  "directions": [
+    {
+      "id": "deepen-prior-projects",
+      "label": "深入此前已学习并采用的项目机制",
+      "minimum_candidates": 3,
+      "evidence_requirement": "Each candidate must cite existing project-study adoption evidence, a durable source, and a proving validator.",
+      "default_owner": "codex-self-evolution"
+    },
+    {
+      "id": "authoritative-project-comparison",
+      "label": "比较其他权威项目",
+      "minimum_candidates": 3,
+      "evidence_requirement": "Every candidate must be an independently named authoritative project or primary source with comparable scope, owner route, and local validation plan.",
+      "default_owner": "codex-information-gathering"
+    },
+    {
+      "id": "workbench-module-maturity",
+      "label": "补齐工作台前端、界面交互与服务投影不成熟模块",
+      "minimum_candidates": 3,
+      "evidence_requirement": "Candidates must be backed by a reproducible user workflow, UI or state-transition gap and a bounded frontend, typed-action, projection, visual, and UTF-8 proving validator.",
+      "default_owner": "codex-self-evolution"
+    },
+    {
+      "id": "gea-unit-maturity",
+      "label": "审查并改进经验 Agent 的信息元与功能元",
+      "minimum_candidates": 3,
+      "evidence_requirement": "Candidates must identify a current GEA information or functional unit, its producer, consumer, validator, durable source, failure boundary, Workspace projection, and authority-preserving improvement path.",
+      "default_owner": "codex-experience-capture"
+    },
+    {
+      "id": "llm-integration-health",
+      "label": "验证大模型接入健康",
+      "minimum_candidates": 3,
+      "evidence_requirement": "Candidates are bounded health dimensions: configured route availability, one representative registered-functional-unit request, and typed transport or quota failure handling. Provider redesign is out of scope unless one check fails.",
+      "default_owner": "codex-credential-management"
+    },
+    {
+      "id": "resource-workflow-economy",
+      "label": "优化时间、流程和 token 等资源消耗",
+      "minimum_candidates": 3,
+      "evidence_requirement": "Candidates must provide equivalent-envelope measurements, a quality-floor check, and a rollback boundary.",
+      "default_owner": "codex-self-evolution-loopx-control-plane"
+    }
+  ],
+  "planning_gate": {
+    "required_before_execution": true,
+    "stages": [
+      "candidate_inventory",
+      "comparative_assessment",
+      "plan_draft",
+      "owner_and_authority_review",
+      "short_medium_long_tradeoff_review",
+      "plan_acceptance_savepoint"
+    ],
+    "minimum_candidate_count_per_direction": 3,
+    "tradeoff_horizons": ["short_term", "medium_term", "long_term"],
+    "required_tradeoff_fields": ["expected_benefit", "cost", "risk", "evidence", "confidence", "acceptance_signal"],
+    "selection_rule": "Select only a plan whose evidence-backed net contribution is positive across the declared horizons without violating the quality or authority floor.",
+    "missing_plan_action": "autonomously-create-fresh-study-and-plan-before-next-cycle-implementation",
+    "missing_plan_disables_automation": false
+  },
+  "successor_cycle": {
+    "phase_order": [
+      "phase1-capability-completion",
+      "phase2-unified-desktop-ui-interaction",
+      "phase3-fusion-sync-and-consistency"
+    ],
+    "phase_generation": "fresh-study-and-plan-derived-not-fixed",
+    "minimum_phase_count": 3,
+    "additional_phases_allowed": true,
+    "one_cycle_at_a_time": true,
+    "one_active_todo": true,
+    "one_authoritative_gea_session": "global-experience-20260812T125028Z-48102e35",
+    "one_loopx_goal": "codex-agent-workbench-continuous-iteration",
+    "one_loopx_agent": "codex-workbench-auto-iteration",
+    "phase1_exit": "all adopted capability gaps independently closed and validated",
+    "phase2_exit": "desktop interaction matrix and UI validation pass",
+    "phase3_exit": "fusion projection matches the stable v2 contracts and Native interface"
+  },
+  "unattended_safety": {
+    "no_duplicate_controller": true,
+    "no_duplicate_automation": true,
+    "heartbeat_source": "existing-Codex-App-automation-only",
+    "bounded_turn": true,
+    "max_consecutive_no_progress_turns": 2,
+    "no_progress_action": "reuse-prior-evidence-persist-one-receipt-and-backoff-without-spend",
+    "deferred_wake_stall_recovery": {
+      "threshold": 3,
+      "counter": "consecutive_deferred_wake_unchanged_attempts",
+      "trigger": "defer_until_event_persists_without_the_declared_wake_event",
+      "action": "autonomously-start-fresh-zero-inheritance-cycle-and-require-material-successor",
+      "exit_requires": [
+        "fresh_plan_accepted",
+        "distinct_executable_successor_claimed",
+        "artifact_changed_and_validated",
+        "same_gea_session_writeback_accepted",
+        "automation_remains_ACTIVE"
+      ],
+      "slot_rule": "no_slot_spend_before_validated_material_transition",
+      "rollback": "restore_the_last_accepted_savepoint_and_retain_the_typed_wake_condition"
+    },
+    "official_quota_warning_action": "persist-accepted-savepoint-and-typed-quota-blocker-stop-current-attempt-keep-automation-active",
+    "official_quota_warning_disables_automation": false,
+    "transport_failure_action": "persist-savepoint-and-return-restart-required",
+    "owner_gate_action": "persist-savepoint-and-wait",
+    "missing_evidence_action": "do-not-claim-complete",
+    "phase_timeout_action": "persist-owner-gate-wait",
+    "blind_retry": false,
+    "force_kill": false,
+    "spend_rule": "quota-should-run-then-claimed-advancement-todo-then-material-state-delta-then-artifact-validation-durable-writeback-and-todo-update-then-spend-slot",
+    "recovery_rule": "Resume-the-same-GEA-session-before-Continue",
+    "stop_conditions": [
+      "should_run_false",
+      "scheduler_context_invalid",
+      "official_provider_quota_signal",
+      "transport_or_tls_failure",
+      "savepoint_write_failure",
+      "plan_not_accepted",
+      "no_progress_frontier",
+      "unchanged_evidence_fingerprint",
+      "external_blocker_not_due"
+    ]
+  },
+  "outcome_contract": {
+    "required_dimensions": ["Outcome", "Capability", "Collaboration", "Economy", "Safety"],
+    "net_contribution_required": true,
+    "evidence_before_spend": true,
+    "new_file_is_not_progress": true,
+    "quality_floor": ["real_capability", "required_validation", "single_source", "rollback", "authority", "privacy"]
+  }
+}

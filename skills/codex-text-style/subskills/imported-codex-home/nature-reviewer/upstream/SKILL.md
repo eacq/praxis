@@ -15,6 +15,8 @@ description: >-
 
 # Nature Reviewer Assessment Skill
 
+> [Local dependencies](../../../../../../docs/SKILL-DEPENDENCIES.md) · The review references listed below are absent. Limit the review to supported manuscript evidence and state which checks remain open. Steps requiring missing files apply only to a verified complete copy.
+
 Use this skill to simulate a `Nature`-style reviewer assessment package from the referee
 side.
 
@@ -108,13 +110,13 @@ Risk / unsupported claims
 
 | File | Open when |
 |---|---|
-| [references/source-basis.md](references/source-basis.md) | You need source provenance, local rule summaries, or source-vs-implementation boundaries |
-| [references/reviewer-workflow.md](references/reviewer-workflow.md) | You need the invocation order, fact-base extraction flow, or synthesis rules |
-| [references/review-axes.md](references/review-axes.md) | You need the evaluation axes or reviewer weighting logic |
-| [references/domain-specific-review-gates.md](references/domain-specific-review-gates.md) | The manuscript has clear chemistry, engineering, materials, atmospheric, climate-ecology, hydrology, or remote-sensing evidence chains |
-| [references/report-structure.md](references/report-structure.md) | You need the default output contract or section anatomy |
-| [references/role-boundaries.md](references/role-boundaries.md) | You need constraints on reviewer differences and editor-versus-reviewer boundaries |
-| [references/qa-checklist.md](references/qa-checklist.md) | You are finalizing an output and need groundedness / non-invention checks |
+| `references/source-basis.md` | You need source provenance, local rule summaries, or source-vs-implementation boundaries |
+| `references/reviewer-workflow.md` | You need the invocation order, fact-base extraction flow, or synthesis rules |
+| `references/review-axes.md` | You need the evaluation axes or reviewer weighting logic |
+| `references/domain-specific-review-gates.md` | The manuscript has clear chemistry, engineering, materials, atmospheric, climate-ecology, hydrology, or remote-sensing evidence chains |
+| `references/report-structure.md` | You need the default output contract or section anatomy |
+| `references/role-boundaries.md` | You need constraints on reviewer differences and editor-versus-reviewer boundaries |
+| `references/qa-checklist.md` | You are finalizing an output and need groundedness / non-invention checks |
 | [references/editorial criteria and processes.md](references/editorial criteria and processes.md) | You need the primary local Nature source text |
 
 ## Source hierarchy

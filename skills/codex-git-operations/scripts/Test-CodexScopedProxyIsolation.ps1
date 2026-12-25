@@ -25,6 +25,11 @@ function Invoke-CurlProbe {
     [ordered]@{ name = $Name; url = $Url; proxy = [bool]$UseProxy; exit_code = $exit; result = $output }
 }
 
+function Get-ProxySummary([string]$Value) {
+    if (-not $Value) { return '' }
+    if ($Value -match '[@?#]') { return '[configured, details withheld]' }
+    return $Value
+}
 $internet = Get-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
 $listener = Get-NetTCPConnection -LocalAddress $ProxyHost -LocalPort $ProxyPort -State Listen -ErrorAction SilentlyContinue |
     Select-Object -First 1 LocalAddress, LocalPort, State, OwningProcess
@@ -62,9 +67,9 @@ if (-not $SkipNetwork) {
 [ordered]@{
     repository_root = $root
     windows_system_proxy_enabled = [bool]$internet.ProxyEnable
-    windows_system_proxy_server = $internet.ProxyServer
-    process_http_proxy = $env:HTTP_PROXY
-    process_https_proxy = $env:HTTPS_PROXY
+    windows_system_proxy_server = Get-ProxySummary $internet.ProxyServer
+    process_http_proxy = Get-ProxySummary $env:HTTP_PROXY
+    process_https_proxy = Get-ProxySummary $env:HTTPS_PROXY
     local_proxy_listening = [bool]$listener
     local_proxy_listener = $listener
     tun_adapters = $tunAdapters

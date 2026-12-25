@@ -11,6 +11,7 @@ import mimetypes
 import os
 import re
 import shutil
+import tempfile
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -25,29 +26,40 @@ CDN_SUFFIXES = (".hdslb.com", ".bilibili.com", ".biliimg.com")
 
 def resolve_image(document: Path, root: Path, reference: str, wiki: bool) -> Path | None:
     decoded = urllib.parse.unquote(reference)
-    if decoded.startswith(("http://", "https://", "data:")):
+    if not decoded or Path(decoded).anchor or urllib.parse.urlsplit(decoded).scheme:
         return None
     candidates = [root / decoded] if wiki else [document.parent / decoded, root / decoded]
     for candidate in candidates:
+        if not Path(os.path.abspath(candidate)).is_relative_to(root):
+            continue
         resolved = candidate.resolve()
+        if not resolved.is_relative_to(root):
+            continue
         if resolved.is_file() and resolved.suffix.lower() in IMAGE_EXTENSIONS:
             return resolved
     return None
 
 
 def discover(root: Path, allowed_image_root: Path | None = None) -> tuple[dict[Path, list[dict]], dict[Path, str]]:
+    root = root.resolve(strict=True)
+    scope = allowed_image_root.resolve(strict=True) if allowed_image_root else root
+    if not scope.is_dir() or not scope.is_relative_to(root):
+        raise ValueError("The image filter must be a directory inside the document root.")
     images: dict[Path, list[dict]] = {}
     documents: dict[Path, str] = {}
     for document in root.rglob("*.md"):
-        text = document.read_text(encoding="utf-8")
+        if (not document.is_file() or document.is_symlink()
+                or not document.resolve().is_relative_to(root) or ".image-hosting" in document.relative_to(root).parts):
+            continue
+        text = document.read_bytes().decode("utf-8")
         documents[document] = text
         for match in WIKI.finditer(text):
             image = resolve_image(document, root, match.group(1), True)
-            if image and (allowed_image_root is None or image.is_relative_to(allowed_image_root)):
+            if image and image.is_relative_to(scope):
                 images.setdefault(image, []).append({"document": document, "original": match.group(0), "alt": image.stem})
         for match in MARKDOWN.finditer(text):
             image = resolve_image(document, root, match.group(2), False)
-            if image and (allowed_image_root is None or image.is_relative_to(allowed_image_root)):
+            if image and image.is_relative_to(scope):
                 images.setdefault(image, []).append({"document": document, "original": match.group(0), "alt": match.group(1) or image.stem})
     return images, documents
 
@@ -88,6 +100,20 @@ def verify_remote(url: str) -> None:
             raise RuntimeError(f"Remote verification failed with HTTP {response.status}: {url}")
 
 
+def _replace_text(path: Path, original: str, replacement: str) -> None:
+    """Keep unchanged bytes (including BOM and CRLF) and check for concurrent edits."""
+    fd, private = tempfile.mkstemp(dir=path.parent, prefix=".image-hosting-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(replacement.encode("utf-8"))
+        if path.is_symlink() or path.read_bytes() != original.encode("utf-8"):
+            raise RuntimeError("Document changed during migration: " + path.name)
+        shutil.copymode(path, private)
+        os.replace(private, path)
+    finally:
+        Path(private).unlink(missing_ok=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True, type=Path)
@@ -109,19 +135,23 @@ def main() -> int:
     if not cookie:
         raise RuntimeError("BILIBILI_IMAGE_COOKIE is not available in this process.")
 
+    fingerprints = {image: hashlib.sha256(image.read_bytes()).hexdigest() for image in images}
     uploaded = {image: upload(image, cookie) for image in images}
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     quarantine_root = Path(os.environ.get("CODEX_IMAGE_QUARANTINE_ROOT", root / ".image-hosting" / "quarantine"))
     quarantine = quarantine_root / stamp
+    quarantine.mkdir(parents=True, exist_ok=False)
     manifest_entries = []
     for image, refs in images.items():
         relative = image.relative_to(root)
         backup = quarantine / relative
         backup.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(image, backup)
+        if hashlib.sha256(backup.read_bytes()).hexdigest() != fingerprints[image]:
+            raise RuntimeError("Image changed during migration: " + image.name)
         manifest_entries.append({
             "source": str(relative),
-            "sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
+            "sha256": fingerprints[image],
             "remote_url": uploaded[image],
             "documents": sorted({str(item["document"].relative_to(root)) for item in refs}),
             "quarantine": "$IMAGE_QUARANTINE_ROOT/" + backup.relative_to(quarantine_root).as_posix(),
@@ -137,23 +167,35 @@ def main() -> int:
     manifest_path = manifest_dir / f"{stamp}.json"
     manifest = {"schema_version": 1, "status": "prepared", "provider": "bilibili-article-cover", "created_at": stamp, "entries": manifest_entries}
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    changed = []
     try:
         for document, text in updated.items():
-            temporary = document.with_suffix(document.suffix + ".image-hosting.tmp")
-            temporary.write_text(text, encoding="utf-8", newline="\n")
-            temporary.replace(document)
+            if text != documents[document]:
+                _replace_text(document, documents[document], text)
+                changed.append(document)
         remaining, _ = discover(root, allowed_image_root)
         if any(image in remaining for image in images):
             raise RuntimeError("Local references remain after rewrite.")
     except Exception:
-        for document, original in documents.items():
-            document.write_text(original, encoding="utf-8", newline="\n")
-        manifest["status"] = "rolled-back"
+        conflicts = []
+        for document in reversed(changed):
+            try:
+                _replace_text(document, updated[document], documents[document])
+            except (OSError, RuntimeError):
+                conflicts.append(document.relative_to(root).as_posix())
+        manifest["status"] = "rollback-conflict" if conflicts else "rolled-back"
+        manifest["recovery_required"] = conflicts
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         raise
     manifest["status"] = "committed"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (quarantine / ".migration.json").write_text(json.dumps(manifest, ensure_ascii=False) + "\n", encoding="utf-8")
     if args.delete_local:
+        for image, expected in fingerprints.items():
+            backup = quarantine / image.relative_to(root)
+            if (image.resolve() != image or hashlib.sha256(image.read_bytes()).hexdigest() != expected
+                    or hashlib.sha256(backup.read_bytes()).hexdigest() != expected):
+                raise RuntimeError("Source or backup changed, original retained: " + image.name)
         for image in images:
             image.unlink()
     print(f"Migrated {len(images)} images; manifest: {manifest_path}")

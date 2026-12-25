@@ -27,8 +27,11 @@ REQUIRED_MODULES = [
 
 
 def has_module(name: str) -> bool:
-    root = name.split(".", 1)[0]
-    return importlib.util.find_spec(root) is not None
+    try:
+        return importlib.util.find_spec(name) is not None
+    except (ImportError, AttributeError, ValueError):
+        # A missing parent can raise while a missing leaf simply returns None.
+        return False
 
 
 def main() -> int:

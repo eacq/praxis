@@ -5,6 +5,8 @@ description: Build a complete Nature-style Chinese PPTX presentation from a scie
 
 # Paper-to-PPTX — Router
 
+> [Missing files](../../../../../../docs/SKILL-DEPENDENCIES.md) · `manifest.yaml` is absent in this checkout. Use the Office PPTX workflow with supplied sources and render checks. Steps requiring missing files apply only to a verified complete copy.
+
 This skill is split into two layers:
 
 - A **static layer** under `static/` that holds versioned, reusable content fragments (core principles, toolchain policy, the 9-step workflow, output/quality rules, and per-paper-type presentation arcs).
@@ -18,7 +20,7 @@ Follow these five steps every time the skill is invoked.
 
 ### 1. Load the manifest and the core layer
 
-Read [manifest.yaml](manifest.yaml). It declares the `paper_type` axis, the allowed values, and the file paths each value maps to.
+In a complete copy, read `manifest.yaml`. It declares the `paper_type` axis, the allowed values, and the file paths each value maps to.
 
 Also read every file listed under `always_load`. These hold the purpose and core principle, the lean operating mode and toolchain policy, the 9-step workflow spine, and the output/quality rules that apply to every deck, plus the shared Terminology Ledger used to keep technical terms consistent across slides.
 

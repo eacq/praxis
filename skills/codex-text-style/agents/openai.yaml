@@ -1,4 +1,4 @@
 interface:
-  display_name: "Academic Text and Research"
-  short_description: "Revise prose and plan source-grounded research."
-  default_prompt: "Use $codex-text-style to revise academic prose or plan source-grounded research work."
+  display_name: "Academic Text Revision"
+  short_description: "Polish academic prose and check evidence alignment."
+  default_prompt: "Use $codex-text-style to revise academic prose while preserving meaning and source support."

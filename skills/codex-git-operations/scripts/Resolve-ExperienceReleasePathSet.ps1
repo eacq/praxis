@@ -9,7 +9,11 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
 
 function Normalize-RepoPath([string]$Path) {
-    return ($Path -replace '\\','/').TrimStart('/')
+    $relative = $Path.Replace('\','/') -replace '^\./',''
+    if (-not $relative -or [IO.Path]::IsPathRooted($Path) -or $relative -match '(^|/)\.\.(/|$)|[\x00-\x1F]') {
+        throw 'Invalid repository-relative path.'
+    }
+    return $relative
 }
 
 $scope = @($Paths + $GeneratedPaths |
@@ -17,11 +21,14 @@ $scope = @($Paths + $GeneratedPaths |
     ForEach-Object { Normalize-RepoPath $_ } |
     Sort-Object -Unique)
 
-$changed = @(
-    & git -C $root diff --name-only
-    & git -C $root diff --cached --name-only
-    & git -C $root ls-files --others --exclude-standard
-) | Where-Object { $_ } | ForEach-Object { Normalize-RepoPath $_ } | Sort-Object -Unique
+$changed = @(@(
+    & git -C $root -c core.quotePath=false diff --no-renames --name-only
+    if ($LASTEXITCODE) { throw "Working tree inventory failed." }
+    & git -C $root -c core.quotePath=false diff --cached --no-renames --name-only
+    if ($LASTEXITCODE) { throw "Staged inventory failed." }
+    & git -C $root -c core.quotePath=false ls-files --others --exclude-standard
+    if ($LASTEXITCODE) { throw "Untracked inventory failed." }
+) | Where-Object { $_ } | ForEach-Object { Normalize-RepoPath $_ } | Sort-Object -Unique)
 
 $unselected = @($changed | Where-Object { $_ -notin $scope })
 $commitPaths = @($changed | Where-Object { $_ -in $scope })

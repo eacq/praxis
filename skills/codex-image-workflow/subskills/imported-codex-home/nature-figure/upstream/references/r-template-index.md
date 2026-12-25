@@ -26,6 +26,18 @@ find <private-template-root> -type f \( -name '*.R' -o -name '*.Rmd' -o -name '*
 rg -n "ggplot|patchwork|ComplexHeatmap|ggrepel|svglite|cairo_pdf|survminer|circlize" <private-template-root>
 ```
 
+PowerShell alternative without `find` or `rg` (names only unless content is needed):
+
+```powershell
+Get-ChildItem -LiteralPath $PrivateTemplateRoot -Recurse -File |
+  Where-Object { $_.Extension -in '.R', '.Rmd' } |
+  Select-Object -ExpandProperty Name
+```
+
+To find a backend pattern locally, pipe the filtered files to `Select-String`;
+keep raw paths and matched source content off shared reports.
+
+
 Keep these commands in internal working notes only. Do not paste the user's private
 root path into the final answer.
 

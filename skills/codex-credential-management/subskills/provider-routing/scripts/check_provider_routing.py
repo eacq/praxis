@@ -66,9 +66,30 @@ def main() -> int:
     parser.add_argument("--base-url", required=True, help="OpenAI-compatible base URL from the private local profile")
     parser.add_argument("--api-key-env", required=True, help="Environment-variable name from the private local profile")
     parser.add_argument("--timeout", type=int, default=45)
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate and print the request plan without reading credentials or sending a network request.",
+    )
     args = parser.parse_args()
 
     models = [args.model, *args.fallback_model][:3]
+    if args.dry_run:
+        print(
+            json.dumps(
+                {
+                    "mode": "dry-run",
+                    "base_url": args.base_url.rstrip("/"),
+                    "endpoint": args.base_url.rstrip("/") + "/chat/completions",
+                    "models": models,
+                    "credential_source": f"environment:{args.api_key_env}",
+                    "network_request_sent": False,
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0
+
     credentials = credential_candidates(args.api_key_env)
     if not credentials:
         print("missing_api_key: the selected private environment variable is empty", file=sys.stderr)

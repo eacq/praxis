@@ -1,59 +1,42 @@
 ---
 name: codex-task-execution
-description: Execute scoped technical or operational tasks through implementation, commands, artifact creation, verification, and handoff.
+description: 'Tracer-bullet execution: smallest coherent change, proven by the narrowest check. Use when a change is ready to build, a fix needs a red-capable check, or a completion claim needs evidence.'
+license: Internal repository terms; see README.md.
+metadata:
+  owner: "codex-task-execution"
+  capability_kind: "owner-skill"
+  invocation_class: "model-invoked"
+  version: "2"
+  entry: "skills/codex-task-execution/SKILL.md"
+  verification: "scripts/validate.ps1"
 ---
 
 # Codex Task Execution
 
-1. Inspect the target and preserve unrelated user changes.
-2. Convert the request into a short internal checklist.
-3. Make the smallest coherent change that meets acceptance criteria.
-4. Use existing project patterns and tools.
-5. Verify behavior, not only syntax or installation.
-6. Report changed artifacts, validation, and remaining limitations.
+Use this owner for a bounded change with known acceptance criteria, a fix that needs a check capable of catching the defect, a completion claim that needs current evidence, or an operational task with a defined artifact, command result, or handoff.
 
-Before claiming a task is fixed, complete, passing, or ready to publish, run
-the narrowest command that proves the specific claim in the current task and
-read its exit result. A previous validation, an expected result, or a delegated
-report is not proof. This evidence gate complements existing project and Git
-gates; it never authorizes a commit, push, release, or broader action.
+## Execute and verify
 
-When inserting an independent validation section into a script or test, keep
-resource-disposal `try`/`finally` blocks structurally adjacent. Parse the edited
-file before behavior tests so a misplaced validation block cannot detach
-cleanup from the resource scope it protects.
+1. Identify the acceptance criteria, evidence, and authorized write scope. Inspect the target first and preserve unrelated user changes and staged content.
+2. Make the smallest coherent change using existing project patterns, tools, and runtimes. When adding script validation, keep resource cleanup adjacent to its `try` block and parse the edited script before testing behavior.
+3. Before claiming completion, run the narrowest current check that proves the claimed behavior. Wait for required processes and read the exit code and output. Prior logs, expectations, and delegated reports can guide the check. Report the changed artifacts, command, observed result, and unverified criteria. For detailed acceptance rules, read [verification-before-completion](subskills/imported-codex-home/verification-before-completion/upstream/SKILL.md).
 
-For a compound task, use the smallest logical owner set. Each owner needs a
-bounded scope, named output, shared acceptance criteria, and an isolated write
-surface. Default to a single owner; parallel work is limited to independent
-read-only work or non-overlapping writes and requires a named merge verifier.
-Inside the Global Experience Agent, an existing owner is a specialist Agent and
-a multi-owner profile is a concept Agent. Create a child only through the
-registered delegate operation, then require evidence-bearing completion and an
-explicit accepted/rejected join decision from this merge owner. Cancellation
-settles child state without merging it. No child may widen authority or bypass
-the parent Agent's owner tool gates.
+For evidence-backed delivery, recovery or comparison, use [task receipts](references/task-evidence.md). Bind the requested scope and current deliverable to the last attempt. Keep unverified criteria visible. Routine answers need no receipt.
 
-For articles, social series, newsletter copy, educational explainers, cover
-briefs, infographics, comics, or slide narratives, route through
-[subskills/content-production/SKILL.md](subskills/content-production/SKILL.md).
-It turns a source-backed brief into a reviewable content package and hands
-visual, Office, citation, and publication work to their existing owners.
+On a substantive start, inspect local solutions and related preventive checks. Follow [the comparison order](../../docs/HISTORY-AND-REUSE.md) before custom work. At handoff, retain failed attempts, user corrections and missing measurements. For an optimization or repeated delivery, run the evidence review even after an apparently successful finish. Fix safe findings and rerun the affected check without asking the user to triage.
 
-For a GitHub profile README or repository homepage that needs a read-only
-audit, a whole-README redesign, or a bounded visual-asset set, route through
-[subskills/github-readme-presentation/SKILL.md](subskills/github-readme-presentation/SKILL.md).
-It adapts the installed `beautify-github-readme` workflow and the
-`beautify-github-profile` reference collection without treating decoration,
-third-party statistics, or publication as defaults.
+## Authority
 
-For explicit durable finish loops, use
-[subskills/persistent-completion-lite/SKILL.md](subskills/persistent-completion-lite/SKILL.md).
-This mode increases persistence through checkpoints and verification, but does
-not expand authority or auto-trigger from generic continuation wording.
+Handle routine in-scope files directly. Obtain explicit authority before destructive, materially broader, public, paid, privileged, or irreversible actions. Obtain explicit authority for external software installation or upgrades, notify the user, and route through `codex-tool-installation`. Commit, push, release, and history changes use `codex-git-operations` under its own authorization gates.
 
-Do not claim completion while required processes are running. Do not perform destructive or materially broader actions without authorization.
+## Specialized routes
 
-Ordinary in-scope file handling does not require a separate prompt. Notify the user before installing or upgrading external software, runtimes, system components, package managers, or system-changing dependencies. Keep higher-risk confirmation boundaries for destructive, public, paid, privilege-expanding, or irreversible actions.
+- **Delegation.** Default to one owner. In the Global Experience Agent, create a specialist for one existing owner or a concept Agent for a multi-owner profile through the registered delegate operation. Give children shared acceptance criteria, bounded outputs, and independent read-only or non-overlapping write scopes. Keep the parent authority, name the merge verifier, and accept or reject the join using evidence from the actual work. Settle cancelled children without merging.
+- For articles, social series, newsletters, explainers, cover briefs, infographics, comics, or slide narratives, use [content production](subskills/content-production/SKILL.md) for a source-backed package and specialist handoffs.
+- For a GitHub profile or repository homepage audit, full README redesign, or bounded visual assets, use [README presentation](subskills/github-readme-presentation/SKILL.md). Treat an audit as read-only and apply the subskill's publication and asset gates.
+- For an explicitly requested durable finish loop, use [persistent completion](subskills/persistent-completion-lite/SKILL.md) for checkpoints and verification within the existing authority. Generic continuation follows the ordinary workflow.
+- Imported compatibility modes under `subskills/imported-codex-home/` follow this owner's authority and evidence requirements.
 
-Imported local compatibility modes live under `subskills/imported-codex-home/`; they remain owner-routed and inherit this execution and authorization boundary.
+Run `python scripts/validate_skills.py skills` after changing this entry.
+
+For a requested experimental training loop, use [ML experiments](subskills/loopx-auto-ml-experiment/SKILL.md). Notebook, transcription, screenshot, security review and concise writing modes require a matching request. Use caveman only on explicit opt-in. [Find one mode](../codex-skill-packaging/references/subskill-contract.md#find-one-mode).

@@ -3,6 +3,7 @@ id: concept-cherry-studio-capability-routing
 title: Cherry Studio Capability Routing and Durable Workflow Learning
 type: information-unit
 status: verified-source-adaptation
+verified: false
 learning_audience: codex
 codex_learning: "从 Cherry Studio 源码学习缓存优先的能力目录、按需延迟暴露、搜索-检查-调用路由、审批能力直达、Agent 会话驱动器解耦，以及知识操作的持久作业化；只在现有 owner 和独立闸门内融合。"
 source: https://github.com/CherryHQ/cherry-studio/tree/55130eef9beb48c454f3a0bdcfffe21c3ac2fb7e

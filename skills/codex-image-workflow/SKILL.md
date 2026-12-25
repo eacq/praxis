@@ -1,68 +1,65 @@
 ---
 name: codex-image-workflow
-description: Plan, generate, convert, host, embed, validate, and retire diagrams, screenshots, academic figures, and stored image assets.
+description: "Visual plan: generate, convert, host, embed, validate, and retire diagrams, screenshots, and figure assets. Use when a document needs visuals, image assets must be optimized, or a figure needs render verification."
+license: Internal repository terms; see README.md.
+metadata:
+  owner: "codex-image-workflow"
+  capability_kind: "owner-skill"
+  invocation_class: "model-invoked"
+  version: "2"
+  entry: "skills/codex-image-workflow/SKILL.md"
+  verification: "scripts/validate.ps1"
 ---
 
 # Codex Image Workflow
 
-For a sustained or multi-artifact visual-design task, route through the
-registered [visual-design-agent](subskills/visual-design-agent/SKILL.md). It is
-the single child-Agent orchestration interface for images, presentations,
-diagrams, architecture visuals, and scientific figures; this owner retains
-format selection, provenance, image tooling, and route-specific validation.
+Use this owner for visual review, reuse, conversion, rendering, generation,
+editing, hosting, and retirement. Keep the authoritative source and its
+provenance. Deliver verified assets to the document or task owner.
 
-For knowledge, experience, and workflow explanations, first assess whether a visual materially improves understanding. Then select the visual class and final file format through [subskills/visual-format-selection/SKILL.md](subskills/visual-format-selection/SKILL.md): SVG/Mermaid are conditional editable-structure choices, never a default fallback for visuals that should be raster. For three or more non-linear relationships, prefer a sanitized GPT-generated visual when it improves comprehension. Run `New-UnderstandingVisualPlan.ps1` before creating a project-bound visual. Never send raw private artifacts, local paths, remote identities, credentials, sessions, or user data to GPT image generation. On change, edit only when the visual topology is still valid; regenerate after structural change and delete/unlink obsolete visuals.
+## Steps
 
-For a user request to solve or explain a problem, read [subskills/solution-visualization/SKILL.md](subskills/solution-visualization/SKILL.md). It decides whether a Chinese explanatory visual improves the reasoning, selects Mermaid, SVG, PNG, or a generated raster, and keeps the diagram semantically tied to the written solution.
+1. Identify the task mode below. On read-only review or reuse, check the item's source, ownership, purpose, and actual appearance at delivery size. Use the format gate for embedding or a changed delivery target. Open only the rules for the selected mode.
+2. Select the final format through [visual-format-selection](subskills/visual-format-selection/SKILL.md). Record purpose, class, rationale, format, dimensions, source, and derivatives before generation, conversion, or rendering. Run `New-UnderstandingVisualPlan.ps1` before creating a project-bound visual.
+3. For deterministic conversion or rendering, use the approved local renderer, keep the original, record the derivative and provenance, check dimensions and format, and inspect the actual render at delivery size.
 
-Read [references/image-workflow.md](references/image-workflow.md) before uploading, rewriting, or deleting images.
+4. For every image generation or image-edit request, delegate a bounded task to the registered [visual-design-agent](subskills/visual-design-agent/SKILL.md) through the normal `DelegateSubagent`/`JoinSubagent` boundary. The parent may classify intent, sanitize the source boundary, and pass acceptance criteria, but the parent must not call an image backend or `New-ChatGPTImageRequest.ps1` directly.
+5. Use the built-in `image_gen` tool as the default backend for a requested generative image or image edit. Do not replace a callable built-in route with a local drawing script, third-party API, or credentialed CLI unless the built-in capability is unavailable, lacks a required function, or the user explicitly requests another backend. This backend choice never weakens provenance, privacy, licensing, or owner gates.
+6. After every generated or edited image returns, visually inspect the actual result against the visual brief before accepting or embedding it: requested content, terminology, legibility, crop, layout, artifacts, and prohibited elements. Reject, edit, or regenerate a failed result.
+7. Run the visual QA completion gate `scripts/Complete-ImageGenerationRequest.ps1` to verify the output file, dimensions, format, hash, the visual QA checklist, and completion artifacts. The request must retain `completion.json`, `visual-qa.json`, and `provenance.md`; successful tool completion alone is never image acceptance evidence.
 
-For editable architecture, workflow, UML, ERD, network, C4, BPMN, SysML, or
-swimlane diagrams, route to
-[subskills/drawio-skill/SKILL.md](subskills/drawio-skill/SKILL.md) after the
-format-selection gate. Read
-[references/drawio-skill-integration.md](references/drawio-skill-integration.md)
-first: it keeps the imported capability inside this Owner, resolves the local
-runtime through private configuration, and preserves Agent, source, and
-external-operation gates.
+## Mode references
 
-For maximally editable scientific figures, graphical abstracts, mechanism
-diagrams, or reference-based figure reconstruction, route to
-[subskills/scientific-illustrator/SKILL.md](subskills/scientific-illustrator/SKILL.md).
-It applies the Designer–Drawer–Reviewer–Corrector protocol through this
-Owner's already-approved PowerPoint, WPS, and draw.io routes; it does not
-silently register a second MCP or live-application controller.
+- **Generated or edited raster.** Read [registered visual handoff](references/registered-visual-handoff.md) for DelegateSubagent, CompleteSubagent, JoinSubagent, and parent verification of `completion.json`, `visual-qa.json`, and `provenance.md`. Open [ChatGPT Plus](references/chatgpt-plus-image-generation.md) for login-backed generation and [prompt templates](references/prompt-template-iteration.md) for reuse or follow-up edits.
+- **Scientific visuals.** Use [figure optimization](subskills/figure-optimization/SKILL.md) for data-faithful plots, typography, dimensions, and exports. Use [scientific illustrator](subskills/scientific-illustrator/SKILL.md) for editable scientific schematics or reconstructions.
+- **Editable diagrams.** Read [Draw.io integration](references/drawio-skill-integration.md) and [Draw.io](subskills/drawio-skill/SKILL.md) for editable architecture, workflow, UML, ERD, network, C4, BPMN, SysML, or swimlane diagrams.
+- **Problem explanations.** Use [solution visualization](subskills/solution-visualization/SKILL.md) when a visual reduces reasoning effort.
+- **Hosting, link replacement, quarantine, or deletion.** Read the [hosting transaction](references/image-workflow.md#bilibili-hosting). Preview with `scripts/run_bilibili_migration.ps1 -Root <vault>`. Stop on any failure and preserve originals. Authentication failure requires user-assisted refresh through the secure DPAPI prompt.
 
-1. Use a visual only when it improves understanding. Record its purpose, chosen class, final format, rationale, dimensions, and any derivative before generation or conversion. Prefer user-owned, generated, or explicitly licensed images; use Mermaid or SVG only when editable structure materially improves the result.
-2. For OpenAI/ChatGPT login-backed image generation, use `scripts/New-ChatGPTImageRequest.ps1` with `-Prompt`, `-PromptFile`, or `-Template`, then read [chatgpt-plus-image-generation.md](references/chatgpt-plus-image-generation.md). Treat the login as a visible or host-authorized generation channel, not an API key, credential store, or cookie source.
-3. For reusable prompts, start from `prompt-templates/` and follow [prompt-template-iteration.md](references/prompt-template-iteration.md). When a later user request modifies an already generated image, run `scripts/Capture-ImagePromptExperience.ps1` to capture the follow-up requirement, observed problem, optimized prompt, negative constraints, and candidate lesson before changing templates.
-4. For knowledge-vault bitmaps that will be embedded broadly, finish with the hosting workflow: verify image usefulness, upload on demand, verify HTTPS retrieval, rewrite Markdown links, quarantine originals, and retain manifests to save local space without losing recovery.
-5. Treat PicGo as replaceable and Bilibili hosting as unofficial and revocable. Never promise permanence.
-6. Store Bilibili session values only through `configure_bilibili_credentials.ps1`; never expose them in Git, files, logs, commands, or chat.
-7. Preview with `run_bilibili_migration.ps1` before apply. Run only on demand; never schedule scans.
-8. Apply transactionally: upload all, verify HTTPS CDN retrieval, quarantine originals, write the manifest, replace every reference, confirm zero local references, then delete originals.
-9. On any failure, keep originals and stop. Authentication failure requires user-assisted credential refresh through the secure DPAPI prompt.
+Use Mermaid for small reviewable structures. Prefer a sanitized generated visual
+when it clarifies three or more non-linear relationships. Recheck topology before
+editing. If optional concept generation fails, retain the source plan and use an
+approved deterministic renderer when it can express the verified topology.
+Enter [imported compatibility modes](subskills/imported-codex-home/) through
+this owner's format, provenance, and authority gates.
 
-When an optional, non-authoritative concept-generation pass fails, preserve its
-source plan and continue with an already-supported deterministic renderer when
-that renderer can express the verified topology. Do not escalate to a
-credentialed CLI or provider merely to recover an optional concept pass; keep
-the resulting deterministic artifact subject to its normal render and visual
-QA gates.
+## Source and authority
 
-Never upload confidential, private, paywalled, or unlicensed material. Browser login may support visible actions but does not authorize cookie or storage extraction.
+When an approved image must appear in an Office document, verify its [embedded bytes and target slide](../../docs/DOCUMENT-EVIDENCE.md) with the Office owner. Inspect the rendered page for size, cropping and readability.
 
-## Figure Optimization
+Verify source ownership, privacy, licence, and user scope before external
+generation, upload, paid calls, or destructive operations. Keep private or
+unlicensed source material, local paths, account identifiers, sessions, and
+credentials local. Never extract cookies or browser storage. Keep original
+assets and rejection evidence on failure.
 
-Use `$codex-image-workflow-figure-optimization` when a scientific figure needs
-data-faithful re-rendering, publication typography, exact dimensions, or export
-conversion. It inherits this owner's provenance and runtime-routing boundaries;
-do not use generative redraws when numerical fidelity matters.
+## Verification
 
-## Example
+Use route-specific format checks, provenance, and actual visual QA for delivery.
+For generated or edited raster, run `scripts/Complete-ImageGenerationRequest.ps1`
+and require all three completion artifacts before acceptance or embedding.
+For contract changes, run
+`skills/codex-image-workflow/scripts/Test-ImageGenerationRouteContract.ps1 -RepositoryRoot <repo>`
+and `skills/codex-image-workflow/scripts/Test-ImageGenerationAcceptance.ps1`.
 
-```powershell
-.\scripts\run_bilibili_migration.ps1 -Root .\test-vault
-```
-
-Imported local compatibility modes live under `subskills/imported-codex-home/`; route to one only after this owner's normal format, provenance, and safety gates select it.
+For publication figures, scientific illustration or an explicit drawing tool, choose one matching mode. Keep original data and labels intact. [Find one mode](../codex-skill-packaging/references/subskill-contract.md#find-one-mode).

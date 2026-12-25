@@ -1,52 +1,50 @@
 ---
 name: codex-workflow-design
-description: Design repeatable workflows with inputs, outputs, checkpoints, recovery, owners, verification, and automation boundaries.
+description: 'Design repeatable workflows and turn stable steps into tested scripts. Use when sequencing is unclear, a handoff needs recovery, or recurring model and tool calls need a measured speedup.'
+license: Internal repository terms; see README.md.
+metadata:
+  owner: "codex-workflow-design"
+  capability_kind: "owner-skill"
+  invocation_class: "model-invoked"
+  version: "2"
+  entry: "skills/codex-workflow-design/SKILL.md"
+  verification: "scripts/validate.ps1"
 ---
 
 # Codex Workflow Design
 
-Define trigger, inputs, prerequisites, steps, outputs, validation, rollback or recovery, and ownership. Make repeated steps scriptable and idempotent where practical. Keep secrets outside workflow files. Add checkpoints before irreversible or external actions. Include observability: what proves each stage succeeded and how a failed run resumes.
+Use this owner for unresolved dependencies across sessions, owners or checkpoints, a repeatable procedure, a slow or failed loop, or a decision that must be clarified before execution. A bounded change with settled acceptance can go directly to `codex-task-execution` within the user's scope.
 
-For global-system optimization, evaluate recurring work for scriptification before
-adding chat instructions: use `scripts/New-ScriptAutomationCandidate.ps1` to
-record the owner, repeated trigger, stable inputs, selected language, validation,
-and risk. A deterministic read-only or local-reversible task needs at least two
-observed occurrences before a script trial. External, irreversible, credential,
-installation, publication, or destructive work may be scripted as an assisted
-controller but still requires its separate explicit authorization and `-Apply`.
+## Choose the requested deliverable
 
-Treat scripts as first-class owner assets alongside skills, knowledge, experience,
-and workflows. On every complete global iteration, run
-`scripts/Invoke-ScriptAssetOptimization.ps1` to rank measured script/workflow
-hotspots. A script may be split, merged, refactored, or moved to PowerShell,
-Python, Node, Shell, Go, Rust, or CSharp when the owner and caller contract stay
-explicit, the selected runtime is already available or separately authorized,
-and baseline plus equivalent behavior evidence proves a net gain. Automatically
-apply only owner-scoped read-only or local-reversible optimizations; retain all
-other recommendations as candidates.
+- For an accepted design or normalized requirement needing an implementation plan, use [writing-plan-lite](subskills/writing-plan-lite/SKILL.md). Confirm paths and checks locally. Planning does not authorize execution.
+- For explicit reviewed planning use [consensus-plan-lite](subskills/consensus-plan-lite/SKILL.md). Ground the plan in evidence and critique it once before handoff.
+- For changes to project procedure, read `.codex/project/WORKFLOWS.md` as the current authority. After an error, consult `workflow-error-review.json`. Guard preventable high-impact faults. Reorder only for demonstrated input or evidence order failures. Require independent evidence of redundancy before removal.
 
-Treat owners and skills as first-class optimizable assets as well. Complete
-global iterations run `codex-architecture-iteration/scripts/Invoke-OwnerSelfIterationReview.ps1`.
-It supports only measured, contract-preserving documentation, owner-internal
-subskill, and local-reversible workflow/script improvements; it does not grant
-authority for structural owner changes, external actions, installations,
-credentials, publication, or destructive operations.
+## Define the handoff
 
-For project work, treat `.codex/project/WORKFLOWS.md` as the current project authority. Update it after verified workflow changes; keep global skills limited to cross-project procedure.
+Use the stated goal, constraints and verified evidence. Keep each ticket to one decision, one output and one checkable completion condition. Make repeatable steps idempotent when practical and keep secrets out of workflow files.
+For each slice state owner, input, output, blockers, success evidence, recovery or rollback and checkpoints. Protect unrelated work. Resolve missing owners or acceptance and set a checkpoint before irreversible or external actions. Hand off only when acceptance, verification and authority are explicit.
+For non-linear handoffs or three or more decision relationships, route a sanitized GPT-first explanation through `codex-image-workflow`. Choose format before generation and reassess on change. Use Mermaid for small reviewable structures, SVG for editable vectors, otherwise PNG/JPG or verified WebP as needed.
 
-After a verified workflow update, route it through `codex-knowledge-system/scripts/New-WorkflowLearningRecord.ps1`. The record automatically identifies related owners and creates knowledge/experience candidates from evidence count; then `codex-experience-capture` decides promotion and `codex-architecture-iteration` compares triggers, artifacts, ownership, and safety boundaries before any revise, merge, split, add, deprecate, or delete decision. Never promote workflow prose alone as global experience.
+## Change a verified workflow
 
-Consume `workflow-error-review.json` before changing a workflow after an error. Add a guard for preventable high-impact failures, reorder only when input/evidence order caused the fault, and remove/simplify only when redundancy is independently demonstrated.
+Update project procedure after verification. Route the evidence through `codex-knowledge-system/scripts/New-WorkflowLearningRecord.ps1` for related owners and candidates. `codex-experience-capture` handles promotion. A workflow note alone is insufficient. Before revising, merging, splitting, adding, deprecating or deleting an owner, `codex-architecture-iteration` compares triggers, artifacts, ownership and safety.
 
-For explicit reviewed planning, use
-[subskills/consensus-plan-lite/SKILL.md](subskills/consensus-plan-lite/SKILL.md).
-Keep the plan evidence-grounded, critique it once, then hand off to execution
-only after acceptance criteria and verification are clear.
+- For recurring deterministic work, record owner, trigger, stable inputs, language, validation and risk via `scripts/New-ScriptAutomationCandidate.ps1`. Require two observed occurrences before a read-only or locally reversible trial.
+- Complete global iterations run `scripts/Invoke-ScriptAssetOptimization.ps1` and `codex-architecture-iteration/scripts/Invoke-OwnerSelfIterationReview.ps1`. Require measured net gain, baseline, equivalent behavior, preserved caller/owner contracts and an available or authorized runtime. Limit automatic changes to owner-scoped, read-only or locally reversible improvements.
+- Neither a record nor a controller grants permission. Structural owner changes, external, destructive or irreversible operations, credentials, installation and publication require separate explicit authorization. Controllers that write or act externally also require `-Apply`.
 
-For an accepted design or execution-ready requirement that needs a dependency-
-aware multi-step implementation plan, use
-[subskills/writing-plan-lite/SKILL.md](subskills/writing-plan-lite/SKILL.md).
-It maps verified paths, owners, task boundaries, checks, and authority gates
-into an executable plan without fabricating detail or starting execution.
+## Reuse or script recurring work
 
-For workflows with non-linear handoffs or three or more decision relationships, request a sanitized GPT-first explanatory visual through `codex-image-workflow` and select the delivery format before generation. Mermaid is for small reviewable text structures and SVG for genuine editable vector structure; otherwise choose PNG/JPG or a verified WebP derivative according to delivery need. Reassess the visual whenever the workflow changes.
+1. Look for a tested project script and check `local_practice.reuse` before issuing individual calls. Use the current implementation when its inputs, scope and expected output match. [Workflow reuse](../../docs/WORKFLOW-REUSE.md) lists the short startup receipt, paired operations and batch search. Keep interpretation and decisions with the caller.
+2. Check `workflow_reuse.py` for repeated accepted operations and independent task checks. The script distinguishes older declarations from observed repeats. Count a retry once. Missing evidence stays unverified. Do not copy or run historical commands.
+3. When a stable local step recurs and no implementation fits, check public alternatives within scope. Implement a small parameterized script with the existing owner, test normal, invalid and interrupted inputs, and compare equivalent outcomes in both orders. Keep the original entry for recovery. Update the owner's tests, usage and the matching rule in `scripts/workflow_reuse.py`. Respect later user exclusions.
+4. On a script or check change rerun its validator. Keep separate counts for elapsed time, bytes returned, calls and provider tokens. A shorter failed run is a failure. Keep stable behavior when gains do not reproduce.
+
+## Verify changes
+
+Run `Test-WritingPlanLite.ps1`, `Test-ScriptAutomationCandidate.ps1` and `Test-ScriptAssetOptimization.ps1` under this skill's `scripts/`. For entry edits run `python scripts/validate_skills.py skills` from the repository root. Require exit 0.
+Run `python -I -B -X utf8 skills/codex-workflow-design/scripts/test_workflow_reuse.py` to check repeat detection and preferences.
+
+[Shared responsibilities and authority](../codex-self-evolution/subskills/collaborative-operating-model/SKILL.md#roles-and-authority).

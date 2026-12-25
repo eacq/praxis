@@ -28,6 +28,12 @@ def main() -> int:
         slide = find_slide(jobs, args.slide)
         if slide.get("status") in {"recorded", "accepted"}:
             raise SystemExit(f"{slide['slide_id']} is already complete; refusing to mark it blocked.")
+        if not args.reason.strip():
+            raise SystemExit("A non-empty reason is required.")
+        if slide.get("status") == "dispatched":
+            assigned = (slide.get("dispatch") or {}).get("agent_id")
+            if not assigned or assigned != args.agent_id:
+                raise SystemExit("Agent id mismatch for dispatched slide")
         slide["blocker"] = {
             "agent_id": args.agent_id,
             "reason": args.reason,

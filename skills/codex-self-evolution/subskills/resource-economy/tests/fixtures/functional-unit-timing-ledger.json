@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "functional_units": [
+    {
+      "path": "skills\\resource-economy\\Get-TaskResourceUsageHint.ps1",
+      "timing_metrics": { "status": "observed", "composite_time_seconds": 12.5, "mean_time_seconds": 4.166, "sample_count": 3 }
+    },
+    {
+      "path": "skills\\resource-economy\\Test-TaskResourceUsageHint.ps1",
+      "timing_metrics": { "status": "unobserved", "composite_time_seconds": null, "sample_count": 0 }
+    },
+    {
+      "path": "scripts\\Invoke-CompleteGlobalExperienceIteration.ps1",
+      "timing_metrics": { "status": "observed", "composite_time_seconds": 20.0, "mean_time_seconds": 10.0, "sample_count": 2 }
+    }
+  ]
+}

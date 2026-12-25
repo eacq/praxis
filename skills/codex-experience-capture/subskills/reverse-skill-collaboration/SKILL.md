@@ -5,7 +5,7 @@ description: 将 reverse-skill 的范围契约、角色交接、证据链、时�
 
 # Reverse-skill 协作控制面适配
 
-本子能力主要学习并融合 reverse-skill 的三条机制：AI 先分类再路由、按需检查并自举工具链、以及把结果写回可回放的经验库。其进化观同时参考《技术的本质》所启发的模块化、组合、选择和累积改进视角：能力不是孤立的提示词，而是可组合的工具、信息元、功能元、工作流和证据结构。源仓库保存在 `F:\codex\.runtime\software\reverse-skill`，具体版本和采纳边界见 `config/reverse-skill-integration.json`。自举仅由本地 Agent 判断需求并路由到 `codex-tool-installation`，不绕过授权、预算、供应链和回滚门。
+本子能力主要学习并融合 reverse-skill 的三条机制：AI 先分类再路由、按需检查并自举工具链、以及把结果写回可回放的经验库。其进化观同时参考《技术的本质》所启发的模块化、组合、选择和累积改进视角：能力不是孤立的提示词，而是可组合的工具、信息元、功能元、工作流和证据结构。源仓库保存在 `config/reverse-skill-integration.json` (configured release location)，具体版本和采纳边界见 `config/reverse-skill-integration.json`。自举仅由本地 Agent 判断需求并路由到 `codex-tool-installation`，不绕过授权、预算、供应链和回滚门。
 
 ## 触发条件
 

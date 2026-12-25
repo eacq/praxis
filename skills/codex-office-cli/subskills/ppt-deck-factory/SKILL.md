@@ -101,8 +101,10 @@ studied corpus paths in the design contract.
    [references/academic-report-style-contract.md](references/academic-report-style-contract.md)
    before planning the design contract.
 5. Read [references/ppt-child-agent-darwin-learning.md](references/ppt-child-agent-darwin-learning.md)
-   for child autonomy, main-corpus study, readability, and Darwin-style
-   keep/revert learning rules.
+   for active child delegation, design or main-corpus study, or when a quality
+   failure requires a keep/revert review. For assembly of approved native shells
+   with an accepted route and completed visual handoff, use the selected route
+   contract and the readability and delivery checks below.
 6. Run `scripts/Resolve-PptMasterWorkspace.ps1` only when the selected route
    needs the full PPT Master runtime.
 7. Run `scripts/Resolve-AgentPptTemplateCatalog.ps1` when the task may reuse a
@@ -269,8 +271,8 @@ decouple its text before rerunning the paired checks.
 
 Use the Darwin ratchet after each deck: record the failure signal, candidate
 rule, fitness signal, and keep/revert decision. Current accepted rules are:
-larger type by default, full demand transfer to the child, mandatory local main
-corpus study for non-trivial decks, actual-render screenshot/contact-sheet
+larger type by default, full demand transfer to the child, local PPT Master study only for editable reconstruction
+or an explicitly selected pure-native route, actual-render screenshot/contact-sheet
 readability as a validation signal, surrogate previews as non-final evidence
 only, and paired CLI-render agreement for text-bearing ellipses or ovals.
 

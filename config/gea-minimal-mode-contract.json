@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "status": "active",
+  "model": "gea-minimal-mode-contract",
+  "owner": "codex-architecture-iteration",
+  "entry_owner": "codex-self-evolution",
+  "purpose": "Synthesize DeepSeek Harness minimal-preset principles with the existing Global Experience Agent mechanisms into a judicious, reversible entry/resource optimization; do not copy the two-tool preset verbatim.",
+  "source": {
+    "repository": "https://github.com/deepseek-ai/deepseek-harness",
+    "preset": "minimal",
+    "import_mode": "principle-extraction-not-verbatim"
+  },
+  "minimal_core": {
+    "operations": ["resume", "classify_intent", "retrieve_context", "route_owner", "store_memory"],
+    "deferred_until_intent_requires": ["start_work", "mcp_preflight", "fcodex_index_refresh", "specialist_resolution", "terminology_admission", "gated_side_effects"],
+    "anchor": "config/minimal-agent-template.json"
+  },
+  "synthesis": {
+    "existing_mechanisms": [
+      "config/minimal-agent-template.json",
+      "config/agent-intent-policy.json",
+      "config/agent-codebase-memory-policy.json",
+      "skills/codex-self-evolution/subskills/resource-economy/SKILL.md",
+      "config/agent-structural-optimization-policy.json"
+    ],
+    "imported_principles": [
+      "smallest-always-on-core",
+      "plugin-composition",
+      "on-demand-loading",
+      "tool-schema-minimization",
+      "resource-economy"
+    ],
+    "anti_pattern": "do not map the GEA core to bash plus str_replace_editor; the GEA core is its durable runtime, intent classification, owner routing, and memory, not a literal two-tool preset"
+  },
+  "escalation": {
+    "default": "minimal",
+    "standard_required_for": ["deep-review", "global-iteration", "git-release", "structural-change", "source-structure-evidence"],
+    "rule": "defer deferred_until_intent_requires subsystems until the four-layer ClassifyIntent funnel reaches a standard threshold; then run only the narrowest required subsystem."
+  },
+  "control_channels": {
+    "manual": "always-available explicit human enable/disable through a registered operation; manual override wins",
+    "auto": "default autonomous selection from config/agent-autonomous-capability-decision-policy.json and config/agent-capability-routing-policy.json",
+    "sources": [
+      "config/agent-autonomous-capability-decision-policy.json",
+      "config/agent-capability-routing-policy.json",
+      "config/agent-intent-policy.json"
+    ]
+  },
+  "gates": {
+    "agent_structure": "codex-architecture-iteration",
+    "lifecycle": "codex-self-evolution",
+    "independent": ["credential", "installation", "git", "release", "publication", "destructive"]
+  },
+  "rollback": {
+    "reversible": true,
+    "baseline": "git HEAD 353ce585ec9e3c7091dbbfcbf6e40feb551e2147",
+    "recovery": "remove the synthesized activation rules and restore the prior entry default"
+  },
+  "validation": [
+    "scripts/Test-GlobalExperienceAgent.ps1",
+    "scripts/Test-CodebaseMemoryProjectScope.ps1",
+    "scripts/Test-AgentCodebaseMemoryPolicy.ps1",
+    "scripts/Test-CodebaseMemorySingleInstance.ps1"
+  ]
+}

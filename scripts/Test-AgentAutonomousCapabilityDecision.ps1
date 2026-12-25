@@ -20,7 +20,7 @@ if (-not $policy.contract.selection_is_not_authority -or -not $policy.contract.s
 foreach ($class in @('auto-select', 'recommend-and-wait', 'owner-gated', 'never-auto')) {
     if ($class -notin @($policy.decision_classes.id)) { throw "Missing autonomous decision class: $class" }
 }
-foreach ($capability in @('expert-contract-mode', 'expert-template-synthesis', 'methodology-distillation', 'brainstorming-lite', 'loopx-control-plane', 'evidence-review-mode', 'verified-memory-writeback')) {
+foreach ($capability in @('expert-contract-mode', 'expert-template-synthesis', 'methodology-distillation', 'brainstorming-lite', 'loopx-control-plane', 'evidence-review-mode', 'verified-memory-writeback', 'agent-relation-evolution')) {
     if ($capability -notin @($policy.capabilities.id)) { throw "Missing autonomous capability: $capability" }
 }
 foreach ($requiredResource in @('config/agent-autonomous-capability-decision-policy.json', 'scripts/Test-AgentAutonomousCapabilityDecision.ps1')) {
@@ -68,13 +68,26 @@ try {
         throw 'Visual acceptance work did not autonomously select evidence-review-mode.'
     }
 
+    $reviewIterationGoal = [string]$policy.verification.regression_prompts.review_and_iteration_zh
+    $reviewIteration = Invoke-Decision 'review-iteration-zh' $reviewIterationGoal
+    $reviewIterationIds = Get-SelectedIds $reviewIteration
+    foreach ($expected in @('evidence-review-mode','verified-memory-writeback')) {
+        if ($expected -notin $reviewIterationIds) { throw "Chinese review-and-iteration request did not autonomously select $expected." }
+    }
+
+    $relationGoal = [string]$policy.verification.regression_prompts.agent_relation_evolution_zh
+    $relation = Invoke-Decision 'agent-relation-evolution-zh' $relationGoal
+    if ($relation.status -ne 'passed' -or 'agent-relation-evolution' -notin (Get-SelectedIds $relation)) {
+        throw 'Agent relation request did not autonomously select agent-relation-evolution.'
+    }
+
     $simple = Invoke-Decision 'simple' 'change one sentence and replace one typo directly'
     $simpleIds = Get-SelectedIds $simple
     foreach ($broadCapability in @('expert-contract-mode', 'brainstorming-lite', 'loopx-control-plane')) {
         if ($broadCapability -in $simpleIds) { throw "Simple one-line work falsely selected $broadCapability." }
     }
 
-    foreach ($result in @($source, $expert, $template, $longRunning, $review, $simple)) {
+    foreach ($result in @($source, $expert, $template, $longRunning, $review, $relation, $simple)) {
         $plan = $result.tool_result.decision.capability_plan
         if ([string]$plan.authority_rule -notmatch 'never grant authority') {
             throw 'Capability plan does not expose the no-authority-elevation rule.'
@@ -89,7 +102,7 @@ try {
     [pscustomobject][ordered]@{
         status = 'passed'
         model = $policy.model
-        selected_positive_cases = 5
+        selected_positive_cases = 7
         simple_task_broad_capabilities_suppressed = $true
         authority_boundary_preserved = $true
         policy_capability_count = @($policy.capabilities).Count

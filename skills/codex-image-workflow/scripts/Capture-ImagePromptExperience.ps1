@@ -69,7 +69,7 @@ function Add-CandidateLesson([string]$ExperiencePath, [string]$Lesson) {
 }
 
 $root = [IO.Path]::GetFullPath($ProjectRoot).TrimEnd('\')
-$timestamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ')
+$timestamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ') + '-' + [guid]::NewGuid().ToString('N').Substring(0,12)
 $slug = Get-SafeFileName $FollowupRequirement
 $reviewDir = Join-Path $root ".codex\images\post-generation-reviews"
 New-Item -ItemType Directory -Force -Path $reviewDir | Out-Null

@@ -5,6 +5,8 @@ description: Generate AI-driven PPT images and optional transition videos with N
 
 # PPT Generator Pro - Claude Code Skill
 
+> [本地缺件](../../../../../../docs/SKILL-DEPENDENCIES.md) · 本地缺配置、安装与视频模板。使用 Office 入口处理本地幻灯片。外部服务和安装仍需单独授权。仅在资料齐全时执行下文依赖这些文件的步骤。
+
 ## Codex 本机安装说明
 
 - Skill 目录: `%USERPROFILE%\.codex\skills\ppt-generator`

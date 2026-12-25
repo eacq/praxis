@@ -6,12 +6,13 @@ $sourceProject = Join-Path $fixture 'source-project'
 $architectureRoot = Join-Path $fixture 'architecture-root'
 
 New-Item -ItemType Directory -Force -Path $sourceProject | Out-Null
-New-Item -ItemType Directory -Force -Path (Join-Path $architectureRoot 'skills\codex-self-evolution') | Out-Null
+$fixtureOwner = Join-Path $architectureRoot 'skills\codex-self-evolution'
+New-Item -ItemType Directory -Force -Path $fixtureOwner | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $architectureRoot '.codex\project') | Out-Null
 
 try {
     '{}' | Set-Content -LiteralPath (Join-Path $architectureRoot 'module-registry.json') -Encoding UTF8
-    '---' | Set-Content -LiteralPath (Join-Path $architectureRoot 'skills\codex-self-evolution\SKILL.md') -Encoding UTF8
+    '---' | Set-Content -LiteralPath (Join-Path $fixtureOwner 'SKILL.md') -Encoding UTF8
 
     $userReport = -join @(
         [char]0x5916, [char]0x90E8, [char]0x9879, [char]0x76EE,
@@ -36,7 +37,7 @@ try {
         Severity = 'medium'
     }
 
-    $created = & (Join-Path $root 'skills\codex-error-feedback\scripts\New-ErrorFeedbackReport.ps1') @argsForReport
+    $created = ((& (Join-Path $root 'skills\codex-error-feedback\scripts\New-ErrorFeedbackReport.ps1') @argsForReport | Out-String).Trim() | ConvertFrom-Json)
     $report = Get-Content -LiteralPath $created.metadata -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($report.origin_project.name -ne 'fixture-project') { throw 'Origin project was not recorded in local metadata.' }
     if ($report.experience_system_causality -ne 'partial') { throw 'Experience-system causality was not recorded.' }
@@ -50,13 +51,13 @@ try {
     if ($entries[0].origin_project -ne 'fixture-project' -or $entries[0].experience_system_causality -ne 'partial') {
         throw 'Global inbox entry did not preserve routing metadata.'
     }
-    $closed = & (Join-Path $root 'skills\codex-error-feedback\scripts\New-ErrorFeedbackReport.ps1') `
+    $closed = ((& (Join-Path $root 'skills\codex-error-feedback\scripts\New-ErrorFeedbackReport.ps1') `
         -ReportDirectory (Split-Path -Parent $created.metadata) `
         -ArchitectureRoot $architectureRoot `
         -Status fixed `
         -RepairAttempt 'Fixture repair.' `
         -RepairResult 'Fixture passed.' `
-        -Verification 'Fixture verification.'
+        -Verification 'Fixture verification.' | Out-String).Trim() | ConvertFrom-Json)
     if (-not $closed.global_inbox_updated) { throw 'Closing a causal report did not append its status to the global inbox.' }
     $closedEntries = @(Get-Content -LiteralPath $inbox -Encoding UTF8 | Where-Object { $_.Trim() } | ForEach-Object { $_ | ConvertFrom-Json })
     if ($closedEntries.Count -ne 2 -or $closedEntries[-1].status -ne 'fixed' -or $closedEntries[-1].experience_system_causality -ne 'partial') {

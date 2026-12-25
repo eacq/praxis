@@ -25,6 +25,8 @@ positional arguments.
 
 ## Common operations
 
+For a new functional session with a known goal, `-Access StartBrief` keeps the full result locally. For an already selected owner use `-Access StartAndRoute -Owner <owner>`. For a separate query use `-Access StartAndRetrieve -Query <query>`. Supply `-Goal` and `-Apply`. These alternatives use the same registered operations. Verify each save point in `steps` and inspect the receipt it references for additional evidence. A failed second step keeps the first state. Continue or resume at the original `-StateRoot` and `-SessionId`. See [examples](../../../../docs/WORKFLOW-REUSE.md).
+
 Start durable work:
 
 ```powershell
@@ -72,9 +74,10 @@ Design a bounded child Agent from the minimal template:
   -Verification 'parent merge verifier checks evidence'
 ```
 
-Add `-Delegate -Apply -SessionId <parent-session>` only when the parent session
-is already idle and the current authority permits registering child state. The
-planner still does not execute the child task.
+This adapter only selects the owner; it does not accept `-Delegate`. If a
+child handoff is authorized, use the existing parent-controlled
+`DelegateSubagent` operation separately. A route decision does not register or
+execute a child task.
 
 ## Safety boundary
 

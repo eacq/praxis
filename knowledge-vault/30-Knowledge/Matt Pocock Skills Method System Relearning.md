@@ -1,12 +1,14 @@
 ---
 id: concept-matt-pocock-skills-method-system-relearning
 type: concept
+status: guarded
 
 promotion_status: guarded
 source: https://github.com/mattpocock/skills/tree/task/plugin-skills-dir-form;commit=c01d2b634689185203de52cfdc12b39b7ac0313d
 verified: false
 learning_audience: codex
 codex_learning: Treat external skill repositories as whole method systems, not only SKILL.md collections. Learn their philosophy, workflow graph, docs, scripts, manifests, release boundaries, and failure-mode vocabulary; adapt only owner-compatible ideas as guarded experiments with local verification, never as raw installation or automatic authority.
+owner: codex-learning
 ---
 
 # Matt Pocock Skills Method System Relearning

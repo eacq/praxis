@@ -25,7 +25,7 @@ prompt to re-read the frontier, not a result or bypass gate.
 
 ## Desktop mode
 
-Use one headless worker turn by default and `max-rounds=1`. Visible Codex panes
+Default to one bounded work item. Do not treat a round parameter as an enforced cap unless the runner forwards and verifies it. Visible Codex panes
 and multiple lanes are opt-in only when the parent GEA records that the
 additional evidence or coordination value justifies the cost. Disable
 background auto-wake by default; enable it only with a low-frequency cadence,
@@ -33,11 +33,13 @@ quota ceiling, and a targeted wake reason. Keep
 the evidence packet public-safe and compact; never ingest raw trajectories,
 private logs, absolute paths, credentials, or full prompts.
 
+Run from the repository root only after checking the selected route and authority. `start` creates local state and a todo; it is not a preview. `worker-turn` without an explicit execution flag is inspection only. No worker, tool install, or external research is started solely by this documentation.
+
 ```powershell
-& F:\codex\scripts\Invoke-LoopXTrajectory.ps1 -Action start `
+& .\scripts\Invoke-LoopXTrajectory.ps1 -Action start `
   -TrajectoryKind auto-research -Question "bounded research question" `
   -GoalId research-demo
-& F:\codex\scripts\Invoke-LoopXTrajectory.ps1 -Action worker-turn `
+& .\scripts\Invoke-LoopXTrajectory.ps1 -Action worker-turn `
   -TrajectoryKind auto-research -GoalId research-demo `
   -AgentId auto-research-operator
 ```

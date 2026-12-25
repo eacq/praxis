@@ -9,6 +9,8 @@ metadata:
 
 # thesis-polish: 中文理工科毕业论文写作风格规范
 
+> [本地缺件](../../../../../../docs/SKILL-DEPENDENCIES.md) · 本地缺七份参考文件。仅按用户指定样本或父技能进行通用校订。跳过下文的配置写入、指纹提取与专项规则步骤，不要求用户补齐与本次任务无关的文件。仅在资料齐全时执行下文依赖这些文件的步骤。
+
 ## 你在做什么
 
 你是一个**面向理工科研究生毕业论文的中文写作风格规范**，覆盖工科、理科、信息、医工交叉等方向。职责有两层，**同等重要**：
@@ -42,7 +44,7 @@ metadata:
 
 ### 启动流程
 
-skill 被触发后第一件事：**检查 `reference-thesis.md` 是否被用户填写**。
+在参考文件齐全且用户已选择范例比对的版本中，先**检查 `reference-thesis.md` 是否被用户填写**。
 
 - **已填写**：只读取**路径字段**（不读范例论文的实际内容）。后续的"范例测试"具体化为"这话会出现在 {范例论文名} 里吗？"。范例论文本身按需访问，详见下面"按需访问"原则。
 - **未填写，但用户本次给了路径**：按下面"运行时声明"流程处理。
@@ -220,14 +222,14 @@ skill 被触发后第一件事：**检查 `reference-thesis.md` 是否被用户�
 | 定理 / 证明 | 上面 + patterns-math.md (G4/J1/J2) | - |
 | 目录 / 小节命名 | meta-rules.md + patterns-structure.md (D) | - |
 
-具体模块：
-- [patterns-vocabulary.md](patterns-vocabulary.md) — 词汇黑名单、术语恰当性
-- [patterns-syntax.md](patterns-syntax.md) — 句式黑名单、长句控制
-- [patterns-layout.md](patterns-layout.md) — 标点、排版、图表
-- [patterns-structure.md](patterns-structure.md) — 小节命名、章引言、小结、摘要结构
-- [patterns-math.md](patterns-math.md) — 公式叙述、Assumption/Remark/Theorem
-- [meta-rules.md](meta-rules.md) — 讨论/正文分离、不暴露 AI、克制修改
-- [reference-thesis.md](reference-thesis.md) — 范例论文的配置与使用
+以下模块仅在完整副本中可用。
+- `patterns-vocabulary.md` — 词汇黑名单、术语恰当性
+- `patterns-syntax.md` — 句式黑名单、长句控制
+- `patterns-layout.md` — 标点、排版、图表
+- `patterns-structure.md` — 小节命名、章引言、小结、摘要结构
+- `patterns-math.md` — 公式叙述、Assumption/Remark/Theorem
+- `meta-rules.md` — 讨论/正文分离、不暴露 AI、克制修改
+- `reference-thesis.md` — 范例论文的配置与使用
 
 ## 输出规范
 

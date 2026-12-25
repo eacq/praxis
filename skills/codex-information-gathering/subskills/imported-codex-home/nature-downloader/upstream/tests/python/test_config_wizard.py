@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 
@@ -100,12 +101,20 @@ class ConfigWizardTest(unittest.TestCase):
                 config = importlib.reload(config)
                 wizard = importlib.reload(wizard)
 
-                result = wizard.Wizard().configure_from_preset("交大")
+                if (ROOT / "data" / "schools.yaml").is_file():
+                    result = wizard.Wizard().configure_from_preset("交大")
+                else:
+                    fixture = {"name": "上海交通大学", "libraries": ["test"], "auth": {
+                        "type": "jaccount", "sso_domain": "jaccount.sjtu.edu.cn",
+                        "carsi_entry": "https://jaccount.sjtu.edu.cn/"}}
+                    with patch.object(wizard, "match_school", return_value=fixture):
+                        result = wizard.Wizard().configure_from_preset("交大")
                 saved = Path(result["path"])
 
                 self.assertEqual(saved.parent, Path(tmp))
                 self.assertTrue(saved.exists())
-                self.assertEqual(saved.stat().st_mode & 0o777, 0o600)
+                if os.name == "posix":
+                    self.assertEqual(saved.stat().st_mode & 0o777, 0o600)
                 data = json.loads(saved.read_text(encoding="utf-8"))
                 self.assertEqual(data["school"]["name"], "上海交通大学")
                 self.assertEqual(data["auth"]["sso_domain"], "jaccount.sjtu.edu.cn")
@@ -126,6 +135,10 @@ class ConfigWizardTest(unittest.TestCase):
             if str(SRC) in sys.path:
                 sys.path.remove(str(SRC))
 
+        if not schools_loader.SCHOOLS_FILE.is_file():
+            self.assertIsNone(preset)
+            self.assertEqual(schools_loader.list_school_names(), [])
+            return
         self.assertIsNotNone(preset)
         self.assertNotEqual(preset["auth"]["carsi_entry"], "https://jaccount.sjtu.edu.cn/oauth2/login")
 
@@ -184,8 +197,10 @@ class ConfigWizardTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             env = os.environ.copy()
             env["LIT_DL_CONFIG_DIR"] = tmp
+            initial = (["preset", "交大"] if (ROOT / "data" / "schools.yaml").is_file()
+                       else ["url", "https://library.example.invalid/catalog"])
             preset = subprocess.run(
-                [sys.executable, str(SCRIPT), "preset", "交大"],
+                [sys.executable, str(SCRIPT), *initial],
                 cwd=ROOT,
                 env=env,
                 text=True,
@@ -206,6 +221,132 @@ class ConfigWizardTest(unittest.TestCase):
             self.assertTrue(data["ok"])
             saved = json.loads((Path(tmp) / "school.json").read_text(encoding="utf-8"))
             self.assertEqual(saved["discovery"]["cnki_url"], "https://kns.cnki.net/kns8s/defaultresult/index")
+
+
+class ProfileSafetyTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.env = patch.dict(os.environ, LIT_DL_CONFIG_DIR=folder.name)
+        self.env.start()
+        self.addCleanup(self.env.stop)
+        with patch.object(sys, "path", [str(SRC), *sys.path]):
+            self.config, self.health, self.wizard = (
+                importlib.reload(importlib.import_module(name))
+                for name in ("config", "health_check", "wizard")
+            )
+        self.profile = self.folder / "school.json"
+        self.url = "https://library.example.invalid/entry"
+        self.assertEqual(self.config.CONFIG_FILE, self.profile)
+
+    def invoke(self, *args):
+        return subprocess.run([sys.executable, "-B", "-X", "utf8", str(SCRIPT), *args],
+                              capture_output=True, encoding="utf8", cwd=ROOT)
+
+    def test_invalid_profile_survives_show_and_save(self):
+        for raw in (b"{broken", b"[]", b"{}", b"\xff"):
+            self.profile.write_bytes(raw)
+            for args in (["show"], ["url", self.url]):
+                result = self.invoke(*args)
+                self.assertEqual(result.returncode, 1)
+                self.assertFalse(json.loads(result.stdout)["ok"])
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertEqual(self.profile.read_bytes(), raw)
+
+    def test_read_only_status_hides_profile(self):
+        self.wizard.Wizard().configure_from_resource_url(self.url)
+        original = self.profile.read_bytes()
+        for args in (["show"], ["infer", self.url]):
+            result = self.invoke(*args)
+            self.assertEqual(result.returncode, 0)
+            self.assertNotIn("example.invalid", result.stdout + result.stderr)
+            self.assertNotIn(str(self.folder), result.stdout + result.stderr)
+            self.assertEqual(self.profile.read_bytes(), original)
+        self.assertEqual(list(self.folder.iterdir()), [self.profile])
+
+    def test_non_public_url_never_echoed_or_saved(self):
+        for link in ("https" + "://test:marker@example.invalid", self.url + "?ticket=marker",
+                     self.url + "#marker", self.url + "?service=https%3A%2F%2Fx.invalid%2F%3Ftoken%3Dmarker",
+                     "file:///marker", "https://", "https://host.invalid:marker/"):
+            for command in ("infer", "url"):
+                result = self.invoke(command, link)
+                self.assertEqual(result.returncode, 1, command)
+                self.assertNotIn("marker", result.stdout + result.stderr)
+                self.assertFalse(self.profile.exists())
+
+    def test_preview_restart_and_explicit_save(self):
+        self.wizard.Wizard().configure_from_resource_url(self.url)
+        original = self.profile.read_bytes()
+        self.health.CACHE_FILE.write_bytes(b"{}")
+        w = self.wizard.Wizard()
+        with patch.object(self.health, "validate_sso_domain", return_value=(True, "ok")), \
+             patch.object(self.health, "validate_carsi_entry", return_value=(True, "ok")):
+            for answer in ("2", "1"):
+                self.assertEqual(w.handle("https://next.example.invalid/resources")["next"], "step4")
+                self.assertEqual(w.handle("1")["next"], "step6")
+                self.assertEqual(w.handle("")["next"], "step7")
+                self.assertEqual(w.handle("")["next"], "step7")
+                self.assertEqual(self.profile.read_bytes(), original)
+                self.assertEqual(self.health.CACHE_FILE.read_bytes(), b"{}")
+                state = w.handle(answer)["next"]
+                if answer == "2":
+                    self.assertEqual(state, "step1")
+                    self.assertEqual(self.profile.read_bytes(), original)
+                else:
+                    self.assertEqual(state, "done")
+                    self.assertIn(b"next.example.invalid", self.profile.read_bytes())
+
+    def test_database_selection_does_not_store_menu_numbers(self):
+        w = self.wizard.Wizard()
+        w.handle(self.url)
+        self.assertEqual(w.handle("2")["next"], "retry")
+        self.assertEqual(w.handle("Web of Science，IEEE Xplore")["next"], "step6")
+        self.assertEqual(w.data["libraries"], ["Web of Science", "IEEE Xplore"])
+        w = self.wizard.Wizard()
+        w.handle(self.url)
+        self.assertEqual(w.handle("3")["next"], "step1")
+        self.assertFalse(w.data)
+        self.assertFalse(self.profile.exists())
+
+    def test_atomic_replace_error_does_not_lose_existing_file(self):
+        w = self.wizard.Wizard()
+        w.configure_from_resource_url(self.url)
+        original = self.profile.read_bytes()
+        with patch.object(self.config.os, "replace", side_effect=OSError("test only")):
+            with self.assertRaises(OSError):
+                w.configure_from_resource_url("https://new.example.invalid/")
+        self.assertEqual(self.profile.read_bytes(), original)
+        self.assertEqual(list(self.folder.iterdir()), [self.profile])
+
+    def test_conflicting_update_between_preview_and_confirmation(self):
+        draft = self.wizard.Wizard()
+        draft.handle(self.url)
+        self.wizard.Wizard().configure_from_resource_url("https://other.example.invalid/")
+        newer = self.profile.read_bytes()
+        self.assertEqual(draft.handle_step7("1")["next"], "retry")
+        self.assertEqual(self.profile.read_bytes(), newer)
+
+    def test_only_matching_health_result_is_reused(self):
+        w = self.wizard.Wizard()
+        w.configure_from_resource_url(self.url)
+        with patch.object(self.health, "validate_sso_domain", return_value=(True, "ok")) as check, \
+             patch.object(self.health, "validate_carsi_entry", return_value=(True, "ok")):
+            self.assertFalse(self.health.health_check()["cached"])
+            self.assertTrue(self.health.health_check()["cached"])
+            w.configure_from_resource_url("https://another.example.invalid/")
+            self.assertFalse(self.health.health_check()["cached"])
+            self.assertEqual(check.call_count, 2)
+
+    def test_preset_availability_is_explicit(self):
+        if (ROOT / "data" / "schools.yaml").is_file():
+            self.assertEqual(self.invoke("list").returncode, 0)
+        else:
+            for args in (["list"], ["preset", "Test"]):
+                result = self.invoke(*args)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(json.loads(result.stdout)["error"], "presets_unavailable")
+            self.assertFalse(self.profile.exists())
 
 
 if __name__ == "__main__":

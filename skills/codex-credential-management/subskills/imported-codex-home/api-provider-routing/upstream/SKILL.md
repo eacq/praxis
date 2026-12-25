@@ -5,6 +5,8 @@ description: Use when configuring skills that require external APIs, deciding wh
 
 # API Provider Routing
 
+> [Local dependencies](../../../../../../docs/SKILL-DEPENDENCIES.md) · The local routing references are absent. Use the credential owner for a redacted configuration check. Never infer stored secrets. Steps requiring missing files apply only to a verified complete copy.
+
 Use this skill before editing any skill that requires an external API key or a
 non-default provider. The goal is to route compatible model calls through the
 user's available providers without pretending that unrelated API shapes are
@@ -50,26 +52,19 @@ Current highlights:
 - Prefer environment variables over `.env` files when a key is shared across skills.
 - Never print API keys or write real keys into skill documentation.
 - Preserve existing `%USERPROFILE%\.codex\config.toml` sections when editing Codex provider config.
-- For Codex core chat, prefer ZCHAT first; when authenticated ZCHAT quota/account-pool/provider availability is exhausted after one documented model fallback, prefer ChatGPT sign-in so usage can follow the user's ChatGPT subscription/Plus workspace where eligible.
-- Use official OpenAI Platform API fallback only when the user explicitly chooses usage-based API billing or ChatGPT sign-in is unavailable.
-- Do not fall back from ZCHAT for request-shape bugs such as 400, 404, unsupported parameters, or misspelled model names.
-- Treat `%USERPROFILE%\.codex\auth.json` as the active Codex credential cache, not a multi-provider inventory. Its schema is mode-specific: ZCHAT/API-key mode uses `auth_mode: "apikey"` and `OPENAI_API_KEY`; ChatGPT sign-in uses `auth_mode: "chatgpt"` and token fields. Do not merge those schemas; keep multi-provider metadata in a separate local JSON template.
-- Avoid high-concurrency ZCHAT usage, including loops and immersive-translation style integrations.
-- Do not continue prompts that trigger ZCHAT moral/safety review warnings.
+- Use the current private profile and the parent owner's routing rules. A compatible request shape alone cannot authorize a provider change, login, credential access, or paid fallback.
+- Correct request-shape errors locally before retrying. Keep authentication state out of diagnostics and never merge provider credentials.
 
-## Audit Command
+## Offline audit
 
-Use this script to list API-related references across local skills:
+From this SKILL.md directory, use an approved Python interpreter. The audit
+returns relative paths, counts and up to 20 line numbers per matching file.
+Use --offset with next_offset for more files. A missing tree is an error.
 
-```powershell
-%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe `
-  %USERPROFILE%\.codex\skills\api-provider-routing\scripts\audit_skill_api_routes.py
-```
+~~~powershell
+python -B ./scripts/audit_skill_api_routes.py --limit 12
+python -B ./scripts/check_api_env.py --process-only ZOTERO_USER_ID
+~~~
 
-Use this script to check whether relevant API environment variables are present
-without printing any secret values:
-
-```powershell
-%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe `
-  %USERPROFILE%\.codex\skills\api-provider-routing\scripts\check_api_env.py
-```
+The second example checks the selected process variable without querying the
+Windows registry or printing its value. It does not verify credentials or connectivity.

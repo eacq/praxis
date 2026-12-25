@@ -13,7 +13,9 @@
     "preferred_source": "agent-doc-parse-pipeline Document/Chunk output",
     "accepted_sources": ["plain text", "chunks JSONL", "parsed Document JSON"],
     "required_chunk_fields": ["id", "text"],
-    "optional_chunk_fields": ["metadata", "page", "table_id", "line_no", "source_path"]
+    "evaluation_ids": "Normalize text and integer ids. Refuse duplicate ids, unknown labels and conflicting coordinates. Build one local index per request.",
+    "optional_chunk_fields": ["metadata", "page", "table_id", "line_no", "source_path", "source_sha256"],
+    "source_check": "VerifySource reparses the explicitly selected original. Never open a path from a receipt. Refuse conflicting locations, duplicate ids and failed document validation."
   },
   "layer_policy": [
     {
@@ -71,7 +73,7 @@
   "rerank_calibration_contract": {
     "source_path": "episodes/05-rerank-calibration",
     "steps": ["retrieve_top_k", "rerank_candidates", "calibrate_confidence", "apply_refusal_threshold"],
-    "local_rerank": "deterministic lexical cross-feature rerank over BM25 score, term coverage, exact phrase match, and chunk id tie-breaks",
+    "local_rerank": "BM25 with identifier boundaries, ordered adjacent Han pairs, term coverage, phrase matches and stable chunk id ties",
     "calibration": {
       "method": "temperature-scaled logistic confidence over normalized local rerank features",
       "default_temperature": 1.0,

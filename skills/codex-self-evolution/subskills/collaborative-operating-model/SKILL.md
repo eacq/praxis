@@ -33,13 +33,21 @@ improved, the baseline or evidence used, and the no-regression checks.
 
 ## Roles and Authority
 
+The user gives the goal, constraints, acceptance criteria and authority in
+their own words. They can revise a decision at any time. The model finds the
+responsible owner, gathers evidence and reports the result. The local Global
+Experience Agent stores recovery points, evidence, candidates and rollback
+conditions. A single successful attempt or a tool name grants no authority.
+
 | Role | Responsibility | Cannot decide alone |
 | --- | --- | --- |
-| User | Goal, priority, acceptance trade-offs, and new authority | External installation/update/reconfiguration, paid/public/destructive or credential actions without explicit approval |
+| User | Goal, priority, acceptance trade-offs, and new authority | User authorization is explicit and scoped to the requested action. |
 | `codex-self-evolution` controller | Select the smallest owner set, route handoffs, and preserve the contract | Expand authority or manufacture a need for parallel work |
 | Operational owner | Perform a narrow implementation or analysis and emit named artifacts | Change another owner's surface without a handoff |
 | Evidence and learning owners | Find local evidence, classify lessons, and retain provenance | Promote unverified observations into global behavior |
 | Verification and feedback owners | Test acceptance criteria and report unexpected behavior | Waive the quality or security floor to save resources |
+
+Execution gate: do not perform external installation, updates, reconfiguration, or paid, public, destructive, or credential actions without the separately required authorization.
 
 ## Three Capability Lanes
 

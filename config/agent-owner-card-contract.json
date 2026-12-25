@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "status": "active",
+  "model": "agent-owner-card-contract",
+  "canonical_term": "能力描述符 / Capability Descriptor",
+  "purpose": "Define the stored owner card that projects one owner's capability surface so a human or a model can decide whether to route work to that owner without reading its skill body.",
+  "card_fields": [
+    "card_version",
+    "owner",
+    "status",
+    "role",
+    "plane",
+    "stage",
+    "skill",
+    "invocation_class",
+    "subskill_count",
+    "cost_class",
+    "resource_needs",
+    "triggers_count",
+    "non_triggers",
+    "verifier",
+    "rollback",
+    "next_authority_boundary",
+    "tool_gate"
+  ],
+  "required_card_fields": [
+    "card_version",
+    "owner",
+    "status",
+    "plane",
+    "skill",
+    "cost_class",
+    "verifier",
+    "rollback",
+    "next_authority_boundary"
+  ],
+  "derivation": {
+    "sources": [
+      "module-registry.json:modules",
+      "config/agent-owner-connections.json:owners",
+      "config/agent-owner-capability-contract.json"
+    ],
+    "rules": {
+      "card_version": "fixed at 1 until a field changes shape",
+      "status": "verbatim from module-registry modules[].status",
+      "role": "verbatim from module-registry modules[].role",
+      "plane": "verbatim from owner connections plane",
+      "stage": "verbatim from owner connections stage",
+      "skill": "verbatim from owner connections skill",
+      "invocation_class": "fixed at model-invoked, matching the skill frontmatter contract",
+      "subskill_count": "count of directories containing a SKILL.md under the owner references/subskills tree",
+      "cost_class": "verbatim from the owner capability block",
+      "resource_needs": "verbatim from the owner capability block",
+      "triggers_count": "count of owner connections triggers",
+      "non_triggers": "verbatim from the owner capability block",
+      "verifier": "verbatim from the owner capability block",
+      "rollback": "verbatim from the owner capability block",
+      "next_authority_boundary": "verbatim from the owner capability block",
+      "tool_gate": "verbatim from owner connections tool_gate when present"
+    }
+  },
+  "coverage_rule": "the stored card set must cover exactly the active module-registry owners and no others",
+  "drift_rule": "the stored card file must equal a fresh derivation; manual edits to the stored file are drift and must fail the gate",
+  "compatibility": {
+    "unknown_fields_tolerated": true,
+    "missing_optional_fields_degrade_to_empty": true,
+    "cards_are_projection_only": true,
+    "manual_edits_fail_the_drift_gate": true
+  },
+  "invalidation_conditions": [
+    "module-registry owner set changes",
+    "owner connections capability blocks change",
+    "owner capability contract derivation rules change",
+    "stored card file is edited without regenerating"
+  ]
+}

@@ -1,14 +1,6 @@
 {
   "nodes": [
     {
-      "name": "Global Experience System",
-      "path": "00-Home\\Global Experience System.md",
-      "type": "untyped",
-      "status": "unknown",
-      "learning_audience": null,
-      "links": []
-    },
-    {
       "name": "Home",
       "path": "00-Home\\Home.md",
       "type": "index",
@@ -39,22 +31,6 @@
         "Verified Experience Promotion",
         "Zotero Reference Workflow"
       ]
-    },
-    {
-      "name": "Knowledge System Module",
-      "path": "00-Home\\Knowledge System Module.md",
-      "type": "untyped",
-      "status": "unknown",
-      "learning_audience": null,
-      "links": []
-    },
-    {
-      "name": "Knowledge System Module",
-      "path": "01-Inbox\\Knowledge System Module.md",
-      "type": "untyped",
-      "status": "unknown",
-      "learning_audience": null,
-      "links": []
     },
     {
       "name": "README",
@@ -128,14 +104,6 @@
         "Research Knowledge Module",
         "Verified Experience Promotion"
       ]
-    },
-    {
-      "name": "Learning Audience Boundary",
-      "path": "10-Modules\\Learning Audience Boundary.md",
-      "type": "untyped",
-      "status": "unknown",
-      "learning_audience": null,
-      "links": []
     },
     {
       "name": "Research Knowledge Module",
@@ -259,7 +227,9 @@
       "learning_audience": "codex",
       "links": [
         "Experience and Knowledge Architecture",
-        "Integrated Experience Feedback Loop"
+        "Integrated Experience Feedback Loop",
+        "Local Experience Reconciliation",
+        "Verified Experience Promotion"
       ]
     },
     {
@@ -389,6 +359,14 @@
       "links": []
     },
     {
+      "name": "Agent Collaboration Workspace",
+      "path": "30-Knowledge\\Agent Collaboration Workspace.md",
+      "type": "information-unit",
+      "status": "active",
+      "learning_audience": null,
+      "links": []
+    },
+    {
       "name": "Agent Document Parse Pipeline",
       "path": "30-Knowledge\\Agent Document Parse Pipeline.md",
       "type": "information-unit",
@@ -425,6 +403,19 @@
       ]
     },
     {
+      "name": "Agent Relationship Evolution",
+      "path": "30-Knowledge\\Agent Relationship Evolution.md",
+      "type": "information-unit",
+      "status": "active",
+      "learning_audience": "codex",
+      "links": [
+        "Agent Skill Evolution Optimization",
+        "Experience System Error Feedback",
+        "Global Experience System",
+        "Minimal Agent Architecture Template"
+      ]
+    },
+    {
       "name": "Agent Skill Evolution Optimization",
       "path": "30-Knowledge\\Agent Skill Evolution Optimization.md",
       "type": "concept",
@@ -448,14 +439,15 @@
         "Agent Loop System",
         "Global Experience System",
         "Information and Functional Unit Principle",
-        "Learning Governance"
+        "Learning Governance",
+        "Subskill Packaging Boundary"
       ]
     },
     {
       "name": "Baoyu Skills Network Learning",
       "path": "30-Knowledge\\Baoyu Skills Network Learning.md",
       "type": "concept",
-      "status": "unknown",
+      "status": "guarded",
       "learning_audience": "codex",
       "links": [
         "Content Production Workflow",
@@ -469,9 +461,9 @@
     {
       "name": "Career Planning Agent Workflow",
       "path": "30-Knowledge\\Career Planning Agent Workflow.md",
-      "type": "untyped",
-      "status": "unknown",
-      "learning_audience": null,
+      "type": "workflow",
+      "status": "active",
+      "learning_audience": "codex",
       "links": []
     },
     {
@@ -510,6 +502,42 @@
       ]
     },
     {
+      "name": "DeepSeek Harness Minimal Mode",
+      "path": "30-Knowledge\\DeepSeek Harness Minimal Mode.md",
+      "type": "concept",
+      "status": "active",
+      "learning_audience": "codex",
+      "links": [
+        "DeepSeek Schema-Fix Proxy",
+        "Global Experience System",
+        "LoopX Control Plane",
+        "Minimal Agent Architecture Template"
+      ]
+    },
+    {
+      "name": "DeepSeek Harness Modes Synthesis",
+      "path": "30-Knowledge\\DeepSeek Harness Modes Synthesis.md",
+      "type": "concept",
+      "status": "active",
+      "learning_audience": "codex",
+      "links": [
+        "DeepSeek Harness Minimal Mode",
+        "Global Experience System",
+        "LoopX Control Plane",
+        "Minimal Agent Architecture Template"
+      ]
+    },
+    {
+      "name": "DeepSeek Schema-Fix Proxy",
+      "path": "30-Knowledge\\DeepSeek Schema-Fix Proxy.md",
+      "type": "functional-unit",
+      "status": "active",
+      "learning_audience": "codex",
+      "links": [
+        "Provider Capability Boundary"
+      ]
+    },
+    {
       "name": "Experience and Knowledge Architecture",
       "path": "30-Knowledge\\Experience and Knowledge Architecture.md",
       "type": "concept",
@@ -534,6 +562,7 @@
       "links": [
         "Experience and Knowledge Architecture",
         "Global Experience System",
+        "Global Iteration Candidate Report",
         "Integrated Experience Feedback Loop",
         "Knowledge System Module",
         "Subskill Packaging Boundary"
@@ -554,9 +583,9 @@
     {
       "name": "GitHub README Presentation Network Learning",
       "path": "30-Knowledge\\GitHub README Presentation Network Learning.md",
-      "type": "untyped",
-      "status": "unknown",
-      "learning_audience": null,
+      "type": "concept",
+      "status": "active",
+      "learning_audience": "codex",
       "links": []
     },
     {
@@ -569,14 +598,17 @@
         "Agent Intent Recognition System",
         "Agent Loop System",
         "Agent Memory System",
+        "Agent Relationship Evolution",
         "Experience Knowledge Subskill Refinement",
         "Experience System Error Feedback",
         "Experience and Knowledge Architecture",
         "Global Iteration Candidate Report",
         "Information and Functional Unit Principle",
         "Local Experience Iteration Workflow",
+        "Local Experience Reconciliation",
         "Minimal Agent Architecture Template",
         "Pi Agent Harness Network Learning",
+        "Subskill Packaging Boundary",
         "Top-Level Owner Governance",
         "Visual Format Selection"
       ]
@@ -597,7 +629,7 @@
       "name": "Header Frame Body Wrap Diagnostic",
       "path": "30-Knowledge\\Header Frame Body Wrap Diagnostic.md",
       "type": "concept",
-      "status": "unknown",
+      "status": "guarded",
       "learning_audience": "codex",
       "links": [
         "Exact Word Layout Workflow",
@@ -647,12 +679,18 @@
       ]
     },
     {
-      "name": "Local Experience Iteration Workflow",
+      "name": "Local Experience Reconciliation",
       "path": "30-Knowledge\\Local Experience Iteration Workflow.md",
-      "type": "untyped",
-      "status": "unknown",
-      "learning_audience": null,
-      "links": []
+      "type": "concept",
+      "status": "active",
+      "learning_audience": "codex",
+      "links": [
+        "Agent Memory System",
+        "Global Experience System",
+        "Local Experience Iteration Workflow",
+        "Project Knowledge Boundary",
+        "Verified Experience Promotion"
+      ]
     },
     {
       "name": "Locked Template DOCX Package Invariants",
@@ -670,16 +708,16 @@
     {
       "name": "LoopX Control Plane",
       "path": "30-Knowledge\\LoopX Control Plane.md",
-      "type": "untyped",
-      "status": "unknown",
-      "learning_audience": null,
+      "type": "concept",
+      "status": "active",
+      "learning_audience": "codex",
       "links": []
     },
     {
       "name": "Matt Pocock Skills Method System Relearning",
       "path": "30-Knowledge\\Matt Pocock Skills Method System Relearning.md",
       "type": "concept",
-      "status": "unknown",
+      "status": "guarded",
       "learning_audience": "codex",
       "links": [
         "Codebase Graph Evidence Workflow",
@@ -696,7 +734,7 @@
       "name": "Matt Pocock Skills Network Learning",
       "path": "30-Knowledge\\Matt Pocock Skills Network Learning.md",
       "type": "concept",
-      "status": "unknown",
+      "status": "guarded",
       "learning_audience": "codex",
       "links": [
         "Experience Knowledge Subskill Refinement",
@@ -713,6 +751,7 @@
       "links": [
         "Agent Loop System",
         "Agent Memory System",
+        "Agent Relationship Evolution",
         "Agent Skill Invocation Governance",
         "Global Experience System"
       ]
@@ -733,16 +772,16 @@
     {
       "name": "Nature Scientific Figure Workflow",
       "path": "30-Knowledge\\Nature Scientific Figure Workflow.md",
-      "type": "untyped",
-      "status": "unknown",
-      "learning_audience": null,
+      "type": "workflow",
+      "status": "guarded-adaptation",
+      "learning_audience": "codex",
       "links": []
     },
     {
       "name": "Oh My Codex and OMX Lite Network Learning",
       "path": "30-Knowledge\\Oh My Codex and OMX Lite Network Learning.md",
       "type": "concept",
-      "status": "unknown",
+      "status": "active",
       "learning_audience": "codex",
       "links": [
         "Codebase Memory MCP",
@@ -782,9 +821,9 @@
     {
       "name": "PPT Master Deck Factory Workflow",
       "path": "30-Knowledge\\PPT Master Deck Factory Workflow.md",
-      "type": "untyped",
-      "status": "unknown",
-      "learning_audience": null,
+      "type": "workflow",
+      "status": "guarded-adaptation",
+      "learning_audience": "codex",
       "links": []
     },
     {
@@ -815,7 +854,7 @@
       "name": "Project Vocabulary and Decision Brief",
       "path": "30-Knowledge\\Project Vocabulary and Decision Brief.md",
       "type": "workflow",
-      "status": "unknown",
+      "status": "guarded",
       "learning_audience": "codex",
       "links": [
         "Learning Governance",
@@ -839,9 +878,9 @@
     {
       "name": "Reverse Skill Collaboration Control Plane",
       "path": "30-Knowledge\\Reverse Skill Collaboration Control Plane.md",
-      "type": "untyped",
+      "type": "concept",
       "status": "guarded-adaptation",
-      "learning_audience": null,
+      "learning_audience": "codex",
       "links": []
     },
     {
@@ -863,8 +902,11 @@
       "status": "active",
       "learning_audience": "codex",
       "links": [
+        "Experience Knowledge Subskill Refinement",
         "Experience and Knowledge Architecture",
         "Knowledge System Module",
+        "Mother Skill Refinement",
+        "Top-Level Owner Governance",
         "Verified Experience Promotion"
       ]
     },
@@ -887,6 +929,7 @@
       "status": "active",
       "learning_audience": null,
       "links": [
+        "Global Iteration Candidate Report",
         "Knowledge System Module",
         "Project Knowledge Boundary"
       ]
@@ -966,14 +1009,6 @@
         "XLW1 Manuscript Knowledge Map",
         "XLW1 Manuscript Refinement Workflow"
       ]
-    },
-    {
-      "name": "Codex Knowledge Map",
-      "path": "40-Maps\\Codex Knowledge Map.md",
-      "type": "untyped",
-      "status": "unknown",
-      "learning_audience": null,
-      "links": []
     },
     {
       "name": "Knowledge Tooling",
@@ -1093,6 +1128,22 @@
       "Learning Governance"
     ],
     [
+      "Agent Relationship Evolution",
+      "Agent Skill Evolution Optimization"
+    ],
+    [
+      "Agent Relationship Evolution",
+      "Experience System Error Feedback"
+    ],
+    [
+      "Agent Relationship Evolution",
+      "Global Experience System"
+    ],
+    [
+      "Agent Relationship Evolution",
+      "Minimal Agent Architecture Template"
+    ],
+    [
       "Agent Skill Evolution Optimization",
       "2026-08-06 全书架重新学习记录"
     ],
@@ -1127,6 +1178,10 @@
     [
       "Agent Skill Invocation Governance",
       "Learning Governance"
+    ],
+    [
+      "Agent Skill Invocation Governance",
+      "Subskill Packaging Boundary"
     ],
     [
       "Baoyu Skills Network Learning",
@@ -1205,6 +1260,42 @@
       "Visual Format Selection"
     ],
     [
+      "DeepSeek Harness Minimal Mode",
+      "DeepSeek Schema-Fix Proxy"
+    ],
+    [
+      "DeepSeek Harness Minimal Mode",
+      "Global Experience System"
+    ],
+    [
+      "DeepSeek Harness Minimal Mode",
+      "LoopX Control Plane"
+    ],
+    [
+      "DeepSeek Harness Minimal Mode",
+      "Minimal Agent Architecture Template"
+    ],
+    [
+      "DeepSeek Harness Modes Synthesis",
+      "DeepSeek Harness Minimal Mode"
+    ],
+    [
+      "DeepSeek Harness Modes Synthesis",
+      "Global Experience System"
+    ],
+    [
+      "DeepSeek Harness Modes Synthesis",
+      "LoopX Control Plane"
+    ],
+    [
+      "DeepSeek Harness Modes Synthesis",
+      "Minimal Agent Architecture Template"
+    ],
+    [
+      "DeepSeek Schema-Fix Proxy",
+      "Provider Capability Boundary"
+    ],
+    [
       "Exact Word Layout Module",
       "Exact Word Layout Workflow"
     ],
@@ -1231,6 +1322,10 @@
     [
       "Experience Knowledge Subskill Refinement",
       "Global Experience System"
+    ],
+    [
+      "Experience Knowledge Subskill Refinement",
+      "Global Iteration Candidate Report"
     ],
     [
       "Experience Knowledge Subskill Refinement",
@@ -1306,6 +1401,10 @@
     ],
     [
       "Global Experience System",
+      "Agent Relationship Evolution"
+    ],
+    [
+      "Global Experience System",
       "Experience Knowledge Subskill Refinement"
     ],
     [
@@ -1330,11 +1429,19 @@
     ],
     [
       "Global Experience System",
+      "Local Experience Reconciliation"
+    ],
+    [
+      "Global Experience System",
       "Minimal Agent Architecture Template"
     ],
     [
       "Global Experience System",
       "Pi Agent Harness Network Learning"
+    ],
+    [
+      "Global Experience System",
+      "Subskill Packaging Boundary"
     ],
     [
       "Global Experience System",
@@ -1633,6 +1740,34 @@
       "Integrated Experience Feedback Loop"
     ],
     [
+      "Local Experience Iteration Workflow",
+      "Local Experience Reconciliation"
+    ],
+    [
+      "Local Experience Iteration Workflow",
+      "Verified Experience Promotion"
+    ],
+    [
+      "Local Experience Reconciliation",
+      "Agent Memory System"
+    ],
+    [
+      "Local Experience Reconciliation",
+      "Global Experience System"
+    ],
+    [
+      "Local Experience Reconciliation",
+      "Local Experience Iteration Workflow"
+    ],
+    [
+      "Local Experience Reconciliation",
+      "Project Knowledge Boundary"
+    ],
+    [
+      "Local Experience Reconciliation",
+      "Verified Experience Promotion"
+    ],
+    [
       "Locked Template DOCX Package Invariants",
       "Exact Word Layout Module"
     ],
@@ -1715,6 +1850,10 @@
     [
       "Minimal Agent Architecture Template",
       "Agent Memory System"
+    ],
+    [
+      "Minimal Agent Architecture Template",
+      "Agent Relationship Evolution"
     ],
     [
       "Minimal Agent Architecture Template",
@@ -1930,11 +2069,23 @@
     ],
     [
       "Subskill Packaging Boundary",
+      "Experience Knowledge Subskill Refinement"
+    ],
+    [
+      "Subskill Packaging Boundary",
       "Experience and Knowledge Architecture"
     ],
     [
       "Subskill Packaging Boundary",
       "Knowledge System Module"
+    ],
+    [
+      "Subskill Packaging Boundary",
+      "Mother Skill Refinement"
+    ],
+    [
+      "Subskill Packaging Boundary",
+      "Top-Level Owner Governance"
     ],
     [
       "Subskill Packaging Boundary",
@@ -1951,6 +2102,10 @@
     [
       "Top-Level Owner Governance",
       "Mother Skill Refinement"
+    ],
+    [
+      "Verified Experience Promotion",
+      "Global Iteration Candidate Report"
     ],
     [
       "Verified Experience Promotion",

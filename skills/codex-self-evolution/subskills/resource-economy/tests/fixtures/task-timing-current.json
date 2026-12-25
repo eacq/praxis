@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "task_id": "current",
+  "task_started_at": "2026-08-10T09:00:00.0000000Z",
+  "source": "controller-task-start",
+  "note": "fixture"
+}

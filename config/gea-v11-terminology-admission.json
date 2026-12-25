@@ -1,0 +1,263 @@
+{
+  "schema_version": "1.0",
+  "result": "gea-v11-terminology-mapping",
+  "target": "GEA V11",
+  "source_operation": "gea-v11-acc028-closure",
+  "decision": "admit-canonical-terms-with-compatibility-aliases",
+  "promotion_authority": "explicit-user-authorization-required",
+  "activation_authority": "not-granted-by-this-document",
+  "writer_cutover_authority": "not-granted-by-this-document",
+  "destructive_authority": "not-granted-by-this-document",
+  "terms": [
+    {
+      "term_id": "managed-codebase-memory-project-set",
+      "canonical_term": "Managed Codebase Memory Project Set",
+      "canonical_expression": "Registered exact-root Codebase Memory projects governed as one managed set",
+      "compatibility_aliases": [
+        "registered managed project set",
+        "three-project memory topology"
+      ],
+      "definition": "The registered set of exact-root Codebase Memory projects with explicit role, lifecycle, selection, and indexing policy; it is not wildcard project discovery.",
+      "evidence_paths": [
+        "config/agent-codebase-memory-policy.json",
+        "scripts/Test-CodebaseMemoryProjectScope.ps1"
+      ],
+      "next_authority_boundary": "project registration and production graph activation remain independently authorized",
+      "term_version": 1,
+      "terminology_normalization_disposition": "canonical-term-admitted-compatibility-aliases-retained",
+      "actual_function_evidence": [
+        {
+          "path": "config/agent-codebase-memory-policy.json",
+          "sha256": "27c00952085411cdedb9e78a1ed4430ae559fa54cc81052f1bed64dbd89566af"
+        },
+        {
+          "path": "scripts/Test-CodebaseMemoryProjectScope.ps1",
+          "sha256": "d5ccae16443ec32f8639ab62734bc8ca06be9419e0789883a5d06a74618f1c54"
+        }
+      ],
+      "authority_effect": "none",
+      "identifier_change": false,
+      "structural_change": false,
+      "evidence_signature": "e6d173351630318a8324b68f1937de690ed8d8e580e838c629e599ea1158fa6b"
+    },
+    {
+      "term_id": "memory-reconstruction-lab",
+      "canonical_term": "Memory Reconstruction Lab",
+      "canonical_expression": "Candidate-only isolated project for memory reconstruction experiments",
+      "compatibility_aliases": [
+        "GEA Memory Reconstruction Lab",
+        "F-codex-gea-memory-lab"
+      ],
+      "definition": "A temporary candidate-only project that may test alternative memory contracts but cannot write current Agent state, runtime-next, credentials, or production registries.",
+      "evidence_paths": [
+        "config/agent-codebase-memory-policy.json",
+        "artifacts/runtime-evidence/gea-v11-acceptance/V11-POST-REPAIR-ACCEPTANCE-REPORT-20260820.md"
+      ],
+      "next_authority_boundary": "promotion package review and explicit runtime materialization authorization",
+      "term_version": 1,
+      "terminology_normalization_disposition": "canonical-term-admitted-compatibility-aliases-retained",
+      "actual_function_evidence": [
+        {
+          "path": "config/agent-codebase-memory-policy.json",
+          "sha256": "27c00952085411cdedb9e78a1ed4430ae559fa54cc81052f1bed64dbd89566af"
+        },
+        {
+          "path": "artifacts/runtime-evidence/gea-v11-acceptance/V11-POST-REPAIR-ACCEPTANCE-REPORT-20260820.md",
+          "sha256": "392f5e0e9b7bdf9f6e51f838cacdcca8bebb54a80169f35471dfc061e178166a"
+        }
+      ],
+      "authority_effect": "none",
+      "identifier_change": false,
+      "structural_change": false,
+      "evidence_signature": "418c532df930109deb189c86c84b04843cf817fa6fe45d6a56bcd1ef818c5a2c"
+    },
+    {
+      "term_id": "optimized-agent-runtime-project",
+      "canonical_term": "Optimized Agent Runtime Project",
+      "canonical_expression": "Reserved post-acceptance runtime project for the optimized Agent generation",
+      "compatibility_aliases": [
+        "F-codex-gea-runtime",
+        "runtime-next project"
+      ],
+      "definition": "The separate runtime project that may receive an accepted package only after independent acceptance and explicit authorization; it is not the reconstruction lab.",
+      "evidence_paths": [
+        "config/agent-codebase-memory-policy.json",
+        "config/global-experience-agent-registry.json"
+      ],
+      "next_authority_boundary": "runtime materialization, activation, and writer cutover are separate authority decisions",
+      "term_version": 1,
+      "terminology_normalization_disposition": "canonical-term-admitted-compatibility-aliases-retained",
+      "actual_function_evidence": [
+        {
+          "path": "config/agent-codebase-memory-policy.json",
+          "sha256": "27c00952085411cdedb9e78a1ed4430ae559fa54cc81052f1bed64dbd89566af"
+        },
+        {
+          "path": "config/global-experience-agent-registry.json",
+          "sha256": "7395063e7882b55e70a2a765165d898d55bb2acdf0ffebecb5b3fb1323d12312"
+        }
+      ],
+      "authority_effect": "none",
+      "identifier_change": false,
+      "structural_change": false,
+      "evidence_signature": "faf733842aae93c36d3d1e6f716c5ece83b8c8de76a29f464df23dcc03c27469"
+    },
+    {
+      "term_id": "temporary-transformation-channel",
+      "canonical_term": "Temporary Transformation Channel",
+      "canonical_expression": "Expiring isolated channel for candidate transformation with explicit terminal disposition",
+      "compatibility_aliases": [
+        "temporary channel",
+        "candidate transformation channel"
+      ],
+      "definition": "An expiring registered channel whose output must be exported, discarded, or renewed and cannot silently become authoritative runtime state.",
+      "evidence_paths": [
+        "scripts/Test-TemporaryTransformationChannel.ps1",
+        "artifacts/runtime-evidence/gea-v11-acceptance/V11-POST-REPAIR-ACCEPTANCE-REPORT-20260820.md"
+      ],
+      "next_authority_boundary": "export, renewal, discard, and promotion remain explicit decisions",
+      "term_version": 1,
+      "terminology_normalization_disposition": "canonical-term-admitted-compatibility-aliases-retained",
+      "actual_function_evidence": [
+        {
+          "path": "scripts/Test-TemporaryTransformationChannel.ps1",
+          "sha256": "8a1f09ec8fa1a62379b55619cf86cda76c9346bcc260b50ad196f1756dbfe73f"
+        },
+        {
+          "path": "artifacts/runtime-evidence/gea-v11-acceptance/V11-POST-REPAIR-ACCEPTANCE-REPORT-20260820.md",
+          "sha256": "392f5e0e9b7bdf9f6e51f838cacdcca8bebb54a80169f35471dfc061e178166a"
+        }
+      ],
+      "authority_effect": "none",
+      "identifier_change": false,
+      "structural_change": false,
+      "evidence_signature": "4d2cbb56c84efac0f98fed239411716c81806ace493d2aeb9b11222b29d652db"
+    },
+    {
+      "term_id": "mcp-assisted-experience-memory-optimization-plane",
+      "canonical_term": "MCP-assisted Experience Memory Optimization Plane",
+      "canonical_expression": "Seven-stage causal MCP evidence plane for experience and memory optimization",
+      "compatibility_aliases": [
+        "seven-stage MCP optimization",
+        "memory MCP optimization plane"
+      ],
+      "definition": "The filtered MCP evidence plane consumed causally by capture, review, projection, retrieval, consolidation, evaluation, and evolution; it never replaces the authoritative writer.",
+      "evidence_paths": [
+        "artifacts/runtime-evidence/gea-v11-acceptance/scheduler-reports/seven-stage-evidence-1787189075828.json",
+        "artifacts/runtime-evidence/gea-v11-acceptance/V11-POST-REPAIR-ACCEPTANCE-REPORT-20260820.md"
+      ],
+      "next_authority_boundary": "accepted write, projection commit, and shared promotion retain independent authority gates",
+      "term_version": 1,
+      "terminology_normalization_disposition": "canonical-term-admitted-compatibility-aliases-retained",
+      "actual_function_evidence": [
+        {
+          "path": "artifacts/runtime-evidence/gea-v11-acceptance/scheduler-reports/seven-stage-evidence-1787189075828.json",
+          "sha256": "7c7799e1b9b88cbb53c5d3f12a5a8d1d3320031118604826b5ffd0866e23c140"
+        },
+        {
+          "path": "artifacts/runtime-evidence/gea-v11-acceptance/V11-POST-REPAIR-ACCEPTANCE-REPORT-20260820.md",
+          "sha256": "392f5e0e9b7bdf9f6e51f838cacdcca8bebb54a80169f35471dfc061e178166a"
+        }
+      ],
+      "authority_effect": "none",
+      "identifier_change": false,
+      "structural_change": false,
+      "evidence_signature": "0a80db83e60bbd7d7ee7a69e9e8d46b0e02d8362bcd8386b1c593dfc3082ab9f"
+    },
+    {
+      "term_id": "authorized-mcp-context-delivery",
+      "canonical_term": "Authorized MCP Context Delivery",
+      "canonical_expression": "Lease-bound minimal MCP context delivery to a registered consumer scope",
+      "compatibility_aliases": [
+        "scope-bound MCP delivery",
+        "authorized context package"
+      ],
+      "definition": "Delivery of only the relevant, budgeted memory and tool subset permitted by project, consumer, subject scope, purpose, lease, freshness, and authority records.",
+      "evidence_paths": [
+        "artifacts/runtime-evidence/gea-v11-acceptance/v11-post-repair-acceptance-20260820T015958Z.json",
+        "config/agent-codebase-memory-policy.json"
+      ],
+      "next_authority_boundary": "scope widening, cross-project access, and tool execution require their own authority",
+      "term_version": 1,
+      "terminology_normalization_disposition": "canonical-term-admitted-compatibility-aliases-retained",
+      "actual_function_evidence": [
+        {
+          "path": "artifacts/runtime-evidence/gea-v11-acceptance/v11-post-repair-acceptance-20260820T015958Z.json",
+          "sha256": "999f4c2bb6440e7707347670ad7a5b5febbd2f577464749a247dcadd7bc33e39"
+        },
+        {
+          "path": "config/agent-codebase-memory-policy.json",
+          "sha256": "27c00952085411cdedb9e78a1ed4430ae559fa54cc81052f1bed64dbd89566af"
+        }
+      ],
+      "authority_effect": "none",
+      "identifier_change": false,
+      "structural_change": false,
+      "evidence_signature": "c7bef80ddbe155ab6fd9b0cf4ad8a6bd260ac535c7ddf3e357b2e8153b8f4ee0"
+    },
+    {
+      "term_id": "scoped-memory-exposure-suppression",
+      "canonical_term": "Scoped Memory Exposure Suppression",
+      "canonical_expression": "Scope-specific suppression of memory delivery without default graph deletion",
+      "compatibility_aliases": [
+        "scoped forget",
+        "scoped memory hiding"
+      ],
+      "definition": "A forget, revoke, or expiry effect that removes a memory from current delivery, cache, materialized context, and fallback for one scope while retaining the underlying graph and independent scopes by default.",
+      "evidence_paths": [
+        "artifacts/runtime-evidence/gea-v11-acceptance/v11-post-repair-acceptance-20260820T015958Z.json",
+        "artifacts/runtime-evidence/gea-v11-acceptance/V11-POST-REPAIR-ACCEPTANCE-REPORT-20260820.md"
+      ],
+      "next_authority_boundary": "relationship or unit deletion requires Global Terminal Unit Deletion authority",
+      "term_version": 1,
+      "terminology_normalization_disposition": "canonical-term-admitted-compatibility-aliases-retained",
+      "actual_function_evidence": [
+        {
+          "path": "artifacts/runtime-evidence/gea-v11-acceptance/v11-post-repair-acceptance-20260820T015958Z.json",
+          "sha256": "999f4c2bb6440e7707347670ad7a5b5febbd2f577464749a247dcadd7bc33e39"
+        },
+        {
+          "path": "artifacts/runtime-evidence/gea-v11-acceptance/V11-POST-REPAIR-ACCEPTANCE-REPORT-20260820.md",
+          "sha256": "392f5e0e9b7bdf9f6e51f838cacdcca8bebb54a80169f35471dfc061e178166a"
+        }
+      ],
+      "authority_effect": "none",
+      "identifier_change": false,
+      "structural_change": false,
+      "evidence_signature": "d7322bdfce6ef14e28383662a5b0fd7379b525e1d802c8f778b67d0e6a0d89a1"
+    },
+    {
+      "term_id": "global-terminal-unit-deletion",
+      "canonical_term": "Global Terminal Unit Deletion",
+      "canonical_expression": "Receipt-authorized ordered terminal deletion of a globally disposable unit",
+      "compatibility_aliases": [
+        "global deletion",
+        "terminal unit deletion"
+      ],
+      "definition": "A terminal disposition requiring independent receipts, zero consumers and references, no retention or future optimization value, ordered closure, non-regression, rollback evidence, and a final tombstone.",
+      "evidence_paths": [
+        "artifacts/runtime-evidence/gea-v11-acceptance/v11-post-repair-acceptance-20260820T015958Z.json",
+        "artifacts/runtime-evidence/gea-v11-acceptance/V11-POST-REPAIR-ACCEPTANCE-REPORT-20260820.md"
+      ],
+      "next_authority_boundary": "production deletion and tombstone execution require separate explicit destructive authority",
+      "term_version": 1,
+      "terminology_normalization_disposition": "canonical-term-admitted-compatibility-aliases-retained",
+      "actual_function_evidence": [
+        {
+          "path": "artifacts/runtime-evidence/gea-v11-acceptance/v11-post-repair-acceptance-20260820T015958Z.json",
+          "sha256": "999f4c2bb6440e7707347670ad7a5b5febbd2f577464749a247dcadd7bc33e39"
+        },
+        {
+          "path": "artifacts/runtime-evidence/gea-v11-acceptance/V11-POST-REPAIR-ACCEPTANCE-REPORT-20260820.md",
+          "sha256": "392f5e0e9b7bdf9f6e51f838cacdcca8bebb54a80169f35471dfc061e178166a"
+        }
+      ],
+      "authority_effect": "none",
+      "identifier_change": false,
+      "structural_change": false,
+      "evidence_signature": "d52d75b66e8d9de6985da589c529502c31bd59bd5397533d33178ce2bb01955f"
+    }
+  ],
+  "term_count": 8,
+  "terms_signature": "508ca77f5bf4c22d03afb87d5ac317d8db089f27b112c111659b2e64a6fea2cd"
+}

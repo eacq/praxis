@@ -15,6 +15,8 @@ metadata:
 
 # Nature Literature Pipeline
 
+> [Local dependencies](../../../../../../docs/SKILL-DEPENDENCIES.md) · The linked reference templates are absent. Use a local evidence table for the authorized batch. Skip scheduling and delivery. Steps requiring missing files apply only to a verified complete copy.
+
 A complete, production-tested automated literature pipeline. Not just "search for papers" — it's a structured engine that scores, classifies, reads, delivers, and archives research papers daily.
 
 ## What It Does

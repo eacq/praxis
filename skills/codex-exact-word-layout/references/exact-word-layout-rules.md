@@ -18,6 +18,17 @@ These rules generalize verified behavior from exact-format Word manuscript work.
 - Page numbers and object locations.
 - Any manuscript-specific scientific claim or quantitative result.
 
+## Comparing a manuscript with a submission template
+
+Identify the version being submitted and the template for that venue, article type and submission stage. For an audit, inspect both files in place. For a repair, work on a copy of the manuscript. A published PDF can illustrate caption wording or grouping. Its printed columns and running heads may belong to journal production.
+
+1. Locate each applicable instruction in the template text, anchored comments or submission guide. Where the instructions leave a detail open, inspect the sample paragraph for the same role. If a sample conflicts with an explicit requirement for this stage, apply the written requirement. Keep a locator for any choice that affects formatting. When two explicit instructions conflict, identify the affected element and continue the independent checks.
+2. Match by role, such as Chinese abstract, English abstract, level-two heading, table caption or bibliography entry. A matching style name alone proves little. For a discrepancy, trace paragraph and character styles, their base styles, direct paragraph/run properties and the relevant Latin or East Asian font slot. Check the active section for column count and margins. Change the shared style only if all paragraphs that inherit it should change.
+3. Compare caption position with the object in the final export. For a bilingual table caption above a table, locate both captions and the first data row on the physical pages. For figures, check both captions against the placed artwork. For an intentional long table, inspect the first rows, continuation header and last row. A text mention in the body can resemble a caption. Use its position or paragraph role to disambiguate.
+4. For a review, give the requirement, manuscript location, observed difference and source locator for each finding. Some properties need two checks. For example, inspect an equation in Word for editability and its rendered page for alignment. For an edit, compare the source and result for field instructions, scientific notation, table contents and media, then review the affected pages after export.
+
+The following skills informed this procedure. [template evidence and role-based audit](https://github.com/wksudud/format-thesis-docx/blob/main/SKILL.md), [explicit requirements and sample formatting](https://github.com/jmsgfc/docx-paper-formatter/blob/main/SKILL.md), [Word structures and rendered pagination](https://github.com/ctzlyj/csu-thesis-format-Skill/blob/main/SKILL.md).
+
 ## Decision Tree
 
 1. Confirm authority:
@@ -43,7 +54,7 @@ These rules generalize verified behavior from exact-format Word manuscript work.
 
 ## Safe Prose Compaction
 
-Use compaction only when the content is already supported and the page-flow problem is small.
+Use compaction when prose revision is in scope, the content is supported and the page-flow problem is small. A format-only repair preserves the author’s wording.
 
 Preserve:
 

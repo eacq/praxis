@@ -5,6 +5,8 @@ description: "Perform language and framework specific security best-practice rev
 
 # Security Best Practices
 
+> [Local dependencies](../../../../../../docs/SKILL-DEPENDENCIES.md) · Framework-specific checklists are absent. Report only supported defensive findings and identify gaps in coverage. Steps requiring missing files apply only to a verified complete copy.
+
 ## Overview
 
 This skill provides a description of how to identify the language and frameworks used by the current context, and then to load information from this skill's references directory about the security best practices for this language and or frameworks.

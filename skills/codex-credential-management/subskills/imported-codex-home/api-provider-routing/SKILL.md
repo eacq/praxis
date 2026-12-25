@@ -5,13 +5,9 @@ description: Codex Home import 'api-provider-routing'; use through codex-credent
 
 # Imported Codex Home Package: api-provider-routing
 
-**Owner:** $(@{Name=api-provider-routing; Owner=codex-credential-management; Source=%USERPROFILE%\.codex\skills\api-provider-routing}.Owner)
-**Invocation:** owner-routed internal subskill; do not register this package as a new global entry point.
-**Imported source:** upstream/ (portable workflow and non-secret assets only).
+**Owner:** codex-credential-management
+**Invocation:** owner-routed internal subskill. Open [the local owner](../../../SKILL.md) first.
 
-## Contract
-
-1. Reuse the upstream material only when the parent owner selects this mode.
-2. Follow the parent owner's authority, privacy, validation, and handoff rules.
-3. Local provider, account, path, runtime, and credential choices remain in the private migration profile; never reconstruct them from the imported content.
-4. Before changing this package, compare its trigger, artifacts, and safety boundary with the parent owner and promote only with verified reuse evidence.
+Apply the [import rules](../../../../codex-skill-packaging/references/subskill-contract.md#imported-material)
+before reading [upstream material](upstream/SKILL.md). Respect owner limits
+and private configuration. A package supplies no authority.

@@ -9,6 +9,7 @@ codex_learning: Separate Codex-local operating knowledge from user study; send i
 anki_question: What is the difference between Codex-local learning and your Anki learning?
 anki_answer: Codex-local learning stores verified operating rules for future task execution and skill iteration; your Anki contains only concepts you personally benefit from recalling.
 anki_deck: Knowledge System
+owner: codex-knowledge-system
 ---
 
 # Learning Audience Boundary

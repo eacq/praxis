@@ -6,6 +6,7 @@ source: local-content-production-refinement-2026-07-18;https://github.com/JimLiu
 verified: true
 learning_audience: codex
 codex_learning: Produce reader-facing content from a source-aware brief through outline, draft, optional asset handoff, and review; keep publication and high-authority external actions separate from drafting.
+owner: codex-task-execution
 ---
 
 # Content Production Workflow

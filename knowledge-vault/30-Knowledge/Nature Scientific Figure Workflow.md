@@ -1,3 +1,14 @@
+---
+id: workflow-nature-scientific-figure
+type: workflow
+status: guarded-adaptation
+source: Yuan1z0825/nature-skills nature-figure
+verified: true
+learning_audience: codex
+owner: codex-image-workflow
+codex_learning: Route scientific-figure work through claim-first panel logic, evidence traceability, source integrity, deterministic export, and figure QA inside the existing image-workflow owner rather than creating a new top-level runtime.
+---
+
 # Nature Scientific Figure Workflow
 
 Status: source-grounded adaptation.

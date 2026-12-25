@@ -10,6 +10,8 @@ paid services.  Heavy parsers remain explicit owner-gated capabilities.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import runpy
 import csv
 import json
 import re
@@ -25,6 +27,7 @@ NS = {
     "w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
     "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
     "s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+    "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
     "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
 }
 
@@ -80,6 +83,8 @@ def detect_file_type(path: Path) -> str:
         return "pdf"
     if ext in {".xlsx", ".xlsm", ".xltx"}:
         return "excel"
+    if ext == ".pptx":
+        return "presentation"
     if ext == ".docx":
         return "word"
     if ext in {".txt", ".md"}:
@@ -92,10 +97,13 @@ def detect_file_type(path: Path) -> str:
 
 
 def classify_pdf(path: Path) -> dict[str, Any]:
-    data = path.read_bytes()[:2_000_000]
+    with path.open("rb") as stream:
+        data = stream.read(2_000_000)
+    if b"%PDF-" not in data[:1024]:
+        raise ValueError("invalid_pdf_header")
     text_markers = data.count(b"/Font") + data.count(b"BT") + data.count(b"/ToUnicode")
     image_markers = data.count(b"/Image") + data.count(b"/XObject")
-    page_count = max(0, data.count(b"/Type /Page"))
+    page_count = len(re.findall(rb"/Type\s*/Page\b", data))
     encrypted = b"/Encrypt" in data[:100_000]
     if encrypted:
         strategy = "blocked_encrypted"
@@ -120,7 +128,7 @@ def classify_pdf(path: Path) -> dict[str, Any]:
 
 
 def parse_text(path: Path) -> ParsedDocument:
-    text = path.read_text(encoding="utf-8", errors="replace")
+    text = path.read_text(encoding="utf-8-sig")
     chunks = [
         Chunk(text=line, line_no=index, metadata={"source": "line"})
         for index, line in enumerate(text.splitlines(), start=1)
@@ -131,69 +139,103 @@ def parse_text(path: Path) -> ParsedDocument:
 
 def parse_csv(path: Path) -> ParsedDocument:
     chunks: list[Chunk] = []
-    with path.open("r", encoding="utf-8-sig", errors="replace", newline="") as handle:
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.reader(handle)
         for line_no, row in enumerate(reader, start=1):
             chunks.append(Chunk(text=" | ".join(row), table_id=path.stem, line_no=line_no, metadata={"cells": row}))
     return ParsedDocument(str(path), "csv", "stdlib_csv", chunks=chunks, page_count=1 if chunks else 0)
 
 
-def xml_text(element: ET.Element) -> str:
-    return "".join(node.text or "" for node in element.iter())
-
-
-def parse_docx(path: Path) -> ParsedDocument:
+def parse_docx(path: Path, package) -> ParsedDocument:
     chunks: list[Chunk] = []
-    with zipfile.ZipFile(path) as archive:
-        document_xml = archive.read("word/document.xml")
-    root = ET.fromstring(document_xml)
-    paragraph_no = 0
-    table_no = 0
-    for child in root.findall(".//w:body/*", NS):
+    root = package.xml(package.main)
+    paragraph_no = table_no = 0
+    for position, child in enumerate(root.findall("./w:body/*", NS), 1):
         if child.tag.endswith("}p"):
+            paragraph_no += 1
             text = "".join(t.text or "" for t in child.findall(".//w:t", NS)).strip()
             if text:
-                paragraph_no += 1
-                style = child.find(".//w:pStyle", NS)
-                chunks.append(Chunk(text=text, line_no=paragraph_no, metadata={"style": style.get(f"{{{NS['w']}}}val") if style is not None else None}))
+                style = child.find("./w:pPr/w:pStyle", NS)
+                chunks.append(Chunk(text=text, line_no=paragraph_no,
+                                    metadata={"body_index": position, "paragraph": paragraph_no,
+                                              "style": style.get(f"{{{NS['w']}}}val") if style is not None else None}))
         elif child.tag.endswith("}tbl"):
             table_no += 1
-            for row_no, row in enumerate(child.findall(".//w:tr", NS), start=1):
+            for row_no, row in enumerate(child.findall("./w:tr", NS), start=1):
                 cells = ["".join(t.text or "" for t in cell.findall(".//w:t", NS)).strip() for cell in row.findall("./w:tc", NS)]
-                chunks.append(Chunk(text=" | ".join(cells), table_id=f"table-{table_no}", line_no=row_no, metadata={"cells": cells}))
-    return ParsedDocument(str(path), "word", "docx_zip_xml", chunks=chunks, page_count=1 if chunks else 0)
+                if any(cells):
+                    chunks.append(Chunk(text=" | ".join(cells), table_id=f"table-{table_no}", line_no=row_no,
+                                        metadata={"cells": cells, "body_index": position}))
+    # Logical paragraphs do not establish a rendered Word page count.
+    return ParsedDocument(str(path), "word", "docx_zip_xml", chunks=chunks,
+                          metadata={"page_count_basis": "requires_renderer"})
 
 
-def parse_xlsx(path: Path) -> ParsedDocument:
+def sheet_text(element):
+    return "".join(t.text or "" for t in element.findall(".//s:t", NS))
+
+
+def parse_xlsx(path: Path, package) -> ParsedDocument:
     chunks: list[Chunk] = []
+    shared_strings = []
+    for kind, part in package.relationships(package.main).values():
+        if kind == "sharedStrings" and part:
+            shared_strings = [sheet_text(item) for item in package.xml(part).findall("./s:si", NS)]
+    sheets = package.xml(package.main).findall("./s:sheets/s:sheet", NS)
+    parts = package.ordered_parts(sheets, "worksheet")
+    for sheet, part in zip(sheets, parts):
+        sheet_name = sheet.get("name")
+        if not sheet_name:
+            raise ValueError("missing_sheet_name")
+        root = package.xml(part)
+        merged_ranges = [merge.get("ref") for merge in root.findall(".//s:mergeCell", NS)]
+        for row_no, row in enumerate(root.findall("./s:sheetData/s:row", NS), 1):
+            cells = []
+            values = []
+            for cell in row.findall("./s:c", NS):
+                ref = cell.get("r")
+                value = cell.findtext("./s:v", default="", namespaces=NS)
+                formula = cell.findtext("./s:f", namespaces=NS)
+                if cell.get("t") == "s":
+                    if not value.isdigit() or int(value) >= len(shared_strings):
+                        raise ValueError("invalid_shared_string")
+                    value = shared_strings[int(value)]
+                elif cell.get("t") == "inlineStr":
+                    value = sheet_text(cell)
+                values.append(value or ("=" + formula if formula else ""))
+                cells.append({"ref": ref, "value": value, "formula": formula})
+            if any(value.strip() for value in values):
+                chunks.append(Chunk(text=" | ".join(values), table_id=sheet_name, line_no=int(row.get("r") or row_no),
+                                    metadata={"cells": cells, "merged_ranges": merged_ranges, "part": part}))
+    return ParsedDocument(str(path), "excel", "xlsx_zip_xml", chunks=chunks, page_count=len(parts),
+                          metadata={"page_count_basis": "sheets", "sheet_order": [s.get("name") for s in sheets]})
+
+
+def parse_pptx(path: Path, package) -> ParsedDocument:
+    nodes = package.xml(package.main).findall("./p:sldIdLst/p:sldId", NS)
+    parts = package.ordered_parts(nodes, "slide")
+    chunks = []
+    for page, part in enumerate(parts, 1):
+        root = package.xml(part)
+        if root.tag != f"{{{NS['p']}}}sld":
+            raise ValueError("invalid_slide_part")
+        for line_no, para in enumerate(root.findall(".//a:p", NS), 1):
+            text = "".join(t.text or "" for t in para.findall(".//a:t", NS)).strip()
+            if text:
+                chunks.append(Chunk(text=text, page=page, line_no=line_no, metadata={"part": part}))
+    return ParsedDocument(str(path), "presentation", "pptx_zip_xml", chunks=chunks, page_count=len(parts),
+                          metadata={"page_count_basis": "slides", "slide_order": parts})
+
+
+def parse_office(path: Path, family: str) -> ParsedDocument:
+    helpers = runpy.run_path(str(Path(__file__).with_name("office_package.py")))
     with zipfile.ZipFile(path) as archive:
-        shared_strings: list[str] = []
-        if "xl/sharedStrings.xml" in archive.namelist():
-            ss_root = ET.fromstring(archive.read("xl/sharedStrings.xml"))
-            shared_strings = [xml_text(item) for item in ss_root.findall(".//s:si", NS)]
-        workbook = ET.fromstring(archive.read("xl/workbook.xml"))
-        sheet_names = [sheet.get("name") or f"sheet-{idx}" for idx, sheet in enumerate(workbook.findall(".//s:sheet", NS), start=1)]
-        sheet_files = sorted(name for name in archive.namelist() if re.match(r"xl/worksheets/sheet\d+\.xml$", name))
-        for sheet_index, sheet_file in enumerate(sheet_files, start=1):
-            sheet_name = sheet_names[sheet_index - 1] if sheet_index - 1 < len(sheet_names) else Path(sheet_file).stem
-            sheet_root = ET.fromstring(archive.read(sheet_file))
-            merged_ranges = [merge.get("ref") for merge in sheet_root.findall(".//s:mergeCell", NS)]
-            for row in sheet_root.findall(".//s:row", NS):
-                line_no = int(row.get("r") or "0") or None
-                values: list[str] = []
-                cells: list[dict[str, Any]] = []
-                for cell in row.findall("./s:c", NS):
-                    ref = cell.get("r")
-                    raw_value = cell.findtext("./s:v", default="", namespaces=NS)
-                    if cell.get("t") == "s" and raw_value.isdigit():
-                        value = shared_strings[int(raw_value)] if int(raw_value) < len(shared_strings) else raw_value
-                    else:
-                        value = raw_value
-                    values.append(value)
-                    cells.append({"ref": ref, "value": value})
-                if values:
-                    chunks.append(Chunk(text=" | ".join(values), table_id=sheet_name, line_no=line_no, metadata={"cells": cells, "merged_ranges": merged_ranges}))
-    return ParsedDocument(str(path), "excel", "xlsx_zip_xml", chunks=chunks, page_count=len({chunk.table_id for chunk in chunks}))
+        package = helpers["OfficePackage"](archive, family)
+        doc = {"word": parse_docx, "excel": parse_xlsx, "presentation": parse_pptx}[family](path, package)
+        doc.metadata["package"] = package.report()
+        if package.external_images:
+            doc.error = "external_image_requires_review"
+        return doc
 
 
 def parse_pdf(path: Path) -> ParsedDocument:
@@ -207,43 +249,68 @@ def parse_pdf(path: Path) -> ParsedDocument:
     return doc
 
 
+def file_hash(path: Path) -> str:
+    hasher = hashlib.sha256()
+    with path.open("rb") as stream:
+        for data in iter(lambda: stream.read(256 * 1024), b""):
+            hasher.update(data)
+    return hasher.hexdigest()
+
+
 def parse_document(path: Path) -> ParsedDocument:
+    path = path.resolve()
     if not path.exists():
         return ParsedDocument(str(path), "unknown", "missing", error="file_not_found")
-    if path.is_dir():
+    if not path.is_file():
         return ParsedDocument(str(path), "unknown", "directory", error="path_is_directory")
     if path.stat().st_size == 0:
         return ParsedDocument(str(path), detect_file_type(path), "preflight", error="empty_file")
     file_type = detect_file_type(path)
     try:
-        if file_type == "text":
-            return parse_text(path)
-        if file_type == "csv":
-            return parse_csv(path)
-        if file_type == "word":
-            return parse_docx(path)
-        if file_type == "excel":
-            return parse_xlsx(path)
         if file_type == "pdf":
             return parse_pdf(path)
         if file_type == "image":
             return ParsedDocument(str(path), "image", "ocr_gate_required", error="image_requires_explicit_ocr_or_vlm_gate")
-        return ParsedDocument(str(path), "unknown", "unsupported", error="unsupported_file_type")
+        if file_type not in {"word", "presentation", "excel", "text", "csv"}:
+            return ParsedDocument(str(path), "unknown", "unsupported", error="unsupported_file_type")
+        digest = file_hash(path)
+        if file_type == "text":
+            document = parse_text(path)
+        elif file_type == "csv":
+            document = parse_csv(path)
+        else:
+            document = parse_office(path, file_type)
+        if file_hash(path) != digest:
+            return ParsedDocument(str(path), file_type, "preflight", error="source_changed_during_parse")
+        document.metadata["source_sha256"] = digest
+        return document
     except zipfile.BadZipFile:
         return ParsedDocument(str(path), file_type, "preflight", error="corrupted_zip_container")
     except Exception as exc:
         return ParsedDocument(str(path), file_type, "preflight", error=f"parse_failed: {exc}")
 
 
-def quality_gate(document: ParsedDocument, keywords: list[str]) -> dict[str, Any]:
-    validation = document.validate(keywords) if keywords else {
-        "passed": document.error is None,
-        "found_keywords": 0,
-        "total_keywords": 0,
-        "missing_keywords": [],
-        "chunk_count": len(document.chunks),
-        "table_count": len([chunk for chunk in document.chunks if chunk.table_id]),
-    }
+def quality_gate(document: ParsedDocument, keywords: list[str], expected_slides=None, expected_images=(), expected_slide_images=()) -> dict[str, Any]:
+    validation = document.validate(keywords)
+    has_text = bool(document.text.strip())
+    validation["passed"] = has_text and validation["passed"]
+    mismatches = []
+    if expected_slides is not None and (document.file_type != "presentation" or expected_slides != document.page_count):
+        mismatches.append("slide_count_mismatch")
+    media = document.metadata.get("package", {}).get("embedded_images", [])
+    order = document.metadata.get("slide_order", [])
+    on_slides = [f"{order.index(img['owner']) + 1}={img['sha256']}" for img in media if img["owner"] in order]
+    for pair in expected_slide_images:
+        if pair.lower() not in on_slides:
+            mismatches.append("slide_image_mismatch")
+        else:
+            on_slides.remove(pair.lower())
+    actual = [img["sha256"] for img in media]
+    for expected in expected_images:
+        if expected.lower() not in actual:
+            mismatches.append("expected_embedded_image_missing")
+        else:
+            actual.remove(expected.lower())
     elapsed_ok = document.parse_time_ms < 30_000
     robust = document.error is None or document.error in {
         "empty_file",
@@ -268,13 +335,18 @@ def quality_gate(document: ParsedDocument, keywords: list[str]) -> dict[str, Any
             "error": document.error,
             "handled_boundary": robust,
         },
-        "passed": validation["passed"] and elapsed_ok and robust,
+        "content_available": has_text,
+        "expectation_failures": mismatches,
+        "passed": validation["passed"] and elapsed_ok and robust and not mismatches,
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("path")
+    parser.add_argument("--expected-slides", type=int)
+    parser.add_argument("--expected-slide-image", action="append", default=[], metavar="N=SHA256")
+    parser.add_argument("--expected-image-sha256", action="append", default=[])
     parser.add_argument("--keyword", action="append", default=[])
     parser.add_argument("--json", action="store_true", default=True)
     args = parser.parse_args()
@@ -282,11 +354,14 @@ def main() -> int:
     start = time.time()
     document = parse_document(Path(args.path))
     document.parse_time_ms = int((time.time() - start) * 1000)
-    document.metadata["validation"] = quality_gate(document, args.keyword)
+    validation = quality_gate(document, args.keyword, args.expected_slides, args.expected_image_sha256, args.expected_slide_image)
+    document.metadata["validation"] = validation
+    routed = document.file_type == "pdf" and not document.error and not args.keyword and not validation["expectation_failures"]
+    document.metadata["result"] = "preflight-only" if routed else "parsed" if validation["passed"] else "review-required"
     payload = asdict(document)
     payload["text"] = document.text
     print(json.dumps(payload, ensure_ascii=False, indent=2))
-    return 0 if document.metadata["validation"]["passed"] else 2
+    return 0 if validation["passed"] or routed else 2
 
 
 if __name__ == "__main__":

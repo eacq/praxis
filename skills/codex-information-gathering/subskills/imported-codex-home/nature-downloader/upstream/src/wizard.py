@@ -23,7 +23,7 @@ from datetime import datetime
 from typing import Any, Optional
 from urllib.parse import parse_qs, urlparse
 
-from config import save_config, backup_config, delete_config, CONFIG_FILE
+from config import profile_revision, public_entry, save_config
 from schools_loader import match_school, list_school_names
 from validators import (
     KNOWN_DATABASES,
@@ -37,13 +37,13 @@ from validators import (
 
 def infer_access_from_url(url: str) -> dict[str, Any]:
     """Infer the likely library access route from a user-provided resource URL."""
-    raw_url = url.strip()
-    parsed = urlparse(raw_url if "://" in raw_url else f"https://{raw_url}")
-    host = parsed.netloc.lower()
+    raw_url = public_entry(url, callback=True)
+    parsed = urlparse(raw_url)
+    host = parsed.hostname.lower()
     path = parsed.path.lower()
     query = parse_qs(parsed.query)
     service = query.get("service", [""])[0]
-    service_host = urlparse(service).netloc.lower() if service else ""
+    service_host = urlparse(service).hostname if service else ""
 
     result: dict[str, Any] = {
         "resource_entry": raw_url,
@@ -56,7 +56,7 @@ def infer_access_from_url(url: str) -> dict[str, Any]:
         "notes": "",
     }
 
-    if "metaersp" in host or "metaauth" in host:
+    if host.endswith((".metaersp.cn", ".metaauth.com")):
         result.update(
             {
                 "entry_type": "resource_portal",
@@ -95,7 +95,7 @@ class Wizard:
     """配置向导状态机。
 
     状态流转：
-        step1 (学校名) ->
+        step1 (公开入口或学校名) ->
             命中预设 -> step4 (数据库确认) -> step6 (自检) -> step7 (保存)
             未命中 -> step2 (CARSI自查) -> step3 (SSO域名) -> step4 -> step6 -> step7
                                                    或 step5 (EZproxy) -> step6 -> step7
@@ -103,18 +103,35 @@ class Wizard:
 
     def __init__(self) -> None:
         self.state: str = "step1"
+        self.revision = profile_revision()
         self.data: dict[str, Any] = {}
         self.matched_preset: Optional[dict[str, Any]] = None
 
-    # ===== Step 1: 询问学校名称 =====
+    def _select_resource(self, inferred: dict[str, Any]) -> None:
+        self.data.clear()
+        self.data.update(inferred)
+        self.data["school_name"] = inferred.get("institution_hint") or inferred["entry_host"]
+        self.data["source"] = "resource_url"
+        self.data["auth_type"] = inferred["auth_type"]
+        self.data["sso_domain"] = inferred["sso_domain"]
+        self.data["carsi_entry"] = inferred["resource_entry"]
+        self.data["libraries"] = ["Web of Science", "ScienceDirect", "Springer", "IEEE Xplore", "知网", "ACS"]
+        self.data["notes"] = inferred.get("notes", "")
+        self.data["discovery"] = {"resource_entry_url": inferred["resource_entry"]}
+        if inferred["entry_type"] == "resource_portal":
+            self.data["discovery"]["resource_portal_url"] = inferred["resource_entry"]
+        if inferred.get("service_host"):
+            self.data["discovery"]["auth_service_host"] = inferred["service_host"]
+
+    # ===== Step 1: 识别公开入口或匹配预设 =====
     def start(self) -> str:
         """返回首步提问。"""
         self.state = "step1"
         return (
-            "你好！我是文献下载助手。首次使用需要先配置你的图书馆资源入口（只需一次）。\n\n"
+            "你好！我是文献下载助手。本向导用于配置图书馆资源入口。\n\n"
             "请先发你平时进入图书馆电子资源/数据库的平台链接。\n"
             "可以是资源门户、数据库列表、Web of Science 入口、某个数据库详情页，"
-            "或跳转到统一身份认证的登录链接。\n\n"
+            "请仅提供公开网址，不要发登录回调、凭据或带有个人会话的链接。\n\n"
             "我会先根据链接判断 CAS/CARSI/EZproxy/WebVPN/聚合门户等授权路径；"
             "学校预设只作为后续补充和兜底。"
         )
@@ -126,21 +143,11 @@ class Wizard:
             return {"next": "retry", "prompt": "输入不能为空，请粘贴图书馆电子资源或数据库入口链接："}
 
         if "://" in value or "." in value:
-            inferred = infer_access_from_url(value)
-            self.data.update(inferred)
-            self.data["school_name"] = inferred.get("institution_hint") or inferred["entry_host"]
-            self.data["source"] = "resource_url"
-            self.data["auth_type"] = inferred["auth_type"]
-            self.data["sso_domain"] = inferred["sso_domain"]
-            self.data["carsi_entry"] = inferred["resource_entry"]
-            self.data["libraries"] = ["Web of Science", "ScienceDirect", "Springer", "IEEE Xplore", "知网", "ACS"]
-            self.data["notes"] = inferred.get("notes", "")
-            self.data["discovery"] = {"resource_entry_url": inferred["resource_entry"]}
-            if inferred["entry_type"] == "resource_portal":
-                self.data["discovery"]["resource_portal_url"] = inferred["resource_entry"]
-            if inferred.get("service_host"):
-                self.data["discovery"]["auth_service_host"] = inferred["service_host"]
-
+            try:
+                inferred = infer_access_from_url(public_entry(value))
+            except ValueError:
+                return {"next": "retry", "prompt": "请提供不含凭据、回调或会话参数的公开资源入口。"}
+            self._select_resource(inferred)
             self.state = "step4"
             return {
                 "next": "step4",
@@ -148,8 +155,6 @@ class Wizard:
                     "已根据资源链接识别授权路径：\n"
                     f"  入口类型：{inferred['entry_type']}\n"
                     f"  认证类型：{inferred['auth_type']}\n"
-                    f"  SSO 域名：{inferred['sso_domain']}\n"
-                    f"  资源入口：{inferred['resource_entry']}\n\n"
                     "确认先使用这组配置吗？\n"
                     "  1. 确认，继续自检\n"
                     "  2. 我想调整数据库清单\n"
@@ -189,7 +194,7 @@ class Wizard:
                     f"  CARSI 入口：{auth.get('carsi_entry', '未配置')}\n"
                     f"  预设数据库：{', '.join(preset.get('libraries', []))}\n\n"
                     "确认使用以上配置吗？\n"
-                    "  1. 确认，直接完成配置\n"
+                    "  1. 确认，继续自检\n"
                     "  2. 我想调整数据库清单\n"
                     "  3. 这不是我的学校，重新输入"
                 ),
@@ -271,6 +276,10 @@ class Wizard:
             }
 
         # 校验
+        try:
+            url = public_entry(url)
+        except ValueError:
+            return {"next": "retry", "prompt": "请使用有效的公开入口或认证域名。"}
         ok, msg = validate_carsi_entry(url)
         if not ok:
             return {
@@ -296,6 +305,10 @@ class Wizard:
         if not domain:
             return {"next": "retry", "prompt": "域名不能为空，请重新输入："}
 
+        try:
+            domain = urlparse(public_entry(domain)).hostname
+        except ValueError:
+            return {"next": "retry", "prompt": "请使用有效的公开入口或认证域名。"}
         ok, msg = validate_sso_domain(domain)
         if not ok:
             return {
@@ -328,20 +341,26 @@ class Wizard:
                 f"SSO 域名校验通过：{msg}\n\n"
                 "Step 4: 你常下载的数据库有哪些？\n"
                 f"可选：{', '.join(KNOWN_DATABASES[:10])} ...\n\n"
-                "请输入数据库名称，多个用逗号或空格分隔："
+                "请输入数据库名称，多个用逗号分隔："
             ),
         }
 
     # ===== Step 4: 数据库多选 =====
     def handle_step4(self, user_input: str) -> dict[str, Any]:
         """处理数据库选择。"""
-        if user_input.strip() in ("确认", "1", "ok", "yes", "好"):
+        choice = user_input.strip()
+        if self.data.get("libraries") and choice == "3":
+            self.__init__()
+            return {"next": "step1", "prompt": self.start()}
+        if not choice or choice == "2":
+            return {"next": "retry", "prompt": "请用逗号分隔数据库名称。尚未写入。"}
+        if choice in ("确认", "1", "ok", "yes", "好"):
             # 预设学校确认流程
             if not self.data.get("libraries"):
                 return {"next": "retry", "prompt": "请输入数据库名称："}
         else:
             # 解析输入
-            libs = [s.strip() for s in user_input.replace(",", " ").split() if s.strip()]
+            libs = [s.strip() for s in choice.replace("，", ",").split(",") if s.strip()]
             if libs:
                 self.data["libraries"] = libs
 
@@ -370,10 +389,14 @@ class Wizard:
                 "prompt": (
                     "已跳过 EZproxy。\n\n"
                     "Step 4: 你常下载的数据库有哪些？\n"
-                    "请输入数据库名称，多个用逗号或空格分隔："
+                    "请输入数据库名称，多个用逗号分隔："
                 ),
             }
 
+        try:
+            url = public_entry(url)
+        except ValueError:
+            return {"next": "retry", "prompt": "请使用有效的公开入口或认证域名。"}
         ok, msg = validate_ezproxy_url(url)
         if not ok:
             return {
@@ -388,7 +411,7 @@ class Wizard:
             "prompt": (
                 f"EZproxy 校验通过：{msg}\n\n"
                 "Step 4: 你常下载的数据库有哪些？\n"
-                "请输入数据库名称，多个用逗号或空格分隔："
+                "请输入数据库名称，多个用逗号分隔："
             ),
         }
 
@@ -396,18 +419,15 @@ class Wizard:
     def handle_step6(self, user_input: str = "") -> dict[str, Any]:
         """执行连通性自检。"""
         # 延迟导入避免循环依赖
-        from health_check import health_check, clear_cache
+        from health_check import health_check
 
-        # 先保存临时配置再做自检
+        # 仅在内存中检查候选，最终确认前保留原配置和缓存。
         try:
             temp_config = self._build_config()
         except ValueError as e:
             return {"next": "retry", "prompt": f"配置构建失败：{e}"}
 
-        # 临时保存用于自检
-        clear_cache()
-        save_config(temp_config)
-        result = health_check(force=True)
+        result = health_check(force=True, candidate=temp_config)
 
         self.state = "step7"
         details_text = "\n".join(f"  {d}" for d in result.get("details", []))
@@ -438,9 +458,11 @@ class Wizard:
         """处理最终保存确认。"""
         choice = user_input.strip()
         if choice in ("2", "重新配置", "重新"):
-            delete_config()
             self.__init__()
             return {"next": "step1", "prompt": self.start()}
+
+        if choice not in ("1", "确认", "保存", "确认保存", "仍然保存"):
+            return {"next": "step7", "prompt": "请输入 1 确认保存，或 2 重新配置。尚未写入。"}
 
         # 保存
         try:
@@ -448,22 +470,25 @@ class Wizard:
             # 附加警告（如有）
             if self.data.get("warnings"):
                 config["_warnings"] = self.data["warnings"]
-            path = save_config(config)
+            path = save_config(config, expected_revision=self.revision)
+            self.state = "done"
             return {
                 "next": "done",
                 "prompt": (
                     f"已为「{self.data['school_name']}」完成配置！\n"
                     f"配置文件：{path}\n\n"
-                    "现在可以直接下载文献了。如需切换学校，随时说「换学校」或「/reconfig」。"
+                    "使用时仍需核验实际访问权限。如需切换学校，随时说「换学校」或「/reconfig」。"
                 ),
                 "data": {"school": self.data["school_name"], "path": str(path)},
             }
-        except ValueError as e:
-            return {"next": "retry", "prompt": f"保存失败：{e}\n请检查后重试："}
+        except (ValueError, OSError):
+            return {"next": "retry", "prompt": "配置无效或无法安全写入，请检查后重试。"}
 
     # ===== 调度入口 =====
     def handle(self, user_input: str) -> dict[str, Any]:
         """根据当前状态调度到对应处理函数。"""
+        if self.state == "done":
+            return {"next": "done", "prompt": "配置已保存。"}
         handlers = {
             "step1": self.handle_step1,
             "step2": self.handle_step2,
@@ -520,21 +545,8 @@ class Wizard:
     # ===== 非交互式：资源入口链接配置 =====
     def configure_from_resource_url(self, resource_url: str) -> dict[str, Any]:
         """Configure from a library resource portal or authentication URL."""
-        inferred = infer_access_from_url(resource_url)
-        self.data.update(inferred)
-        self.data["school_name"] = inferred.get("institution_hint") or inferred["entry_host"]
-        self.data["source"] = "resource_url"
-        self.data["auth_type"] = inferred["auth_type"]
-        self.data["sso_domain"] = inferred["sso_domain"]
-        self.data["carsi_entry"] = inferred["resource_entry"]
-        self.data["libraries"] = ["Web of Science", "ScienceDirect", "Springer", "IEEE Xplore", "知网", "ACS"]
-        self.data["notes"] = inferred.get("notes", "")
-        self.data["discovery"] = {"resource_entry_url": inferred["resource_entry"]}
-        if inferred["entry_type"] == "resource_portal":
-            self.data["discovery"]["resource_portal_url"] = inferred["resource_entry"]
-        if inferred.get("service_host"):
-            self.data["discovery"]["auth_service_host"] = inferred["service_host"]
-
+        inferred = infer_access_from_url(public_entry(resource_url))
+        self._select_resource(inferred)
         config = self._build_config()
         path = save_config(config)
         return {"config": config, "path": str(path), "inferred": inferred}
@@ -574,12 +586,4 @@ class Wizard:
 
 
 if __name__ == "__main__":
-    # 非交互式一键配置示例
-    w = Wizard()
-    try:
-        result = w.configure_from_preset("交大")
-        print(f"配置成功：{result['config']['school']['name']}")
-        print(f"配置文件：{result['path']}")
-    except ValueError as e:
-        print(f"配置失败：{e}")
-        print(f"配置文件路径：{CONFIG_FILE}")
+    print(Wizard().start())

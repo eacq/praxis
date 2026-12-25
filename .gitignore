@@ -16,3 +16,27 @@ knowledge-vault/.obsidian/workspace*.json
 private-skill-config/
 **/portable-skill.json
 book/
+# Legacy ad-hoc DeepSeek schema proxy (canonical: skills/codex-credential-management/subskills/provider-transport-proxy)
+codex-deepseek-schema-proxy/
+
+# Dependencies and build output (never commit)
+**/node_modules/
+**/dist/
+
+# Vite build artifacts at repository root
+/app-*.js
+
+# Generated runtime workspaces and bulk artifacts (never tracked; scanned only through their source generators)
+runtime-cache/
+runtime-evidence/
+rt/
+tmp/
+temp-rg-ui/
+artifacts/
+codex-home/
+.dsh-vision-router/
+.i-codex-backups/
+stores/
+
+# Local personal interview evidence dumps (untracked page captures; never committed)
+interview_prep/

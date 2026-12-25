@@ -1,3 +1,14 @@
+---
+id: workflow-ppt-master-deck-factory
+type: workflow
+status: guarded-adaptation
+source: hugohe3/ppt-master
+verified: true
+learning_audience: codex
+owner: codex-office-cli
+codex_learning: Route presentation requests through the existing Office owner and PPT child-agent contract; preserve source evidence, template choice, visual QA, parent-child delegation, and publication gates without installing an upstream runtime.
+---
+
 # PPT Master Deck Factory Workflow
 
 Status: source-grounded adaptation.

@@ -1,9 +1,12 @@
 [CmdletBinding()]
 param(
-    [string]$RepositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')).Path
+    [string]$RepositoryRoot
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $PSBoundParameters.ContainsKey('RepositoryRoot')) {
+    $RepositoryRoot = Join-Path $PSScriptRoot '..\..\..\..\..'
+}
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
 $skillPath = Join-Path $root 'skills\codex-image-workflow\subskills\figure-optimization\SKILL.md'
 $contractPath = Join-Path $root 'skills\codex-image-workflow\subskills\figure-optimization\references\scientific-figure-contract.md'

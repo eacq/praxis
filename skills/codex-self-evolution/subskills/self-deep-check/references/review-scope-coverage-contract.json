@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "model": "review-scope-coverage",
+  "owner": "codex-self-evolution/self-deep-check",
+  "mechanism": "codex-error-feedback",
+  "required_evidence_roles": [
+    "producer",
+    "consumer",
+    "validator"
+  ],
+  "required_review_directions": [
+    "top-down",
+    "bottom-up"
+  ],
+  "required_dimension_values": {
+    "trigger_source": [
+      "user-reported",
+      "autonomous-detector"
+    ],
+    "execution_phase": [
+      "online-detection",
+      "repair-closeout",
+      "post-hoc-review"
+    ],
+    "state_boundary": [
+      "project-report",
+      "global-inbox"
+    ],
+    "isolation_boundary": [
+      "production",
+      "fixture-local-only"
+    ],
+    "authority_boundary": [
+      "detection-only",
+      "owner-repair",
+      "global-blocker-audit"
+    ]
+  },
+  "required_scope_ids": [
+    "user-report-ingress",
+    "autonomous-detector-ingress",
+    "recurrence-reopen",
+    "causality-propagation",
+    "project-global-mirroring",
+    "fixture-local-isolation",
+    "verified-closeout",
+    "classified-family-review",
+    "task-failure-ingress",
+    "classification-ledger-coverage",
+    "source-analysis",
+    "multi-relation-clustering",
+    "repair-attempt-history",
+    "controlled-vocabulary-governance",
+    "self-review-consumption"
+  ],
+  "scopes": [
+    {
+      "id": "user-report-ingress",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["user-reported"],
+        "execution_phase": ["online-detection"],
+        "state_boundary": ["project-report"],
+        "isolation_boundary": ["production"],
+        "authority_boundary": ["detection-only"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "skills/codex-error-feedback/scripts/New-ErrorFeedbackReport.ps1", "contains": "Write-Utf8NoBom $reportPath"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/SKILL.md", "ordered_actions": ["register", "repair", "verify"]},
+        {"role": "validator", "path": "skills/codex-error-feedback/scripts/Test-ErrorFeedbackUtf8Input.ps1", "contains": "New-ErrorFeedbackReport.ps1"}
+      ]
+    },
+    {
+      "id": "autonomous-detector-ingress",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["autonomous-detector"],
+        "execution_phase": ["online-detection"],
+        "state_boundary": ["project-report"],
+        "isolation_boundary": ["production"],
+        "authority_boundary": ["detection-only"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "scripts/Test-RepositoryTextEncoding.ps1", "contains": "RecordErrorFeedback"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/scripts/New-ErrorFeedbackReport.ps1", "contains": "Find-RepeatedErrorFeedback.ps1"},
+        {"role": "validator", "path": "scripts/Test-EncodingErrorFeedbackAutomation.ps1", "contains": "Encoding error-feedback automation test passed"}
+      ]
+    },
+    {
+      "id": "recurrence-reopen",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["user-reported", "autonomous-detector"],
+        "execution_phase": ["online-detection"],
+        "state_boundary": ["project-report"],
+        "isolation_boundary": ["production"],
+        "authority_boundary": ["detection-only"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "skills/codex-error-feedback/scripts/Find-RepeatedErrorFeedback.ps1", "contains": "repeated-error-match"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/scripts/Reopen-RepeatedErrorFeedback.ps1", "contains": "repeat_count"},
+        {"role": "validator", "path": "skills/codex-error-feedback/scripts/Test-ErrorFeedbackRecurrence.ps1", "contains": "repeat_detected"}
+      ]
+    },
+    {
+      "id": "causality-propagation",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["user-reported", "autonomous-detector"],
+        "execution_phase": ["online-detection"],
+        "state_boundary": ["project-report", "global-inbox"],
+        "isolation_boundary": ["production", "fixture-local-only"],
+        "authority_boundary": ["detection-only"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "skills/codex-error-feedback/scripts/New-ErrorFeedbackReport.ps1", "contains": "-ExperienceSystemCausality $ExperienceSystemCausality"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/scripts/Reopen-RepeatedErrorFeedback.ps1", "contains": "-ExperienceSystemCausality $ExperienceSystemCausality"},
+        {"role": "validator", "path": "scripts/Test-EncodingErrorFeedbackAutomation.ps1", "contains": "global error-feedback inbox"}
+      ]
+    },
+    {
+      "id": "project-global-mirroring",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["user-reported"],
+        "execution_phase": ["online-detection", "repair-closeout"],
+        "state_boundary": ["project-report", "global-inbox"],
+        "isolation_boundary": ["production"],
+        "authority_boundary": ["global-blocker-audit"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "skills/codex-error-feedback/scripts/New-ErrorFeedbackReport.ps1", "contains": "Write-GlobalExperienceInbox"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/scripts/Complete-ErrorFeedbackRepair.ps1", "contains": "incoming-error-feedback.jsonl"},
+        {"role": "validator", "path": "skills/codex-error-feedback/scripts/Test-GlobalErrorFeedbackInbox.ps1", "contains": "Global error-feedback inbox test passed"}
+      ]
+    },
+    {
+      "id": "fixture-local-isolation",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["autonomous-detector"],
+        "execution_phase": ["online-detection"],
+        "state_boundary": ["project-report"],
+        "isolation_boundary": ["fixture-local-only"],
+        "authority_boundary": ["detection-only"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "scripts/Test-RepositoryTextEncoding.ps1", "contains": "LocalErrorFeedbackOnly"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/scripts/New-ErrorFeedbackReport.ps1", "contains": "global_inbox_updated = [bool]$reopened.global_inbox_updated"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/scripts/Reopen-RepeatedErrorFeedback.ps1", "contains": "global_inbox_updated=[bool]$updated.global_inbox_updated"},
+        {"role": "validator", "path": "skills/codex-error-feedback/scripts/Test-ErrorFeedbackRecurrence.ps1", "contains": "Local recurrence must preserve the original cause and leave the inbox untouched."},
+        {"role": "validator", "path": "scripts/Test-EncodingErrorFeedbackAutomation.ps1", "contains": "Local-only encoding fixture polluted the global error-feedback inbox"}
+      ]
+    },
+    {
+      "id": "verified-closeout",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["user-reported"],
+        "execution_phase": ["repair-closeout"],
+        "state_boundary": ["project-report", "global-inbox"],
+        "isolation_boundary": ["production"],
+        "authority_boundary": ["owner-repair", "global-blocker-audit"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "skills/codex-error-feedback/scripts/Complete-ErrorFeedbackRepair.ps1", "contains": "Invoke-WorkflowErrorReview.ps1"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/scripts/New-ErrorFeedbackReport.ps1", "contains": "updated_existing_report"},
+        {"role": "validator", "path": "skills/codex-error-feedback/scripts/Test-ErrorFeedbackCloseout.ps1", "contains": "error-feedback-closed"}
+      ]
+    },
+    {
+      "id": "classified-family-review",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["user-reported", "autonomous-detector"],
+        "execution_phase": ["post-hoc-review"],
+        "state_boundary": ["project-report"],
+        "isolation_boundary": ["production"],
+        "authority_boundary": ["owner-repair"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "skills/codex-error-feedback/scripts/Invoke-WorkflowErrorReview.ps1", "contains": "verified_similar_reports"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/scripts/Complete-ErrorFeedbackRepair.ps1", "contains": "workflow_review"},
+        {"role": "validator", "path": "skills/codex-error-feedback/scripts/Test-ErrorFeedbackRecurrence.ps1", "contains": "shared root-cause cluster"}
+      ]
+    },
+    {
+      "id": "task-failure-ingress",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["autonomous-detector"],
+        "execution_phase": ["online-detection"],
+        "state_boundary": ["project-report"],
+        "isolation_boundary": ["production"],
+        "authority_boundary": ["detection-only"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "skills/codex-error-feedback/scripts/Register-TaskFailure.ps1", "contains": "Captured automatically from a non-expected task failure"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/scripts/Invoke-WithErrorFeedback.ps1", "contains": "Register-TaskFailure.ps1"},
+        {"role": "validator", "path": "skills/codex-error-feedback/scripts/Test-ErrorFeedbackClassification.ps1", "contains": "automatic task-failure capture"}
+      ]
+    },
+    {
+      "id": "classification-ledger-coverage",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["user-reported", "autonomous-detector"],
+        "execution_phase": ["post-hoc-review"],
+        "state_boundary": ["project-report"],
+        "isolation_boundary": ["production", "fixture-local-only"],
+        "authority_boundary": ["global-blocker-audit"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "skills/codex-error-feedback/scripts/Invoke-ErrorFeedbackClassificationBackfill.ps1", "contains": "stable_id_coverage"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/scripts/Test-ErrorFeedbackLedgerCoverage.ps1", "contains": "Retrospective closeout requires stable IDs"},
+        {"role": "validator", "path": "skills/codex-error-feedback/scripts/Test-ErrorFeedbackClassification.ps1", "contains": "classification ledger coverage"}
+      ]
+    },
+    {
+      "id": "source-analysis",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["user-reported", "autonomous-detector"],
+        "execution_phase": ["online-detection", "post-hoc-review"],
+        "state_boundary": ["project-report"],
+        "isolation_boundary": ["production"],
+        "authority_boundary": ["detection-only", "owner-repair"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "skills/codex-error-feedback/scripts/ErrorFeedbackClassification.ps1", "contains": "error_source_analysis"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/scripts/New-ErrorFeedbackReport.ps1", "contains": "error_source_analysis = $classification.error_source_analysis"},
+        {"role": "validator", "path": "skills/codex-error-feedback/scripts/Test-ErrorFeedbackClassification.ps1", "contains": "source analysis"}
+      ]
+    },
+    {
+      "id": "multi-relation-clustering",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["user-reported", "autonomous-detector"],
+        "execution_phase": ["online-detection", "post-hoc-review"],
+        "state_boundary": ["project-report"],
+        "isolation_boundary": ["production", "fixture-local-only"],
+        "authority_boundary": ["detection-only", "owner-repair"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "skills/codex-error-feedback/scripts/ErrorFeedbackClassification.ps1", "contains": "remediation-similarity"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/scripts/Find-RepeatedErrorFeedback.ps1", "contains": "related_candidates"},
+        {"role": "validator", "path": "skills/codex-error-feedback/scripts/Test-ErrorFeedbackClassification.ps1", "contains": "Remediation similarity does not auto-reopen"}
+      ]
+    },
+    {
+      "id": "repair-attempt-history",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["user-reported", "autonomous-detector"],
+        "execution_phase": ["repair-closeout", "post-hoc-review"],
+        "state_boundary": ["project-report"],
+        "isolation_boundary": ["production"],
+        "authority_boundary": ["owner-repair"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "skills/codex-error-feedback/scripts/New-ErrorFeedbackReport.ps1", "contains": "repair_attempt_history"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/scripts/Invoke-WorkflowErrorReview.ps1", "contains": "Reuse a repair only after"},
+        {"role": "validator", "path": "skills/codex-error-feedback/scripts/Test-ErrorFeedbackClassification.ps1", "contains": "failed attempts are not reusable"}
+      ]
+    },
+    {
+      "id": "controlled-vocabulary-governance",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["user-reported", "autonomous-detector"],
+        "execution_phase": ["online-detection", "post-hoc-review"],
+        "state_boundary": ["project-report"],
+        "isolation_boundary": ["production", "fixture-local-only"],
+        "authority_boundary": ["detection-only", "owner-repair"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "skills/codex-error-feedback/references/error-taxonomy-authority.json", "contains": "controlled-error-vocabulary"},
+        {"role": "consumer", "path": "skills/codex-error-feedback/scripts/ErrorFeedbackClassification.ps1", "contains": "Get-ErrorFeedbackVocabularyConcept"},
+        {"role": "validator", "path": "skills/codex-error-feedback/scripts/Test-ErrorFeedbackClassification.ps1", "contains": "controlled vocabulary authority IDs"}
+      ]
+    },
+    {
+      "id": "self-review-consumption",
+      "review_directions": ["top-down", "bottom-up"],
+      "coverage": {
+        "trigger_source": ["user-reported", "autonomous-detector"],
+        "execution_phase": ["post-hoc-review"],
+        "state_boundary": ["project-report", "global-inbox"],
+        "isolation_boundary": ["production", "fixture-local-only"],
+        "authority_boundary": ["global-blocker-audit"]
+      },
+      "evidence": [
+        {"role": "producer", "path": "skills/codex-self-evolution/subskills/self-deep-check/scripts/Invoke-SelfDeepCheckScopeCoverage.ps1", "contains": "review-scope-coverage"},
+        {"role": "consumer", "path": "skills/codex-architecture-iteration/scripts/Invoke-UnitTopologyReview.ps1", "contains": "scope_coverage"},
+        {"role": "validator", "path": "skills/codex-self-evolution/subskills/self-deep-check/scripts/Test-SelfDeepCheckScopeCoverage.ps1", "contains": "omitted-scope"}
+      ]
+    }
+  ]
+}

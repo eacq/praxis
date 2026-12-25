@@ -6,6 +6,7 @@ source: architecture-review-2026-07-14
 verified: true
 learning_audience: codex
 codex_learning: Promote evidence into verified experience, keep Markdown canonical, treat maps and images as derived views, and export only explicit user-learning material to Anki.
+owner: codex-knowledge-system
 ---
 
 # Experience and Knowledge Architecture

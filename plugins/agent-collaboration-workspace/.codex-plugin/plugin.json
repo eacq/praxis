@@ -1,0 +1,30 @@
+{
+  "name": "agent-collaboration-workspace",
+  "version": "0.2.0+codex.20260811150650",
+  "description": "Open and operate the Multica-inspired Agent Collaboration Workspace through Codex.",
+  "author": {
+    "name": "F Codex Architecture"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Agent Collaboration Workspace",
+    "shortDescription": "Launch and operate the local Agent teamwork workspace.",
+    "longDescription": "A Codex-native entry to durable Work Items, bounded Agent Attempts, leader-routed child delegation, Attention Items, runtime evidence, and accountable review.",
+    "developerName": "F Codex Architecture",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Local",
+      "Read"
+    ],
+    "brandColor": "#20201E",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/logo.svg",
+    "logoDark": "./assets/logo-dark.svg",
+    "defaultPrompt": [
+      "Open my Agent Collaboration Workspace.",
+      "Show the current Agent work item and attempts.",
+      "Delegate a bounded child Agent and refresh the board."
+    ]
+  }
+}

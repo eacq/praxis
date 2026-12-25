@@ -44,4 +44,12 @@ describe("CNKI helpers", () => {
     assert.deepEqual(filterCnkiDownloadCandidates(candidates, "pdf"), [candidates[1]]);
     assert.deepEqual(filterCnkiDownloadCandidates(candidates, "any"), candidates);
   });
+  test("mixed labels and CAJ actions are never PDF-only results", () => {
+    const mixed = [
+      { text: "PDF / CAJ", url: "https://example.invalid/article.caj" },
+      { text: "PDF下载", url: "https://example.invalid/download?dflag=caj" },
+    ];
+    assert.deepEqual(filterCnkiDownloadCandidates(mixed, "pdf"), []);
+    assert.deepEqual(filterCnkiDownloadCandidates(mixed, "any"), mixed);
+  });
 });

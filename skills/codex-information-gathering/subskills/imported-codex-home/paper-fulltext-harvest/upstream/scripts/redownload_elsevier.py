@@ -35,7 +35,6 @@ from auto_paper_download.clients import (
     ElsevierClient,
     DownloadError,
     _safe_identifier,
-    _article_destination,
 )
 from auto_paper_download.downloader import load_env_file, ELSEVIER_PREFIXES
 
@@ -73,14 +72,15 @@ def get_pdf_path(pdf_dir: Path, doi: str) -> Path:
     """根据 DOI 计算 PDF 路径。"""
     fname = _safe_identifier(doi)
     article_dir = pdf_dir / fname
-    return _article_destination(article_dir, fname)
+    primary = article_dir / f"{fname}.pdf"
+    legacy = article_dir / "article.pdf"
+    return legacy if not primary.exists() and legacy.is_file() else primary
 
 
 def get_xml_path(output_dir: Path, doi: str) -> Path:
     """根据 DOI 计算 XML 路径。"""
     fname = _safe_identifier(doi)
     article_dir = output_dir / fname
-    article_dir.mkdir(parents=True, exist_ok=True)
     return article_dir / f"{fname}.xml"
 
 
@@ -246,6 +246,7 @@ def download_one(
     xml_path = get_xml_path(output_dir, doi)
     if xml_path.exists() and not overwrite:
         return xml_path
+    xml_path.parent.mkdir(parents=True, exist_ok=True)
 
     try:
         elsevier_client.download_structured_full_text(
@@ -322,9 +323,6 @@ def main():
         format="%(asctime)s | %(levelname)s | %(message)s",
     )
 
-    # 加载环境变量
-    load_env_file(PROJECT_ROOT / ".env")
-
     # 提取 DOI
     LOGGER.info("从 %s 提取 Elsevier DOI ...", args.excel)
     dois = extract_elsevier_dois(args.excel)
@@ -341,6 +339,8 @@ def main():
     if args.check_only:
         return run_check_only(dois, pdf_dir, output_dir)
 
+    # 仅实际下载时才加载环境配置。
+    load_env_file(PROJECT_ROOT / ".env")
     # 初始化客户端
     elsevier_client = None
     try:

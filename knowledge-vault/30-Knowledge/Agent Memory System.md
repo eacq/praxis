@@ -6,6 +6,7 @@ source: https://github.com/LesterYu0/feynman-build-workshop;commit=20c93f76c6f55
 verified: true
 learning_audience: codex
 codex_learning: Implement Agent memory as a registered functional capability and skill/action space, not as an unbounded prompt dump. Use typed memory, SQLite/FTS5 retrieval, TTL/supersession, consolidation, Frozen Snapshot rendering, search-before-store behavior, upsert/supersession, and save-point trace review behind the Global Experience Agent interface and owner gates.
+owner: codex-self-evolution
 ---
 
 # Agent Memory System

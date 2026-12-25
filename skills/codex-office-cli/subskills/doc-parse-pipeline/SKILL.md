@@ -47,6 +47,8 @@ owners instead of adding dependencies inside this subskill.
 
 ## Acceptance
 
+Check `metadata.validation.passed` before consuming content. PDF strategy selection returns `preflight-only`. A routed PDF can have a successful process exit while no text has been verified. Use `-ExpectedSlides`, `-ExpectedImageSha256` and `-ExpectedSlideImage` when delivery depends on them. The [source and media checks](../../../../docs/DOCUMENT-EVIDENCE.md) cover package references. Render the final file for layout and Word pagination.
+
 - Parsed output must expose a unified `Document` with `chunks`.
 - Business keywords, if supplied, must be reported as found or missing.
 - Table rows must preserve line numbers where the parser can observe them.

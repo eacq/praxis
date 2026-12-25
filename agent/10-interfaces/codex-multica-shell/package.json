@@ -1,0 +1,36 @@
+{
+  "name": "@f-codex/agent-collaboration-shell",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Codex host-shell adapter for the Multica-style Agent Collaboration Workspace.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev:ui": "vite --config ui/vite.config.ts",
+    "build:ui": "tsc -p ui/tsconfig.json --noEmit && vite build --config ui/vite.config.ts",
+    "test:ui": "vitest run --config ui/vitest.config.ts",
+    "check": "node --check server.mjs && node --check test-server.mjs && node test-responsive.mjs && npm run test:ui && npm run build:ui",
+    "test": "node test-server.mjs",
+    "test:launcher": "node test-server.mjs --launcher",
+    "test:responsive": "node test-responsive.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "@tanstack/react-query": "5.90.21",
+    "lucide-react": "0.468.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "zod": "4.4.3",
+    "zustand": "5.0.11"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.4",
+    "jsdom": "28.0.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.1",
+    "vite-plugin-singlefile": "2.3.0",
+    "vitest": "4.0.18"
+  }
+}

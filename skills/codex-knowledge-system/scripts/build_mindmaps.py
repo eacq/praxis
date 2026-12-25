@@ -5,25 +5,20 @@ from __future__ import annotations
 
 import json
 import re
+import argparse
 from collections import defaultdict
 from pathlib import Path
 
-import yaml
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_knowledge import parse, sources, write_changed, yaml
 
 
 ROOT = Path(__file__).parents[3]
 VAULT = ROOT / "knowledge-vault"
 MAP_DIR = VAULT / "40-Maps"
 HOSTABLE_DIR = VAULT / "assets" / "hostable" / "mindmaps"
-LINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]")
-
-
-def parse(path: Path) -> tuple[dict, str]:
-    text = path.read_text(encoding="utf-8")
-    if not text.startswith("---\n"):
-        return {}, text
-    _, frontmatter, body = text.split("---\n", 2)
-    return yaml.safe_load(frontmatter) or {}, body
 
 
 def mermaid_label(value: str) -> str:
@@ -49,22 +44,32 @@ def committed_remote_images() -> list[dict]:
 
 
 def main() -> int:
-    MAP_DIR.mkdir(parents=True, exist_ok=True)
-    HOSTABLE_DIR.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check-only",
+        "--dry-run",
+        dest="check_only",
+        action="store_true",
+        help="Build the in-memory plan without writing map artifacts.",
+    )
+    args = parser.parse_args()
+    if not VAULT.is_dir():
+        print(f"Knowledge vault does not exist: {VAULT}")
+        return 1
+    try:
+        source_notes = sources(VAULT)
+    except (KeyError, TypeError, OSError, ValueError, yaml.YAMLError) as error:
+        print(error)
+        return 1
     grouped: dict[str, list[dict]] = defaultdict(list)
     notes = []
-    for path in sorted(VAULT.rglob("*.md")):
-        if any(part in {".obsidian", "Templates", "40-Maps"} for part in path.parts):
-            continue
-        if path.name == "Knowledge Index.md":
-            continue
-        meta, body = parse(path)
+    for path, meta, name, _, links in source_notes:
         record = {
             "id": meta.get("id", path.stem),
-            "name": path.stem,
+            "name": name,
             "type": meta.get("type", "untyped"),
             "path": path.relative_to(VAULT).as_posix(),
-            "links": sorted(set(LINK.findall(body))),
+            "links": links,
             "learning_audience": meta.get("learning_audience"),
             "user_anki": bool(meta.get("anki_question") and meta.get("anki_answer") and meta.get("learning_audience") in ("user", "both")),
             "codex_learning": bool(meta.get("codex_learning") and meta.get("learning_audience") in ("codex", "both")),
@@ -94,8 +99,6 @@ def main() -> int:
     outline_path = MAP_DIR / "Codex Knowledge Map.txt"
     mermaid_path = MAP_DIR / "Codex Knowledge Map.md"
     manifest_path = MAP_DIR / "map-manifest.json"
-    outline_path.write_text("\n".join(outline) + "\n", encoding="utf-8")
-    mermaid_path.write_text("\n".join(mermaid) + "\n", encoding="utf-8")
     manifest = {
         "schema_version": 1,
         "canonical_source": "Obsidian Markdown notes under knowledge-vault",
@@ -108,8 +111,14 @@ def main() -> int:
         "remote_images": committed_remote_images(),
         "notes": notes,
     }
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Generated mind-map views for {len(notes)} notes in {MAP_DIR}.")
+    if not args.check_only:
+        MAP_DIR.mkdir(parents=True, exist_ok=True)
+        HOSTABLE_DIR.mkdir(parents=True, exist_ok=True)
+        write_changed(outline_path, "\n".join(outline) + "\n")
+        write_changed(mermaid_path, "\n".join(mermaid) + "\n")
+        write_changed(manifest_path, json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+    mode = "check-only" if args.check_only else "write"
+    print(f"Generated mind-map plan for {len(notes)} notes in {MAP_DIR} (mode={mode}).")
     return 0
 
 

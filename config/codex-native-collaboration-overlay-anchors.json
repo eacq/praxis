@@ -1,0 +1,97 @@
+{
+  "schema": "codex-native-collaboration-overlay-anchors-v1",
+  "profiles": [
+    {
+      "packageVersion": "26.1023.6123.0",
+      "appVersion": "26.1023.6123.0",
+      "asarSha256": "773eaad4039291c80217d62c97711bb0e4b941fcf4429aaeeb3b04856c4e83ab",
+      "discoveredAt": "2026-10-28T09:35:01.374Z",
+      "page": {
+        "file": "webview/assets/app-runtime-7aefec6a6625.js",
+        "jsxAlias": "X",
+        "reactAlias": "JD",
+        "callbackShim": "xncUseCallback"
+      },
+      "route": {
+        "file": "webview/assets/app-runtime-7aefec6a6625.js",
+        "pluginsNeedle": "path:`/plugins`",
+        "layoutNeedle": "(0,X.jsxs)(U,{element:(0,X.jsx)(vA,{children:(0,X.jsx)(_n,{})}),children:[",
+        "routeAlias": "U",
+        "element": "(0,X.jsx)(U,{path:`/agent-collaboration`,element:(0,X.jsx)(XNCNativePage,{})})"
+      },
+      "sidebar": {
+        "file": "webview/assets/app-primary-8eba40dc50b2.js",
+        "anchor": "t&&de&&he.push({id:`builtin:universe`",
+        "arrayVar": "he",
+        "guard": "t&&de&&",
+        "jsxAlias": "MK",
+        "intlAlias": "Z",
+        "navigateAlias": "a",
+        "pathnameAlias": "s",
+        "iconAlias": "Nre",
+        "largeIconAlias": "Uie",
+        "filterNeedle": "e===`builtin:space`"
+      },
+      "preload": {
+        "file": ".vite/build/preload.js",
+        "anchor": "getInitialSidebarBootstrap:()=>(L===void 0&&(L=e.ipcRenderer.sendSync(h)),L),getSystemThemeVariant:F",
+        "prefix": "getInitialSidebarBootstrap:()=>(L===void 0&&(L=e.ipcRenderer.sendSync(h)),L),",
+        "electronAlias": "e",
+        "themeAlias": "F"
+      },
+      "main": {
+        "file": ".vite/build/main-CP9z2iYn.js",
+        "electronAlias": "k",
+        "trustedAlias": "t"
+      }
+    },
+    {
+      "packageVersion": "26.1111.2228.0",
+      "appVersion": "26.1111.2228.0",
+      "asarSha256": "2551cba1057a05cdc5cf5d75b146fac4092bff4ce77a10c43e3286c88d24c82d",
+      "discoveredAt": "2026-11-15T21:29:42.460Z",
+      "page": {
+        "file": "webview/assets/async/757723.3067c948bc.js",
+        "jsxAlias": "i",
+        "reactAlias": "u",
+        "callbackShim": "xncUseCallback"
+      },
+      "route": {
+        "file": "webview/assets/async/757723.3067c948bc.js",
+        "pluginsNeedle": "path:\"/plugins\"",
+        "layoutNeedle": "(0,i.jsxs)(C.qh,{path:\"/plugins\",children:[",
+        "routeAlias": "C.qh",
+        "element": "(0,i.jsx)(C.qh,{path:`/agent-collaboration`,element:(0,i.jsx)(XNCNativePage,{})})"
+      },
+      "sidebar": {
+        "file": "webview/assets/async/200114.81334159bb.js",
+        "anchor": "t&&eM&&eL.push({id:\"builtin:universe\"",
+        "arrayVar": "eL",
+        "guard": "t&&eM&&",
+        "jsxAlias": "a",
+        "intlAlias": "b.A",
+        "navigateAlias": "g",
+        "pathnameAlias": "C",
+        "iconAlias": "J.Fdu",
+        "largeIconAlias": "J.IqO",
+        "filterNeedle": "eL.filter(({id:e})=>!o.includes(e))",
+        "filterMode": "id-exclusion",
+        "filterArrayAlias": "eL",
+        "filterIdAlias": "e",
+        "filterExclusionAlias": "o"
+      },
+      "preload": {
+        "file": ".vite/build/preload.js",
+        "anchor": "getInitialSidebarBootstrap:()=>r.ipcRenderer.sendSync(\"codex_desktop:get-initial-sidebar-bootstrap\"),getSystemThemeVariant:()=>u",
+        "prefix": "getInitialSidebarBootstrap:()=>r.ipcRenderer.sendSync(\"codex_desktop:get-initial-sidebar-bootstrap\"),",
+        "electronAlias": "r",
+        "themeAlias": "()=>u"
+      },
+      "main": {
+        "file": ".vite/build/early-bootstrap-331-29198f5b57adf59a.js",
+        "electronAlias": "eX",
+        "trustedAlias": "t"
+      }
+    }
+  ]
+}

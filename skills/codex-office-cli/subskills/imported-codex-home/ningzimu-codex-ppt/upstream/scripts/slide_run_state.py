@@ -7,7 +7,7 @@ import hashlib
 import json
 import os
 import tempfile
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List
@@ -51,18 +51,16 @@ def write_json(path: Path, data: Any) -> None:
 
 
 @contextmanager
-def locked_json(path: Path, default: Any = None):
+def locked_json(path: Path, default: Any = None, *, with_files: bool = False):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     lock_path = path.with_name(f".{path.name}.lock")
-    with FileLock(str(lock_path)):
+    # A file attached to the record must remain reversible until the JSON
+    # replacement succeeds. Unwind it before releasing the same lock.
+    with FileLock(str(lock_path)), ExitStack() as files:
         data = read_json(path, default=default)
-        try:
-            yield data
-        except Exception:
-            raise
-        else:
-            write_json(path, data)
+        yield (data, files) if with_files else data
+        write_json(path, data)
 
 
 def sha256_file(path: Path) -> str:
@@ -98,8 +96,8 @@ def save_jobs(deck_dir: Path, jobs: Dict[str, Any]) -> None:
     write_json(slide_jobs_path(deck_dir), jobs)
 
 
-def locked_jobs(deck_dir: Path):
-    return locked_json(slide_jobs_path(deck_dir))
+def locked_jobs(deck_dir: Path, *, with_files: bool = False):
+    return locked_json(slide_jobs_path(deck_dir), with_files=with_files)
 
 
 def load_run_state(deck_dir: Path) -> Dict[str, Any]:

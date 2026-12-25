@@ -8,6 +8,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
+$series = & (Join-Path $PSScriptRoot 'Get-ExperienceVersionSeries.ps1') -RepositoryRoot $root
 $paths = @($ChangedPaths | Where-Object { $_ } | ForEach-Object { ($_ -replace '\\','/').TrimStart('/') } | Sort-Object -Unique)
 $presentationPaths = @($paths | Where-Object {
     $_ -match '^(README(\.en)?\.md|CHANGELOG\.md|docs/.+\.md)$' -and
@@ -25,7 +26,7 @@ foreach ($readme in $readmePaths) {
     if (Test-Path -LiteralPath $path) { $headingCount += @((Get-Content -LiteralPath $path -Encoding UTF8 | Where-Object { $_ -match '^#{1,2}\s+' })).Count }
 }
 $mode = if ($readmePaths.Count -gt 0 -and ($headingCount -ge 6 -or $presentationPaths.Count -ge 3)) { 'README' } else { 'Audit' }
-$auditRelative = "docs/readme-presentation-audits/v$Version.json"
+$auditRelative = "docs/readme-presentation-audits/$($series.prefix)v$Version.json"
 $audit = [ordered]@{
     schema_version = 1
     version = $Version

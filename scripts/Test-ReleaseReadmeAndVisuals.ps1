@@ -73,6 +73,13 @@ exit 0
     if ($note -match '\.(mmd|svg)') {
         throw 'Release note must not link a Mermaid or SVG reader-facing visual.'
     }
+    $auditName = 'release-readme-audits/v1.2.3.4.json'
+    if (-not $note.Contains("](../$auditName)") -or -not $readme.Contains("](docs/$auditName)")) {
+        throw 'Release note and root README require distinct relative audit links.'
+    }
+    $target = Join-Path $fixture "docs/release-notes/../$auditName"
+    $review = Get-Content -LiteralPath $target -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($review.version -ne '1.2.3.4') { throw 'Wrong release audit version.' }
     Write-Host 'Release README and visual refresh test passed.'
 }
 finally {

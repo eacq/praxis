@@ -4,6 +4,7 @@ type: concept
 status: active
 source: codex-project-lifecycle
 verified: true
+owner: codex-knowledge-system
 ---
 
 # Project Knowledge Boundary

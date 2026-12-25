@@ -59,7 +59,7 @@ export function filenameForPdfUrl(url, title = "") {
   if (title) {
     const safeTitle = title
       .trim()
-      .replace(/[\/:*?"<>|]+/g, "")
+      .replace(/[\\/:*?"<>|\x00-\x1f]+/g, "")
       .replace(/\s+/g, "_")
       .slice(0, 120);
     if (safeTitle) return `${safeTitle}.pdf`;

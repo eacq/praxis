@@ -23,14 +23,14 @@ $packageRoot = if ($env:SOFTWARE_ARCHIVE_ROOT) {
 } elseif ($profileArchiveRoot.Trim()) {
     $profileArchiveRoot
 } else {
-    & (Join-Path $architectureRoot 'scripts\Resolve-CodexRunRoot.ps1') -ArchitectureRoot $architectureRoot -Kind installers -Create
+    & (Join-Path $architectureRoot 'scripts\Resolve-CodexRunRoot.ps1') -ArchitectureRoot $architectureRoot -Kind installers -Create:$Execute
 }
 $installRoot = if ($env:SOFTWARE_INSTALL_ROOT) {
     $env:SOFTWARE_INSTALL_ROOT
 } elseif ($profileInstallRoot.Trim()) {
     $profileInstallRoot
 } else {
-    & (Join-Path $architectureRoot 'scripts\Resolve-CodexRunRoot.ps1') -ArchitectureRoot $architectureRoot -Kind software -Create
+    & (Join-Path $architectureRoot 'scripts\Resolve-CodexRunRoot.ps1') -ArchitectureRoot $architectureRoot -Kind software -Create:$Execute
 }
 $folderName = ($ProductName -replace '[^\p{L}\p{Nd}._-]+', '-').Trim('-', '.', '_')
 if (-not $folderName) { throw 'ProductName does not contain a usable folder name.' }
@@ -52,6 +52,12 @@ if (-not $Execute) { return }
 $action = "Download installer to '$packageDir' and install to '$installDir'"
 if (-not $PSCmdlet.ShouldProcess($ProductName, $action)) { return }
 
+$before = @{}
+if (Test-Path -LiteralPath $installDir -PathType Container) {
+    foreach ($file in Get-ChildItem -LiteralPath $installDir -Recurse -File -Filter '*.exe') {
+        $before[$file.FullName] = (Get-FileHash -LiteralPath $file.FullName).Hash
+    }
+}
 New-Item -ItemType Directory -Force -Path $packageDir, $installDir | Out-Null
 $common = @('--id', $PackageId, '--exact', '--source', $Source, '--accept-source-agreements')
 $download = @('download') + $common + @('--download-directory', $packageDir, '--accept-package-agreements')
@@ -65,7 +71,11 @@ if ($Version) { $install += @('--version', $Version) }
 if ($LASTEXITCODE -ne 0) { throw "winget install failed with exit code $LASTEXITCODE" }
 
 $executables = @(Get-ChildItem -LiteralPath $installDir -Recurse -File -Filter '*.exe' -ErrorAction SilentlyContinue)
-$verified = $executables.Count -gt 0
+$changed = @($executables | Where-Object {
+    $_.Length -gt 0 -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -and
+        $before[$_.FullName] -ne (Get-FileHash -LiteralPath $_.FullName).Hash
+})
+$verified = $changed.Count -gt 0
 $record = [ordered]@{
     installed_at = [DateTimeOffset]::UtcNow.ToString('o')
     package_id = $PackageId
@@ -76,12 +86,14 @@ $record = [ordered]@{
     install_directory = $installDir
     location_verified = $verified
     executable_count = $executables.Count
+    new_or_changed_count = $changed.Count
+    functional_check = 'not-run'
 }
 $recordDir = Join-Path $packageRoot '_records'
 New-Item -ItemType Directory -Force -Path $recordDir | Out-Null
 $recordPath = Join-Path $recordDir "$folderName.json"
 $record | ConvertTo-Json | Set-Content -LiteralPath $recordPath -Encoding UTF8
 if (-not $verified) {
-    throw "Installation completed but no executable was found under $installDir. Treat this as a path-policy exception and inspect the actual location."
+    throw "Installation location verification failed. No new or changed executable under $installDir. Inspect the existing installation and actual location."
 }
-Write-Host "Verified installation under $installDir"
+Write-Host "New or changed executable under $installDir. Functional verification is still required."

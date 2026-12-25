@@ -1,26 +1,36 @@
 {
-    "schema_version":  1,
-    "generated_by":  "agent-filesystem-projection",
-    "projection_id":  "concept:work-orchestration-agent",
-    "kind":  "concept-agent",
-    "sources":  [
-                    "config/global-experience-agent-registry.json"
-                ],
-    "id":  "work-orchestration-agent",
-    "owners":  [
-                   "codex-self-evolution",
-                   "codex-project-optimization",
-                   "codex-conversation-continuity",
-                   "codex-requirement-authoring",
-                   "codex-information-gathering",
-                   "codex-workflow-design",
-                   "codex-task-execution"
-               ],
-    "resources":  [
-                      ".codex/project/REQUIREMENTS.md",
-                      ".codex/project/WORKFLOWS.md",
-                      "config/agent-owner-connections.json"
-                  ],
-    "purpose":  "restore context, normalize goals, gather evidence, design work, and execute through accountable owners",
-    "child_policy":  "executable-under-current-authority"
+  "schema_version": 1,
+  "generated_by": "agent-filesystem-projection",
+  "projection_id": "concept:work-orchestration-agent",
+  "kind": "concept-agent",
+  "sources": [
+    "config/global-experience-agent-registry.json",
+    "config/agent-relation-evolution-policy.json"
+  ],
+  "id": "work-orchestration-agent",
+  "owners": [
+    "codex-self-evolution",
+    "codex-project-optimization",
+    "codex-conversation-continuity",
+    "codex-requirement-authoring",
+    "codex-information-gathering",
+    "codex-workflow-design",
+    "codex-task-execution"
+  ],
+  "resources": [
+    ".codex/project/REQUIREMENTS.md",
+    ".codex/project/WORKFLOWS.md",
+    "config/agent-owner-connections.json"
+  ],
+  "purpose": "restore context, normalize goals, gather evidence, design work, and execute through accountable owners",
+  "child_policy": "executable-under-current-authority",
+  "relation_snapshot_provider": "agent/40-runtime/Get-AgentRelationSnapshot.ps1",
+  "collaboration_modes": [
+    "single-owner",
+    "sequential-handoff",
+    "parallel-isolated",
+    "proposer-executor-verifier",
+    "lead-specialist-reviewer-recorder",
+    "long-trajectory"
+  ]
 }

@@ -86,7 +86,6 @@ class KlingVideoGenerator:
             )
 
         print("Kling API client initialized")
-        print(f"  Access Key: {self.access_key[:8]}...{self.access_key[-4:]}")
 
     # -------------------------------------------------------------------------
     # Authentication

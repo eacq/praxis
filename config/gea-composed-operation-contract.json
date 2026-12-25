@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "status": "active",
+  "model": "gea-composed-operation-contract",
+  "owner": "codex-self-evolution",
+  "purpose": "Synthesize the DeepSeek Harness PTC preset with the existing GEA scriptification and typed-operation composition to reduce turn overhead for bounded multi-step work.",
+  "source": {
+    "repository": "https://github.com/deepseek-ai/deepseek-harness",
+    "preset": "ptc",
+    "reference_tool": "run_code",
+    "sdk": "Code Mode SDK TypeScript",
+    "import_mode": "principle-extraction-not-verbatim"
+  },
+  "composed_operation": {
+    "existing_mechanisms": [
+      "skills/codex-workflow-design/scripts/New-ScriptAutomationCandidate.ps1",
+      "agent/40-runtime/Invoke-GlobalExperienceAgent.ps1",
+      "skills/codex-experience-capture/scripts/New-MinimalAgentPlan.ps1",
+      "config/agent-loop-policy.json"
+    ],
+    "imported_principles": ["model-emits-one-bounded-program-that-composes-operations", "deterministic-submission-order", "single-run-code-surface"],
+    "anti_pattern": "do not replace the GEA typed-operation gates with raw arbitrary code"
+  },
+  "gates": {
+    "lifecycle": "codex-self-evolution",
+    "independent": ["credential", "installation", "git", "release", "publication", "destructive"]
+  },
+  "rollback": {
+    "reversible": true,
+    "baseline": "git HEAD 353ce585ec9e3c7091dbbfcbf6e40feb551e2147"
+  },
+  "validation": ["scripts/Test-GlobalExperienceAgent.ps1", "scripts/Test-AgentHarnessContract.ps1"]
+}

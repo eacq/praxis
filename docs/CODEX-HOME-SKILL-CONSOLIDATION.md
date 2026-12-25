@@ -12,11 +12,15 @@
 范所有者入口开始，例如文本、图像、Office、凭据、错误反馈、知识和任务执行；只有在具
 体任务需要时，所有者才会调用内部导入包。
 
+[技能目录](SKILL-CATALOG.md)统计规范入口、兼容包装和导入正文。三者的文件数不能相加作为独立能力数。发现列表能出现兼容名和上游名，执行时仍按母技能的范围、权限和验收要求处理。
+
+选择具体模式后核对该分支需要的文件。参见[缺件与替代路径](SKILL-DEPENDENCIES.md)。缺少清单、模板或许可证时分别判断可运行和可分发的范围。不要用重新迁移覆盖工作区删除。
+
 ## 迁移边界
 
 - 规范源：`F:\codex\skills`。
-- 全局发现接口：由 `scripts/install-global.ps1 -Mode Junction` 管理的
-  `$CODEX_HOME/skills` junction。
+- 先运行 `scripts/validate-global-install.ps1`。`source-junction` 表示当前用户的 `$HOME\.agents\skills` 直接联接到规范源。`owner-junctions` 表示 `$CODEX_HOME\skills` 下逐项联接。二者只能使用一套。自定义验证目录不借用用户接口。
+- 两种布局都要核对模块登记、全部主入口和指导文件。错误目标、重复入口和遮蔽要先定位。脚本通过后还要在重载后核对实际发现结果。
 - 迁移内容：`SKILL.md`、脚本、模板、公开示例、通用配置片段和必要素材。
 - 不迁移内容：`.git`、`venv`、`.venv`、`node_modules`、缓存、实际 `.env`、令牌、
   Cookie、证书、认证 JSON、私有端点和账号状态。
@@ -33,10 +37,12 @@
 # 已获授权时执行可回滚迁移
 .\scripts\Migrate-CodexHomeSkills.ps1 -Apply
 
-# 重建唯一全局发现接口并验证
-.\scripts\install-global.ps1 -Mode Junction
-.\scripts\validate.ps1
+# 检查当前入口。隔离测试覆盖两类联接与冲突情形
 .\scripts\validate-global-install.ps1
+.\scripts\Test-GlobalSkillInterface.ps1
+
+# 需要刷新时先预览。明确授权后去掉 -WhatIf，完成后重验
+.\scripts\install-global.ps1 -Mode Junction -WhatIf
 ```
 
 ## 设计依据
@@ -53,7 +59,10 @@ This iteration consolidates user skills that previously lived directly under
 `$ARCHITECTURE_ROOT/skills`. It is a compatibility consolidation, not a raw copy
 or a new top-level skill expansion. Reusable workflows, scripts, templates,
 public examples, and non-sensitive assets are retained as `imported-codex-home`
-subskills, while canonical owners remain the only global discovery interfaces.
+subskills, with canonical owners responsible for routing. A user-level `.agents/skills`
+junction and per-owner Codex Home links are alternative layouts. Check the
+active layout before any authorized refresh. Separate validation profiles
+must supply their own links.
 
 The result keeps the top-level experience system smaller and easier to route.
 Agents start from owners such as text style, image workflow, Office automation,

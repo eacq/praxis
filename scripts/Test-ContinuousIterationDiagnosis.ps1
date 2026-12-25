@@ -26,8 +26,15 @@ param([string]$RepositoryRoot,[string]$Target,[int]$Attempt,[string]$FailureReco
     if ($globalResult.result -ne 'completed' -or @($globalRecord.attempts)[0].owner -ne 'codex-self-evolution') { throw 'Global-iteration continuous diagnosis routing is incorrect.' }
     Remove-Item -LiteralPath (Join-Path $fixture 'repaired.marker') -Force
     $reporterDirectory = Join-Path $fixture 'skills\codex-error-feedback\scripts'
+    $reporterReferenceDirectory = Join-Path $fixture 'skills\codex-error-feedback\references'
     New-Item -ItemType Directory -Force -Path $reporterDirectory | Out-Null
+    New-Item -ItemType Directory -Force -Path $reporterReferenceDirectory | Out-Null
     Copy-Item -LiteralPath (Join-Path $root 'skills\codex-error-feedback\scripts\New-ErrorFeedbackReport.ps1') -Destination $reporterDirectory -Force
+    Copy-Item -LiteralPath (Join-Path $root 'skills\codex-error-feedback\scripts\ErrorFeedbackClassification.ps1') -Destination $reporterDirectory -Force
+    Copy-Item -LiteralPath (Join-Path $root 'skills\codex-error-feedback\references\error-taxonomy-authority.json') -Destination $reporterReferenceDirectory -Force
+    foreach ($requiredDependency in @((Join-Path $reporterDirectory 'ErrorFeedbackClassification.ps1'), (Join-Path $reporterReferenceDirectory 'error-taxonomy-authority.json'))) {
+        if (-not (Test-Path -LiteralPath $requiredDependency -PathType Leaf)) { throw "Continuous diagnosis error-feedback fixture is missing dependency: $requiredDependency" }
+    }
     $reportedEvidence = Join-Path $fixture 'reported-evidence.json'
     $reportedResult = & (Join-Path $root 'scripts\Invoke-ContinuousIterationDiagnosis.ps1') -RepositoryRoot $fixture -Target file-organization -ProbeScript $probe -RepairScript $repair -EvidencePath $reportedEvidence -Apply | ConvertFrom-Json
     $formalReport = Get-ChildItem -LiteralPath (Join-Path $fixture '.codex\errors') -Recurse -Filter report.json | Select-Object -First 1 | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json }

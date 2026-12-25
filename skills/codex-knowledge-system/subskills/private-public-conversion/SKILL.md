@@ -14,13 +14,11 @@ outside the local environment.
 
 ## Contract
 
-Use `scripts/Convert-PrivateKnowledgeToPublic.ps1` first in read-only mode.
-Apply mode requires two independent verified evidence paths and creates only a
-sanitized public candidate.
-
-The converter must refuse raw history, credential-state markers, personal
-paths, endpoints, and secret-like values. Keep non-secret local preferences only
-in a local portability profile.
+Preview with the owner's `scripts/Convert-PrivateKnowledgeToPublic.ps1`.
+Keep private inputs and review records local. Stop on private markers and
+review a sanitized copy. Apply only with two independent verified cases and a
+trusted `-EvidenceReviewPath` [review record](../../../../docs/PRIVATE-TO-PUBLIC-CONVERSION.md).
+Check provenance yourself. Hashes bind reviewed files and cannot establish independence.
 
 ## Handoffs
 

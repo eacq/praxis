@@ -82,6 +82,23 @@ Do not bundle a later phase across an unresolved gate. When a gate is blocked,
 return the blocking decision and next authority boundary to the root Agent save
 point.
 
+### Acceptance for approved native shells
+
+For `fill-native-pptx` after the shell and visual handoff are approved, bind the
+checks to the saved deck's absolute path and SHA-256 from the current run. Use
+one compact receipt when the assembly or validation tool can return it. Require
+save, structure validation, issue and placeholder scans, slide count and order,
+approved text, native editability, and an actual native render with the pages
+checked and its artifact path. Record the render source and how visual
+inspection was verified. Use a complete receipt to report passed checks or a
+clearly identified failure. Read the affected log field when its result needs
+clarification or a trace is requested. Verify the exact file again when needed
+to resolve an identity dispute. Keep full results under `validation/`.
+
+Use the same checks individually when a combined receipt is unavailable. Hold
+delivery for unresolved identity conflicts, failed checks, or missing required
+render evidence. Simulated visual handoff records approval for the fixture.
+
 ## Style realism gate
 
 For academic, research, technical-review, thesis, defense, group-meeting, and

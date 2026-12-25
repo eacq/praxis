@@ -1,5 +1,63 @@
 # Changelog / 更新日志
 
+## 1.0.0.0 [praxis] - 2026-12-25
+
+### English
+
+- Start [Praxis 1.0](docs/release-notes/praxis-v1.0.0.0.md) from the existing codebase. Keep prior tags and audit files intact. Only matching series entries advance the version.
+- Separate historical examples from local project assets. Isolate each iteration so previews leave existing workspaces untouched.
+
+- Isolated workspace store and projection tests. Workspace refresh now verifies the returned session and output path.
+- Kept the registered owners as default entries. Added on-demand lookup, compatibility routes, bilingual retrieval checks and a change-impact query. Unified workflow evidence checks, task result reads and knowledge parsing. Separated archived sources from current rules.
+
+- Added bounded script discovery, repeat checks, shorter startup receipts and batch history search. The comparison tool verifies each answer in both run orders and records elapsed time and output size.
+
+- The repository scan now distinguishes .NET assembly metadata from credential assignments and still checks adjacent fields.
+- Verified explicit encoding coverage for project files and accounted for Git deletions separately. Rejected invalid text paths that silently reduced coverage.
+- Added local incident triage with reversible user choices. Task startup now checks existing approaches. Recheck missing acceptance, recurrence, evidence of reuse and costs before attributing gains.
+- Kept local recurrences in their original scope and returned the actual inbox write result. Concurrent writers append records without rewriting prior lines.
+- Added reproducible offline checks for module behavior and archived evidence. Reviews now discard stale observations and track the relevant test and scope.
+- Preserved uncommitted files in organization and recovery, checked slide integrity and concurrent dispatch, and tightened preview and failure handling for downloads, document tools and Git operations.
+- Added source verification for Chinese and English retrieval. Document checks now follow slide and sheet order and can verify image bytes on a specific slide.
+- Bound shared admission to reviewed identities and previous content. Graph selection now rejects duplicate roots and incorrectly cased names. Skill ownership and validator references have separate checks.
+- Included Python and JavaScript in changed-file syntax checks and extended encoding checks to module and UI sources.
+- Linked acceptance to task revisions and evidence. Recheck child results at merge, distinguish repeated errors from copies, and compare elapsed time and retries under matched conditions.
+- Bound architecture reviews to the current sources and validators, checked graph selections before launch, and accelerated normalized text digests.
+
+- Verified user-level and per-owner skill links separately. Installation previews preserve existing files and never duplicate the active root.
+- Added [task navigation](docs/catalog.md) and [troubleshooting by symptom](docs/troubleshooting/README.md) with separate guidance for live reports, historical snapshots and inbox events.
+- Added [read-only examples](docs/CONTEXT-EFFICIENCY.md) for multi-field evidence lookup and comparing matched outcomes. Included failures, retries and missing cache data in the guidance.
+- Documented [incomplete imports and alternatives](docs/SKILL-DEPENDENCIES.md). Extended validation to nested skills, repaired frontmatter and kept existing invocation names.
+- Aligned project handoffs, candidate previews, runtime checks and generated bilingual status. Fixed relative review links in release notes and their generator. Previously removed files stay absent.
+
+### 中文
+
+- [知行 1.0](docs/release-notes/praxis-v1.0.0.0.md) 从当前代码重新编号。保留原有标签与审查记录，后续版本仅按同系列记录递增。
+- 将历史验证样例与本机项目资料分开。每次迭代使用独立目录，预览保留之前的工作副本。
+
+- 工作区存储和视图测试使用独立目录。刷新视图时核对本次回执的会话与输出路径。
+- 保留负责技能作为默认入口，增加按需查询、旧名转接、中英文检索检查和变更影响查询。工作流证据统一核验，任务结果和知识文件复用同一份解析。历史资料与当前规则分开标记。
+
+- 增加项目脚本查找、重复步骤复查、精简启动和批量历史检索。对照工具交换执行顺序，逐条核对回答并记录耗时和返回量。
+
+- 仓库扫描识别 .NET 程序集的公开标识，仍检查同一行的其他字段，遇到无法核实的格式保留告警。
+- 编码检查核实工程内绝对路径的实扫范围，单独统计 Git 已删除文件，阻止误拼文本路径造成无声漏检。
+- 历史反馈自动分流，用户可改判和撤回。任务开始时先查已有做法，必要时比较外部方法。收尾时核查漏验、复发、真实复用和同条件成本。
+- 重复报错沿用原有归因和指定收件箱，按实际写入结果返回回执。并发写入逐条追加，保留既有记录。
+- 模块本地检查可复跑，记录逐项关联用例和适用范围。源码、测试与历史附件变化后，相应证据失效。
+- 文件整理与恢复保护未提交内容。演示文稿增加页序、图片完整性和并发派发检查。下载、文档工具与 Git 操作补齐预览和失败处理。
+- 中英文检索可核对原件，文档按放映顺序和工作表顺序读取，并能验证指定页实际嵌入的原图。
+- 共享准入核对每条记录与旧基线。图谱拒绝同根别名和大小写不符的名称。技能归属与实际验证证据分开审查。
+- 快速验证补查 Python 和 JavaScript 语法，编码检查覆盖模块和界面源码。
+- 按需求版本和交付凭据核实验收。合并前复核子任务证据，区分错误副本与复发，在相同条件下对照耗时和重试。
+- 让架构复审与当前源码和验证器保持同版，启动图谱前核对项目绑定，加快文本摘要计算。
+
+- 分别验证用户整体联接与逐项联接。安装预览不写文件，已有正确入口时不重复安装。
+- 增加[文档导航](docs/catalog.md)与[按现象排查](docs/troubleshooting/README.md)，区分原报告、历史索引和收件箱事件。
+- 增加[多字段取证与配对比较示例](docs/CONTEXT-EFFICIENCY.md)，说明失败、重试和缓存缺测的计量口径。
+- 列出[导入包缺件及替代路径](docs/SKILL-DEPENDENCIES.md)。校验覆盖子技能，修正入口元数据，保留现有调用名。
+- 同步项目交接、候选预览、运行环境和双语迭代状态。修正历史发布说明中的审查链接和生成逻辑。保留此前删除的文件状态。
+
 ## 1.0.1.0 - 2026-08-09
 
 ### English

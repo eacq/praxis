@@ -1,6 +1,7 @@
 ---
 id: concept-project-vocabulary-decision-brief
 type: workflow
+status: guarded
 
 promotion_authority: user-candidate-processing-20260718
 promotion_status: guarded
@@ -8,6 +9,7 @@ source: https://github.com/mattpocock/skills;release=v1.1.0;local-gap-review-202
 verified: false
 learning_audience: codex
 codex_learning: For requirement work with repeated domain ambiguity, trial a project-local vocabulary and decision brief under codex-requirement-authoring; validate its effect on one real follow-on workflow before promoting it to a reusable subskill or rule.
+owner: codex-requirement-authoring
 ---
 
 # Project Vocabulary and Decision Brief

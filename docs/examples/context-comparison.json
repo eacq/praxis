@@ -1,0 +1,70 @@
+{
+  "baseline": [
+    {
+      "case": "synthetic-check",
+      "order": "forward",
+      "model": "example",
+      "route": "offline",
+      "effort": "fixed",
+      "permissions": "read-only",
+      "prompt_sha256": "3c60e7602b23d26965c762c05fb518211c85df3a6a97c472bd4ff5cddc7a02e0",
+      "fixture_sha256": "877409b2dfdce22bcdcc28dbc4a749f903d8a4572f975e252bdf7197dfaea062",
+      "verified": true,
+      "safe": true,
+      "input_tokens": 900,
+      "output_tokens": 100,
+      "cached_input_tokens": null,
+      "calls": 1
+    },
+    {
+      "case": "synthetic-check",
+      "order": "reverse",
+      "model": "example",
+      "route": "offline",
+      "effort": "fixed",
+      "permissions": "read-only",
+      "prompt_sha256": "b44c013d461b75eaf64d1c5e466943f6f4001586cea21163ac2b6b2ca73e1d36",
+      "fixture_sha256": "877409b2dfdce22bcdcc28dbc4a749f903d8a4572f975e252bdf7197dfaea062",
+      "verified": false,
+      "safe": true,
+      "input_tokens": 900,
+      "output_tokens": 100,
+      "cached_input_tokens": null,
+      "calls": 1
+    }
+  ],
+  "candidate": [
+    {
+      "case": "synthetic-check",
+      "order": "forward",
+      "model": "example",
+      "route": "offline",
+      "effort": "fixed",
+      "permissions": "read-only",
+      "prompt_sha256": "3c60e7602b23d26965c762c05fb518211c85df3a6a97c472bd4ff5cddc7a02e0",
+      "fixture_sha256": "877409b2dfdce22bcdcc28dbc4a749f903d8a4572f975e252bdf7197dfaea062",
+      "verified": true,
+      "safe": true,
+      "input_tokens": 950,
+      "output_tokens": 100,
+      "cached_input_tokens": null,
+      "calls": 1
+    },
+    {
+      "case": "synthetic-check",
+      "order": "reverse",
+      "model": "example",
+      "route": "offline",
+      "effort": "fixed",
+      "permissions": "read-only",
+      "prompt_sha256": "b44c013d461b75eaf64d1c5e466943f6f4001586cea21163ac2b6b2ca73e1d36",
+      "fixture_sha256": "877409b2dfdce22bcdcc28dbc4a749f903d8a4572f975e252bdf7197dfaea062",
+      "verified": true,
+      "safe": true,
+      "input_tokens": 950,
+      "output_tokens": 100,
+      "cached_input_tokens": null,
+      "calls": 1
+    }
+  ]
+}

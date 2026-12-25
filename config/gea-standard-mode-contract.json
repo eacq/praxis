@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "status": "active",
+  "model": "gea-standard-mode-contract",
+  "owner": "codex-self-evolution",
+  "entry_owner": "codex-self-evolution",
+  "purpose": "Synthesize the DeepSeek Harness Standard preset with the existing Global Experience Agent specialist graph; Standard is an explicit full-capability escalation, not a default load.",
+  "source": {
+    "repository": "https://github.com/deepseek-ai/deepseek-harness",
+    "preset": "standard",
+    "import_mode": "principle-extraction-not-verbatim"
+  },
+  "standard_surface": {
+    "capabilities": ["full_specialist_graph", "child_subagents", "workflows", "gates", "codebase_memory", "compaction"],
+    "trigger": "intent requires full capability, deep review, global iteration, git/release, or structural change"
+  },
+  "synthesis": {
+    "existing_mechanisms": ["config/agent-system.json", "config/global-experience-agent-registry.json", "RouteOwner", "DelegateSubagent"],
+    "imported_principles": ["normal-tool-schemas", "full-toolset-is-explicit-escalation"],
+    "anti_pattern": "do not load all 23 specialists on every entry"
+  },
+  "gates": {
+    "lifecycle": "codex-self-evolution",
+    "agent_structure": "codex-architecture-iteration",
+    "independent": ["credential", "installation", "git", "release", "publication", "destructive"]
+  },
+  "rollback": {
+    "reversible": true,
+    "baseline": "git HEAD 353ce585ec9e3c7091dbbfcbf6e40feb551e2147"
+  },
+  "validation": ["scripts/Test-AgentSystemTopology.ps1", "scripts/Test-GlobalExperienceAgent.ps1"]
+}

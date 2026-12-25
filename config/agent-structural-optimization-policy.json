@@ -5,7 +5,7 @@
   "owner": "codex-architecture-iteration",
   "experience_owner": "codex-experience-capture",
   "baseline_id": "global-agent-structural-baseline-v1",
-  "baseline_version": "1.2.0",
+  "baseline_version": "1.3.1",
   "template": "config/minimal-agent-template.json",
   "registry": "config/global-experience-agent-registry.json",
   "runtime_snapshot_provider": "agent/40-runtime/Get-AgentStructuralOptimizationSnapshot.ps1",
@@ -98,12 +98,12 @@
     {
       "id": "durable_child_lifecycle",
       "source": "config/global-experience-agent-registry.json",
-      "contract": "Preserve parent lineage, isolated write surfaces, acceptance criteria, evidence-bearing completion, merge verification, and delegated/completed/joined/cancelled states."
+      "contract": "Preserve parent lineage, isolated write surfaces, acceptance criteria, evidence-bearing completion, merge verification, and delegated/completed/joined/cancelled states. Recheck the returned file digests before accepting a merge. A moved file needs the same content and an explicit replacement location."
     },
     {
       "id": "error_feedback_learning",
       "source": "skills/codex-error-feedback/SKILL.md",
-      "contract": "Record unexpected behavior through redacted error feedback, apply only targeted repairs, and promote only verified reusable lessons."
+      "contract": "Record unexpected behavior through redacted error feedback, apply only targeted repairs, and promote only verified reusable lessons. Separate copies, conflicting revisions and distinct attempts. Verify the adopted step and its result within the same project, requirement and tool scope."
     },
     {
       "id": "codebase_graph_evidence",
@@ -143,7 +143,7 @@
     {
       "id": "resource_economy",
       "source": "skills/codex-self-evolution/subskills/resource-economy/SKILL.md",
-      "contract": "Conserve user attention, context, model calls, tool work, and time through progressive disclosure and reuse without lowering quality, safety, privacy, or verification floors."
+      "contract": "Conserve user attention, context, model calls, tool work, and time through progressive disclosure and reuse without lowering quality, safety, privacy, or verification floors. Compare matched tasks in both orders, count failed attempts, retries and corrections, and show total time and external wait separately."
     },
     {
       "id": "extension_trust_boundary",
@@ -153,12 +153,17 @@
     {
       "id": "human_review_and_eval",
       "source": "config/agent-system.json",
-      "contract": "Expose evidence and uncertainty for human approve, edit, reject, or respond decisions, and use repeatable evaluations before claiming adoption or completion."
+      "contract": "Expose evidence and uncertainty for human approve, edit, reject, or respond decisions, and use repeatable evaluations before claiming adoption or completion. Track workflow completion separately from acceptance of the current deliverable. Unknown or expired evidence cannot verify an outcome."
     },
     {
       "id": "structural_optimization_propagation",
       "source": "config/agent-structural-optimization-policy.json",
       "contract": "After a verified Agent learning optimization is adopted, update this baseline, adapt it to affected named child profiles, synchronize the template and profiles, regenerate projections, and inject a checked snapshot before delegation."
+    },
+    {
+      "id": "agent_relation_evolution",
+      "source": "config/agent-relation-evolution-policy.json",
+      "contract": "Project current affiliation, composition, delegation, handoff, evidence-subscription, verification, and return relations into every Agent layer; share redacted information and owner-routed functional units through an adaptive relation snapshot without expanding authority, ownership, write surfaces, or tool gates."
     }
   ],
   "invalidation_conditions": [

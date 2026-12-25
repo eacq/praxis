@@ -1,40 +1,30 @@
 ---
 name: codex-project-optimization
-description: Initialize and reconcile project-local lifecycle state, requirements, workflows, experience, retrospectives, and pending events.
+description: "Project lifecycle: initialize and reconcile requirements, workflows, experience, retrospectives, and pending events. Use when a project starts, drifts from its recorded state, or needs a lifecycle checkpoint."
+license: Internal repository terms; see README.md.
+metadata:
+  owner: "codex-project-optimization"
+  capability_kind: "owner-skill"
+  invocation_class: "model-invoked"
+  version: "2"
+  entry: "skills/codex-project-optimization/SKILL.md"
+  verification: "scripts/validate.ps1"
 ---
 
 # Codex Project Lifecycle
 
-This owner establishes and reconciles project-local lifecycle authority. It does
-not own generic project diagnosis, implementation, workflow design, or global
-experience promotion:
+## Scope
 
-- `codex-self-evolution` chooses the smallest owner set at project entry.
-- `codex-information-gathering`, `codex-task-execution`, and
-  `codex-workflow-design` own evidence, changes, and repeatable operating work.
-- `codex-experience-capture` decides whether a project result can become a
-  cross-project lesson.
+Establish or reconcile `.codex/project/` when first use, state drift, a Git event or a completed iteration requires it. Ordinary diagnosis and implementation stay with their owners. Respect project opt-outs. Accept entry state from `codex-self-evolution` and the first-use profile from `codex-skill-portability`.
 
-Preserve project conventions and unrelated user work. Keep project facts in the
-project, and replace initialized unknowns only with local evidence.
+## Act on the current trigger
 
-## Project lifecycle
+- Check current local authority and the project root. For first use, Git events or completion, follow the matching part of [project lifecycle](references/project-lifecycle.md). Preserve existing conventions, files, hooks and unrelated changes. Limit edits to lifecycle state. Replace an unknown only with evidence. Record unresolved gaps and the check needed.
+- For missing state, run `scripts/init-project.ps1 -ProjectRoot <project-root>` from the Codex root. Its initializer is `scripts/initialize_project.py`. Add `-InstallGitHook` only with explicit hook authorization. Inspect the metadata-only `file-organization-review.json`. For material follow-up preview `codex-file-organization/scripts/Invoke-FileOrganizationLifecycle.ps1` first. Moves or renames need the owning skill, a separately approved plan and off-root backup.
+- At a Git milestone or completed iteration reconcile the relevant authority documents and pending events before global promotion. Retain unresolved events until durable updates succeed. Each open event needs an owner and a next step. Never claim completion while an event lacks either.
 
-Read [references/project-lifecycle.md](references/project-lifecycle.md) for first-use, Git-event, and complete-iteration requirements.
+[Shared responsibilities and authority](../codex-self-evolution/subskills/collaborative-operating-model/SKILL.md#roles-and-authority).
 
-On first use, run:
+## Verify and hand off
 
-```powershell
-python scripts/initialize_project.py --project-root <project-root> --install-git-hook
-```
-
-Replace generated unknowns only with evidence. Preserve existing files and hooks. At lifecycle triggers, reconcile project documents before any global promotion.
-
-Initialization also creates `.codex/project/file-organization.json`. Run `codex-file-organization/scripts/Invoke-FileOrganizationLifecycle.ps1 -Phase project-initialization -Apply` after initialization and at material follow-up work. It automatically archives and safely processes eligible `00-inbox` items before validating affected configuration/reference changes; source and runtime paths stay outside the automatic managed scope.
-
-## Reconciliation
-
-At a completed iteration or processed Git event, reconcile project authority
-files and pending events, then hand verified reusable outcomes to
-`codex-experience-capture`. Do not absorb implementation or workflow ownership
-merely because their results are recorded in project lifecycle files.
+Check the affected lifecycle files, initializer and organization receipts when run, pending-event state and the scoped diff. For full repository validation use `scripts/validate.ps1`. Keep project facts local. Hand only verified reusable findings to `codex-experience-capture`, requirement refreshes to `codex-requirement-authoring` and session setup to `codex-conversation-continuity`. Architecture, workflow design and global promotion remain with their respective owners.

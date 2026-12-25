@@ -1,0 +1,244 @@
+{
+  "schema_version": 2,
+  "status": "active",
+  "model": "agent-decision-request-contract",
+  "canonical_term": "Decision Request",
+  "purpose": "Carry a durable human decision request from a work item, owner, or child attempt to an authorized responder and record the response without granting execution authority.",
+  "request_kinds": [
+    {
+      "id": "ask",
+      "label": "待决策提问",
+      "required": [
+        "scope",
+        "question"
+      ],
+      "response_shape": "answer"
+    },
+    {
+      "id": "approve",
+      "label": "授权确认",
+      "required": [
+        "scope",
+        "capability",
+        "risk_class"
+      ],
+      "response_shape": "approved-or-rejected"
+    },
+    {
+      "id": "choose",
+      "label": "方案选择",
+      "required": [
+        "scope",
+        "options"
+      ],
+      "response_shape": "selected-option"
+    },
+    {
+      "id": "confirm-destructive",
+      "label": "破坏性确认",
+      "required": [
+        "scope",
+        "action",
+        "blast_radius"
+      ],
+      "response_shape": "confirmed-or-declined"
+    }
+  ],
+  "statuses": [
+    "pending",
+    "answered",
+    "expired",
+    "cancelled",
+    "superseded"
+  ],
+  "transitions": [
+    {
+      "from": "pending",
+      "to": "answered",
+      "action": "resolve",
+      "authority": "human-or-global-control"
+    },
+    {
+      "from": "pending",
+      "to": "expired",
+      "action": "expire",
+      "authority": "time"
+    },
+    {
+      "from": "pending",
+      "to": "cancelled",
+      "action": "cancel",
+      "authority": "requester-or-human"
+    },
+    {
+      "from": "pending",
+      "to": "superseded",
+      "action": "supersede",
+      "authority": "newer-request"
+    }
+  ],
+  "stable_fields": [
+    "contract",
+    "request_id",
+    "kind",
+    "status",
+    "scope",
+    "requester",
+    "question",
+    "options",
+    "capability",
+    "risk_class",
+    "action",
+    "blast_radius",
+    "response",
+    "evidence",
+    "created_at",
+    "updated_at",
+    "expires_at",
+    "idempotency_key",
+    "provenance"
+  ],
+  "request_fields": [
+    "request_id",
+    "kind",
+    "status",
+    "scope",
+    "requester",
+    "question",
+    "options",
+    "capability",
+    "risk_class",
+    "action",
+    "blast_radius",
+    "created_at",
+    "expires_at",
+    "idempotency_key",
+    "evidence"
+  ],
+  "scope_fields": [
+    "work_item_id",
+    "attempt_id",
+    "owner",
+    "child_agent_id",
+    "parent_work_item_id"
+  ],
+  "requester_fields": [
+    "kind",
+    "id",
+    "role",
+    "owner"
+  ],
+  "option_fields": [
+    "id",
+    "label",
+    "impact",
+    "requires_confirmation"
+  ],
+  "response_fields": [
+    "status",
+    "answer",
+    "accepted",
+    "selected_option_id",
+    "responder",
+    "responded_at",
+    "rationale"
+  ],
+  "evidence_kinds": [
+    "observed",
+    "estimated",
+    "inherited",
+    "derived",
+    "unavailable"
+  ],
+  "provenance_fields": [
+    "source",
+    "source_schema_version",
+    "contract_digest",
+    "state_digest",
+    "generated_at",
+    "redaction"
+  ],
+  "idempotency": {
+    "key_field": "idempotency_key",
+    "scope": "project",
+    "window_hours": 24,
+    "duplicate_behavior": "return-existing",
+    "conflict_behavior": "reject",
+    "note": "A repeated key with identical content returns the existing request; a repeated key with different content is rejected instead of creating a second request."
+  },
+  "retention": {
+    "max_age_hours": 168,
+    "expired_status": "expired",
+    "prune_behavior": "mark-expired-not-delete",
+    "answered_retention_days": 180
+  },
+  "authority": {
+    "creation": "work-item-owner-or-internal-functional-unit",
+    "resolution": "human-or-global-control",
+    "execution": "never-implied-by-a-response",
+    "note": "A response records intent only. It never expands owner scope, write surface, tool gate, or external authority, and it never starts execution by itself."
+  },
+  "compatibility": {
+    "unknown_fields_tolerated": true,
+    "missing_optional_degrades_to": "empty",
+    "state_is_append_only": true,
+    "transition_requires_typed_action": true,
+    "duplicate_request_returns_existing": true
+  },
+  "extension_points": {
+    "request_provider": "An owner may propose a decision request through the workspace action bridge.",
+    "response_provider": "A human or global-control surface may resolve a request with a typed response.",
+    "expiry_policy": "A project profile may shorten or extend the retention window within the declared bounds.",
+    "transport": "A transport adapter may carry requests across surfaces without changing their shape.",
+    "authority_boundary": "Decision requests never expand owner, write surface, tool gate, or external authority.",
+    "descriptor_contract": "Each extension descriptor names its provider, input, output, status, evidence, cost class, and authority boundary."
+  },
+  "invalidation_conditions": [
+    "A request kind is added, removed, or renamed.",
+    "A status or transition changes the allowed resolution authority.",
+    "The idempotency key scope or conflict behavior changes.",
+    "The retention window changes the meaning of expired.",
+    "A response shape starts implying execution authority."
+  ],
+  "response_rules": {
+    "answer": {
+      "required": [
+        "answer_text"
+      ],
+      "terminal_states": [
+        "answered"
+      ]
+    },
+    "approved-or-rejected": {
+      "required": [
+        "response_value"
+      ],
+      "values": [
+        "approved",
+        "rejected"
+      ],
+      "reject_requires": [
+        "reason"
+      ]
+    },
+    "selected-option": {
+      "required": [
+        "selected_option_id"
+      ],
+      "must_reference": "options"
+    },
+    "confirmed-or-declined": {
+      "required": [
+        "response_value"
+      ],
+      "values": [
+        "confirmed",
+        "declined"
+      ],
+      "decline_requires": [
+        "reason"
+      ]
+    },
+    "invariant": "a response never implies executed authority; authority_executed stays false until a separate typed action runs"
+  }
+}

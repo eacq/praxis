@@ -30,6 +30,14 @@ if ([int]$policy.schema_version -ne 1 -or -not $policy.automatic_local_optimizat
 $activeOwners = @($registry.modules | Where-Object { $_.status -eq 'active' } | ForEach-Object { [string]$_.name } | Sort-Object)
 if ($activeOwners.Count -eq 0) { throw 'Owner self-iteration review found no active owners.' }
 
+# This controller runs for complete owner reviews. A normal task does not refresh topology.
+. (Join-Path $scriptRoot 'ReviewSnapshot.ps1')
+$topology = Get-Content -LiteralPath (Join-Path $architecture '.codex/project/unit-topology-review.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+Assert-CurrentTopology $architecture $topology
+$alignment = Invoke-OwnerAlignmentCheck -ArchitectureRoot $architecture -Record:($Apply -and $project -eq $architecture)
+if ($alignment.snapshot -cne $topology.snapshot.id -or $alignment.owners -ne $activeOwners.Count -or
+    $alignment.roles -ne $topology.snapshot.unit_count -or $alignment.findings -ne 0) { throw 'Owner review snapshot mismatch.' }
+
 $review = [ordered]@{
     schema_version = 1
     result = 'analyzed'
@@ -37,6 +45,7 @@ $review = [ordered]@{
     automatic_review = [string]$policy.automatic_review
     active_owner_count = $activeOwners.Count
     active_owners = $activeOwners
+    alignment = $alignment
     automatic_local_optimization = [ordered]@{
         enabled = [bool]$policy.automatic_local_optimization.enabled
         allowed_classes = @('documentation-only', 'owner-internal-subskill-refinement', 'read-only-script-refactor', 'local-reversible-workflow-refactor')
@@ -61,7 +70,15 @@ if ($Apply) {
     $outputDirectory = Join-Path $project '.codex\project'
     New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null
     $output = Join-Path $outputDirectory 'owner-self-iteration-review.json'
-    [IO.File]::WriteAllText($output, (($review | ConvertTo-Json -Depth 7) + [Environment]::NewLine), [Text.UTF8Encoding]::new($false))
+    $previous = if ([IO.File]::Exists($output)) { [IO.File]::ReadAllText($output) } else { [string]::Empty }
+    $stamp = [regex]::Match($previous, '(?m)^[ \t]+"generated_at":\s*"([0-9T:.Z-]+)"')
+    $current = $review.generated_at
+    if ($stamp.Success) { $review.generated_at = $stamp.Groups[1].Value }
+    $identical = [string]::Equals((($review | ConvertTo-Json -Depth 7) + [Environment]::NewLine), $previous, [StringComparison]::Ordinal)
+    if (-not $identical) {
+        $review.generated_at = $current
+        [IO.File]::WriteAllText($output, (($review | ConvertTo-Json -Depth 7) + [Environment]::NewLine), [Text.UTF8Encoding]::new($false))
+    }
     $review['output'] = '.codex/project/owner-self-iteration-review.json'
 }
 

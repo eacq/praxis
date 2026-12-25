@@ -1,6 +1,7 @@
 ---
 id: concept-oh-my-codex-omx-lite-network-learning
 type: concept
+status: active
 
 promotion_authority: user-candidate-processing-20260718
 promotion_status: structurally-adopted
@@ -8,6 +9,7 @@ source: https://github.com/Yeachan-Heo/oh-my-codex;commit=435d4a9cc982ffaf83fabb
 verified: true
 learning_audience: codex
 codex_learning: Relearn external Codex workflow packages as method systems. Adopt portable gates such as fact-backed planning, explicit invocation, manifest/digest checks, lifecycle outcome vocabulary, authority leases, transport-boundary protection, and redaction tests into existing owners; do not install or copy full runtimes when their hooks, state, worktrees, and plugin surfaces would shadow the local architecture.
+owner: codex-learning
 ---
 
 # Oh My Codex and OMX Lite Network Learning

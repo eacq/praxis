@@ -57,12 +57,27 @@ try {
         throw 'PDF preflight did not route native-like PDF to the light optional parser strategy.'
     }
 
+    if ($pdfDoc.metadata.result -cne 'preflight-only' -or $pdfDoc.metadata.validation.passed -or
+        $pdfDoc.metadata.validation.content_available) { throw 'PDF preflight was mistaken for parsed content.' }
+    $parsed = Join-Path $tmp 'parsed.json'
+    $json | Set-Content -LiteralPath $parsed -Encoding UTF8
+    $retriever = Join-Path $root 'skills/codex-information-gathering/scripts/Invoke-AgentChunkingRetrieval.ps1'
+    $hit = & $retriever -RepositoryRoot $root -InputPath $parsed -VerifySource $textPath -Query '营业收入' | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0 -or $hit.decision -cne 'accept' -or $hit.retrieval[0].metadata.line_no -ne 3 -or
+        $hit.retrieval[0].metadata.source_status -cne 'verified' -or
+        $hit.retrieval[0].metadata.source_sha256 -ne (Get-FileHash -LiteralPath $textPath).Hash) {
+        throw 'The document-to-retrieval handoff lost a source, a term or a location.'
+    }
+    $suite = & python -B -X utf8 (Join-Path $root 'scripts/test_document_evidence.py') 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "Offline document evidence checks failed: $suite" }
+
     [pscustomobject]@{
         status = 'passed'
         model = 'agent-doc-parse-pipeline'
         text_chunks = @($textDoc.chunks).Count
         csv_chunks = @($csvDoc.chunks).Count
         pdf_strategy = $pdfDoc.strategy
+        source_status = $hit.retrieval[0].metadata.source_status
     } | ConvertTo-Json -Compress
 } finally {
     if (Test-Path -LiteralPath $tmp) {

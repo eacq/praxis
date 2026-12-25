@@ -38,7 +38,8 @@ async function main() {
   await healthCheck(args.proxy);
 
   const created = await proxyPostUrl(args.proxy, "/new", args.url, {}, 60000);
-  const target = created.targetId;
+  const target = created?.targetId;
+  if (typeof target !== "string" || !target.trim()) throw new Error("No target ID returned");
   const info = args.wait
     ? await waitForComplete(args.proxy, target)
     : await proxyGet(args.proxy, "/info", { target }, 10000);

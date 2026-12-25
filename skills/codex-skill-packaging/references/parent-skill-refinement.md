@@ -32,34 +32,33 @@ boundary.
 - Specialized mode contracts.
 - Detailed handoffs, examples, and tests.
 
-## Rules
+## Refine the parent
 
-1. The parent `SKILL.md` remains the only public discovery surface.
-2. Subskills must not create a separate registry entry unless later evidence
-   proves an independent owner boundary.
-3. Every moved section must leave a direct parent link, so an agent can find the
-   contract before acting.
-4. Do not compress away safety checks, rollback conditions, credential
-   boundaries, public/private release distinctions, or validation commands.
-5. Split by invocation only when the new capability needs its own autonomous
-   trigger or another skill must reach it. Otherwise keep it user-routed,
-   internal, or reference-only to avoid extra context load.
-6. Split by sequence when later steps cause premature completion of the current
+Follow the [subskill contract](subskill-contract.md) for the allowed forms,
+registry boundary, lookup, invocation policy and promotion criteria.
+
+1. Leave a direct route to each moved section. A large imported set can use
+   an owner-scoped lookup and a relative directory fallback.
+2. Keep safety checks, rollback conditions, credential boundaries, release
+   distinctions and verification steps reachable at the decision point.
+3. Split by invocation when an independent trigger or a cross-owner call
+   is necessary. Preserve explicit requests for supported internal names.
+4. Split by sequence when later steps cause premature completion of the current
    step. First sharpen the current step's completion criterion; split only when
    the remaining sequence still distracts from the required legwork.
-7. Put material on the lowest reliable information tier: parent route,
+5. Put material on the lowest reliable information tier: parent route,
    in-skill step, in-skill reference, linked reference, or subskill. Keep
    branch-specific detail behind a clear pointer, but keep required completion
    criteria inline with the step they govern.
-8. During pruning, remove duplicate meaning, stale sediment, no-op guidance,
+6. During pruning, remove duplicate meaning, stale sediment, no-op guidance,
    and avoidable negation. Prefer a positive target behavior plus an observable
    check over a broad prohibition.
-9. For an external skill, choose the least invasive compatible installation
+7. For an external skill, choose the least invasive compatible installation
    form: learn-only note, owner reference, owner-internal subskill,
    project-local skill, or global skill. The choice must state why the skill is
    necessary, what value it adds beyond existing owners, how it was adapted to
    local safety/profile/validation rules, and how to remove or revise it later.
-10. Record the economy decision in `module-registry.json`, project workflows or
+8. Record the economy decision in `module-registry.json`, project workflows or
    experience, and linked knowledge when durable behavior changes.
 
 ## Verification

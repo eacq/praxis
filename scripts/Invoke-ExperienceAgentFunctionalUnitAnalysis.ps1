@@ -122,6 +122,22 @@ foreach ($unit in $allUnits) {
     $observations = @($operationRows | Where-Object { $_.operation -in $matched })
     $sum = if ($observations.Count) { [math]::Round((($observations | ForEach-Object sum_seconds) | Measure-Object -Sum).Sum, 3) } else { 0 }
     $max = if ($observations.Count) { [math]::Round((($observations | ForEach-Object max_seconds) | Measure-Object -Maximum).Maximum, 3) } else { 0 }
+    $sampleCount = if ($observations.Count) { [int](($observations | ForEach-Object count | Measure-Object -Sum).Sum) } else { 0 }
+    $metricStatus = if ($observations.Count -gt 0) { 'observed' } elseif ($matched.Count -gt 0) { 'unobserved' } else { 'unmapped' }
+    $mean = if ($sampleCount -gt 0) { [math]::Round($sum / $sampleCount, 3) } else { $null }
+    $timingMetrics = [ordered]@{
+        schema_version = 1
+        status = $metricStatus
+        composite_time_seconds = if ($metricStatus -eq 'observed') { $sum } else { $null }
+        mean_time_seconds = $mean
+        max_time_seconds = if ($metricStatus -eq 'observed') { $max } else { $null }
+        sample_count = $sampleCount
+        mapped_operation_count = $matched.Count
+        mapped_operations = $matched
+        source = 'session-timing-ledger'
+        is_estimate = $false
+        note = if ($metricStatus -eq 'observed') { 'Composite is the sum of mapped operation durations and may overlap when one operation maps to multiple units.' } else { 'No observed duration is available; seconds remain null until a ledger observation exists.' }
+    }
     $class = if ($unit -match 'Invoke-CompleteGlobalExperienceIteration|Invoke-IsolatedGlobalExperienceIteration|Invoke-CodexVerification|validate') { 'validation_or_writeback' } elseif ($unit -match 'Memory|memory') { 'memory' } elseif ($unit -match 'Index|Graph|Chunk|Retrieve|Parse') { 'retrieval_or_index' } elseif ($unit -match 'Resource|Cleanup|Release|Transport') { 'resource_or_recovery' } else { 'runtime_or_owner' }
     $decision = if ($unit -match 'Invoke-CompleteGlobalExperienceIteration|Invoke-IsolatedGlobalExperienceIteration|Invoke-CodexVerification') { 'preserve-full-proof; optimize only preliminary or duplicated work' } elseif ($sum -gt 10) { 'candidate-for-batched-or-cached-execution' } elseif ($sum -gt 0) { 'measure-before-change' } else { 'unobserved; benchmark before change' }
     $unitRows.Add([pscustomobject][ordered]@{
@@ -129,9 +145,10 @@ foreach ($unit in $allUnits) {
         class = $class
         observed = ($observations.Count -gt 0)
         observed_operations = $matched
-        observed_count = [int](($observations | ForEach-Object count | Measure-Object -Sum).Sum)
+        observed_count = $sampleCount
         observed_sum_seconds = $sum
         observed_max_seconds = $max
+        timing_metrics = $timingMetrics
         decision = $decision
     })
 }
@@ -149,8 +166,19 @@ $hotspots = @($operationRows | Select-Object -First 12 | ForEach-Object {
     }
 })
 
+$observedFunctionalUnitCount = @($unitRows | Where-Object { $_.observed }).Count
+$unobservedFunctionalUnitCount = @($unitRows | Where-Object { -not $_.observed }).Count
+$timingMetricCoverage = [ordered]@{
+    total_functional_units = $unitRows.Count
+    observed_functional_units = $observedFunctionalUnitCount
+    unobserved_functional_units = $unobservedFunctionalUnitCount
+    observed_coverage_ratio = if ($unitRows.Count -gt 0) { [math]::Round($observedFunctionalUnitCount / $unitRows.Count, 4) } else { 0 }
+    metric_status_values = @('observed', 'unobserved', 'unmapped')
+    rule = 'Every functional unit has timing_metrics. Observed values come from session-timing-ledger operation durations; unobserved values remain null and are never fabricated.'
+}
+
 $result = [ordered]@{
-    schema_version = 1
+    schema_version = 2
     result = 'analyzed'
     generated_at = [DateTime]::UtcNow.ToString('o')
     scope = 'all-registered-experience-agent-functional-units'
@@ -159,11 +187,13 @@ $result = [ordered]@{
     analyzed_functional_unit_count = $allUnits.Count
     registered_runtime_operation_count = $runtimeOperations.Count
     observed_operation_count = $operationRows.Count
-    unobserved_functional_unit_count = @($unitRows | Where-Object { -not $_.observed }).Count
+    unobserved_functional_unit_count = $unobservedFunctionalUnitCount
+    observed_functional_unit_count = $observedFunctionalUnitCount
+    timing_metric_coverage = $timingMetricCoverage
     functional_units = $unitRows
     observed_operations = $operationRows
     observed_operation_hotspots = $hotspots
-    decision = 'inventory-complete; optimize only with function-preserving validation and keep Full closeout proof'
+    decision = 'inventory-complete; every functional unit has a composite timing metric object; optimize only with function-preserving validation and keep Full closeout proof'
 }
 
 if ($Apply) {
@@ -174,7 +204,9 @@ if ($Apply) {
     $lines = @('# Experience Agent Functional Unit Inventory','',('Generated: ' + $result.generated_at),'',('Catalog functional units: ' + $result.catalog_functional_unit_count + '; analyzed units including derived hotspots: ' + $result.analyzed_functional_unit_count + '; runtime operations: ' + $result.registered_runtime_operation_count + '; observed operations: ' + $result.observed_operation_count),'', '## Observed Hotspots','')
     foreach ($hotspot in $hotspots) { $lines += ('- ' + $hotspot.functional_unit + ': count=' + $hotspot.count + ' sum=' + $hotspot.sum_seconds + 's max=' + $hotspot.max_seconds + 's; ' + $hotspot.recommendation) }
     $lines += @('','## Registered Units','')
-    foreach ($unit in $unitRows) { $lines += ('- ' + $unit.path + ': class=' + $unit.class + '; observed=' + $unit.observed + '; sum=' + $unit.observed_sum_seconds + 's; decision=' + $unit.decision) }
+    $lines += @('', '## Composite timing metric coverage', '')
+    $lines += ('- Every functional unit has `timing_metrics`; observed coverage=' + $result.timing_metric_coverage.observed_coverage_ratio + '; observed=' + $result.observed_functional_unit_count + '; unobserved=' + $result.unobserved_functional_unit_count + '.')
+    foreach ($unit in $unitRows) { $lines += ('- ' + $unit.path + ': class=' + $unit.class + '; metric_status=' + $unit.timing_metrics.status + '; composite=' + $unit.timing_metrics.composite_time_seconds + 's; samples=' + $unit.timing_metrics.sample_count + '; decision=' + $unit.decision) }
     Write-AtomicUtf8NoBom -Path $mdPath -Value (($lines -join "`n") + "`n")
     $result.artifacts = @('.codex/project/timing-analysis/experience-agent-functional-unit-inventory.json','.codex/project/timing-analysis/experience-agent-functional-unit-inventory.md')
 }

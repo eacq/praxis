@@ -1,4 +1,5 @@
 ---
+id: concept-agent-loop-system
 title: Agent Loop System
 type: information-unit
 status: active
@@ -6,6 +7,7 @@ learning_audience: codex
 codex_learning: "Treat feynman-build-workshop episode 06 as the Global Experience Agent control-plane contract: bounded Plan-Act-Observe-Reflect-Settle loop, explicit error observations, context budget, multi-condition termination, tracing, and owner-gated tool execution."
 source: LesterYu0/feynman-build-workshop episode 06 agent-loop
 owner: codex-self-evolution
+verified: true
 verification:
   - scripts/Test-AgentLoopPolicy.ps1
   - scripts/Test-AgentHarnessContract.ps1

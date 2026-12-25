@@ -1,3 +1,14 @@
+---
+id: concept-loopx-control-plane
+type: concept
+status: active
+source: loopx-upstream-20260806
+verified: true
+learning_audience: codex
+codex_learning: Use LoopX as an optional bounded control-plane method under the existing Global Experience Agent; preserve one global controller, explicit owner leases, restartable turns, quotas, and save-point recovery without installing a second runtime controller.
+owner: codex-self-evolution
+---
+
 # LoopX Control Plane
 
 ## Source grounding

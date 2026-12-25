@@ -1,0 +1,213 @@
+{
+  "schema_version": 3,
+  "status": "active",
+  "model": "agent-work-item-planning",
+  "canonical_term": "Agent Work Item Planning",
+  "purpose": "Expose an evidence-bearing task charter, plan, workflow, dependencies, capabilities, and resource estimate without creating a second Agent state source or granting mutation authority.",
+  "stable_fields": [
+    "status",
+    "charter",
+    "plan",
+    "workflow",
+    "dependencies",
+    "skills",
+    "resource_estimate",
+    "provenance",
+    "authority_boundary"
+  ],
+  "charter_fields": [
+    "goal",
+    "scope",
+    "non_goals",
+    "acceptance"
+  ],
+  "plan_fields": [
+    "summary",
+    "milestones",
+    "checkpoints",
+    "rollback"
+  ],
+  "workflow_fields": [
+    "pattern",
+    "current_stage",
+    "stages",
+    "recovery",
+    "graph"
+  ],
+  "milestone_fields": [
+    "id",
+    "title",
+    "status",
+    "owner",
+    "depends_on",
+    "checkpoint"
+  ],
+  "stage_fields": [
+    "id",
+    "label",
+    "status",
+    "owner",
+    "exit_criteria"
+  ],
+  "skill_fields": [
+    "id",
+    "label",
+    "owner",
+    "reason",
+    "status",
+    "evidence"
+  ],
+  "resource_estimate_fields": [
+    "status",
+    "basis",
+    "time_minutes",
+    "tokens",
+    "memory_mb",
+    "storage_mb"
+  ],
+  "graph_fields": [
+    "version",
+    "nodes",
+    "ports",
+    "edges",
+    "groups",
+    "derivation",
+    "current_node",
+    "layout",
+    "provenance"
+  ],
+  "graph_node_fields": [
+    "id",
+    "kind",
+    "title",
+    "status",
+    "owner",
+    "inputs",
+    "outputs",
+    "depends_on",
+    "acceptance",
+    "resource_estimate",
+    "attempt_ref",
+    "rerun_policy"
+  ],
+  "graph_port_fields": [
+    "id",
+    "direction",
+    "label",
+    "type",
+    "required"
+  ],
+  "graph_edge_fields": [
+    "id",
+    "from",
+    "to",
+    "kind",
+    "status"
+  ],
+  "extension_points": {
+    "planning_provider": "A registered project profile may supply a bounded task charter or plan while preserving the stable fields.",
+    "workflow_provider": "A workflow owner may provide dependency-aware stages, checkpoints, and recovery boundaries.",
+    "capability_provider": "A registered owner or skill registry may add redacted capability evidence.",
+    "resource_provider": "A resource measurement may replace estimates with observed values and must identify its source.",
+    "renderer": "Each shell may choose its layout while preserving stable field semantics.",
+    "mutation_bridge": "Create, archive, plan, and decompose actions must remain typed action bridge operations.",
+    "graph_provider": "A registered workflow provider may supply a node graph while preserving stable node, port, edge, and recovery semantics.",
+    "subgraph_provider": "A registered provider may expose reusable planning subgraphs without copying durable state, credentials, or authority.",
+    "rerun_policy_provider": "A workflow owner may describe bounded local rerun impact; external or irreversible nodes require an explicit gate."
+  },
+  "compatibility": {
+    "unknown_fields_tolerated": true,
+    "missing_planning_degrades_to_not_planned": true,
+    "estimates_are_not_measurements": true,
+    "active_projection_immutable": true,
+    "mutation_requires_typed_action": true,
+    "graph_is_projection_only": true,
+    "unknown_graph_fields_tolerated": true,
+    "unknown_node_kinds_tolerated": true,
+    "derived_milestones_are_projection_only": true,
+    "graph_version_tracks_contract_version": true
+  },
+  "invalidation": [
+    "a projection writes directly to Global Experience Agent durable state",
+    "an estimate is presented as an observed resource measurement",
+    "a recommendation or milestone is treated as authorization",
+    "a dependency or owner is claimed without projection evidence",
+    "a destructive task action omits confirmation, audit, or recovery information",
+    "a graph node claims execution status without attempt evidence",
+    "a derived milestone node is treated as a durable task record"
+  ],
+  "graph_semantics": {
+    "node_kinds": {
+      "scope": {
+        "role": "charter",
+        "required": true,
+        "count": "exactly-one"
+      },
+      "plan": {
+        "role": "planning",
+        "required": true,
+        "count": "exactly-one"
+      },
+      "milestone": {
+        "role": "checkpoint",
+        "required": false,
+        "count": "zero-or-more"
+      },
+      "execute": {
+        "role": "execution",
+        "required": true,
+        "count": "exactly-one"
+      },
+      "review": {
+        "role": "verification",
+        "required": true,
+        "count": "exactly-one"
+      },
+      "child": {
+        "role": "delegation",
+        "required": false,
+        "count": "zero-or-more"
+      }
+    },
+    "rerun_policies": [
+      "projection-only",
+      "bounded-local",
+      "gate-required",
+      "no-auto-rerun"
+    ],
+    "port_rules": {
+      "id_format": "<node-id>:<port-id>",
+      "unique_within_graph": true,
+      "required_inputs_must_be_linked": true,
+      "direction_values": [
+        "input",
+        "output"
+      ]
+    },
+    "edge_rules": {
+      "must_reference_existing_ports": true,
+      "kind_values": [
+        "dependency",
+        "evidence",
+        "handoff"
+      ],
+      "acyclic_required": true,
+      "no_cross_work_item_edges": true
+    },
+    "current_node_rule": "current_node must name a projected node and never imply authorization",
+    "graph_version_rule": "graph.version always equals the planning contract schema_version"
+  },
+  "milestone_derivation": {
+    "source_field": "plan.milestones",
+    "stable_node_id": "<work-item-id>-milestone-<milestone-id-suffix>",
+    "skip_stage_milestones": [
+      "scope",
+      "plan",
+      "execute",
+      "review"
+    ],
+    "chain_order": "declaration-order between plan and execute",
+    "extra_milestone_rerun_policy": "bounded-local",
+    "projection_only": true
+  }
+}

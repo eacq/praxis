@@ -1,0 +1,16 @@
+{
+  "schema_version": 3,
+  "session_id": "fixture-session",
+  "status": "settled",
+  "phase": "idle",
+  "timing": {
+    "task_time_available": false,
+    "task_wall_clock_seconds": null,
+    "host_worked_status": "not-provided",
+    "host_reported_worked_seconds": null,
+    "client_timing": { "available": false, "client_turn_duration_sum_seconds": null },
+    "operation_wall_clock_seconds": 30.478,
+    "controller_wall_clock_seconds": 30.478,
+    "agent_session_wall_clock_seconds": 5114.124
+  }
+}

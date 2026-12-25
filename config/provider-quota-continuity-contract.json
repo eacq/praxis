@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "model": "provider-quota-continuity-contract",
+  "states": [
+    "unknown",
+    "available",
+    "exhausted",
+    "temporarily_unavailable"
+  ],
+  "wake_policy": {
+    "mode": "event",
+    "event": "provider_quota_state_changed_to_available",
+    "explicit_signal_required": true,
+    "poll_allowed": false,
+    "same_state_action": "hold_current_attempt_without_polling"
+  },
+  "exhausted_transition": {
+    "blocker_type": "provider_quota_exhausted",
+    "attempt_action": "stop_current_attempt",
+    "automation_status": "ACTIVE",
+    "allow_immediate_retry": false,
+    "poll_allowed": false,
+    "loopx_slot_spend_allowed": false,
+    "reentry_event": "provider_quota_state_changed_to_available",
+    "wake_mode": "event",
+    "same_state_action": "hold_current_attempt_without_polling"
+  },
+  "temporary_transition": {
+    "blocker_type": "provider_quota_temporarily_unavailable",
+    "attempt_action": "stop_current_attempt",
+    "automation_status": "ACTIVE",
+    "allow_immediate_retry": false,
+    "poll_allowed": false,
+    "loopx_slot_spend_allowed": false,
+    "reentry_event": "provider_quota_state_changed_to_available",
+    "wake_mode": "event",
+    "same_state_action": "hold_current_attempt_without_polling"
+  },
+  "state_path": ".codex/project/agent-collaboration-workspace/runtime/provider-quota-state.json",
+  "authority_boundary": "This contract records provider pressure and controls local retry behavior; it cannot change provider limits or grant provider access."
+}

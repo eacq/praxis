@@ -467,6 +467,11 @@ def main() -> None:
         action="store_true",
         help="use interactive selection where the OS tool supports it",
     )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="validate options and print the selected capture mode without capturing or writing an image",
+    )
     args = parser.parse_args()
 
     if args.region and args.window_id is not None:
@@ -491,6 +496,20 @@ def main() -> None:
         raise SystemExit("choose either --interactive or --active-window, not both")
     if args.list_windows and (args.region or args.window_id is not None or args.interactive):
         raise SystemExit("--list-windows only supports --app, --window-name, and --active-window")
+
+    if args.dry_run:
+        print(json.dumps({
+            "mode": "dry-run",
+            "path": args.path,
+            "capture_mode": args.mode,
+            "format": args.format,
+            "region": args.region,
+            "window_id": args.window_id,
+            "active_window": args.active_window,
+            "network_or_process_started": False,
+            "file_written": False,
+        }))
+        return
 
     test_mode = test_mode_enabled()
     system = platform.system()

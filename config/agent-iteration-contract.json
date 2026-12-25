@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "model": "agent-collaboration-iteration-contract",
+  "status": "active",
+  "purpose": "Close the collaboration iteration loop: every accepted change must carry decision evidence, a consistency report, a projection digest and an executable rollback, and completed child work must trigger a parent re-evaluation signal.",
+  "iteration_loop": {
+    "stage_count": 6,
+    "stages": [
+      { "id": "observe", "label": "观察", "output": "observation record with source and timestamp", "required": true },
+      { "id": "propose", "label": "提议", "output": "candidate change with hypothesis and scope", "required": true },
+      { "id": "review", "label": "评审", "output": "decision evidence with reviewer identity and basis", "required": true },
+      { "id": "apply", "label": "应用", "output": "applied change with write scopes and projection digest", "required": true },
+      { "id": "verify", "label": "验证", "output": "consistency report plus the narrowest gate output", "required": true },
+      { "id": "record", "label": "记录", "output": "iteration record with evidence pointers and rollback reference", "required": true }
+    ],
+    "entry_gate": "The iteration has a named owner, a scope, and a rollback path.",
+    "exit_gate": "Evidence, consistency report, projection digest and rollback record are all present; gates are green."
+  },
+  "reevaluation": {
+    "policy_ref": "#reevaluation",
+    "trigger": "child-completed",
+    "required_when": "A parent work item has at least one completed child and is not itself complete.",
+    "child_completed_statuses": ["completed", "done", "merged", "verified"],
+    "parent_terminal_statuses": ["completed", "cancelled"],
+    "signal_fields": ["parent_id", "required", "trigger", "child_ids", "policy_ref", "since"],
+    "projection_marker": "reevaluation",
+    "attention_kind": "parent-reevaluation",
+    "max_age_hours": 24
+  },
+  "evidence": {
+    "required_kinds": [
+      "decision-evidence",
+      "consistency-report",
+      "projection-digest",
+      "attempt-provenance"
+    ],
+    "optional_kinds": ["cdp-evidence", "native-device-evidence"],
+    "decision_evidence_fields": ["decided_by", "decided_at", "basis", "scope"],
+    "consistency_report_fields": ["status", "issue_count", "issues", "contracts", "surfaces", "generated_at"],
+    "projection_digest_algorithms": ["sha256"],
+    "missing_evidence_behavior": "block-promotion"
+  },
+  "rollback": {
+    "required": true,
+    "strategy": "restore the previous derived artifact or release pointer, then re-run the narrowest gate",
+    "record_fields": ["command", "verification", "recorded_at"],
+    "verification_examples": [
+      "scripts/Test-AgentOwnerCardDrift.ps1 -RepositoryRoot F:\\codex",
+      "scripts/Sync-AgentCollaborationPlatformPlan.ps1 -RepositoryRoot F:\\codex -Verify"
+    ]
+  },
+  "promotion": {
+    "requires": ["decision-evidence", "consistency-report", "projection-digest", "rollback"],
+    "trial_window_hours": 24,
+    "regression_behavior": "keep the candidate as a record, do not promote"
+  },
+  "compatibility": {
+    "unknown_field_behavior": "tolerate-and-report",
+    "unknown_version_behavior": "refuse",
+    "supersedes": ["agent-owner-self-iteration-policy.json"]
+  },
+  "checks": [
+    "config/agent-iteration-contract.json parses as JSON",
+    "iteration_loop exposes exactly six required stages",
+    "reevaluation trigger and policy anchor match the projection helper",
+    "evidence.required_kinds contains decision-evidence, consistency-report, projection-digest and attempt-provenance",
+    "rollback.required is true and verification examples are executable script paths",
+    "referenced gates exist on disk"
+  ]
+}

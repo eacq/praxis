@@ -6,6 +6,7 @@ source: user-provided private book shelf plus darwin-skill and SkillOpt method s
 verified: true
 learning_audience: codex
 codex_learning: Evolve one owner-internal skill candidate at a time through harvest, mine, compose, propose, score, gate, validate, adopt-or-revert, and consolidate; use book lenses as guarded review models rather than automatic authority.
+owner: codex-experience-capture
 ---
 
 # Agent Skill Evolution Optimization
@@ -14,7 +15,7 @@ codex_learning: Evolve one owner-internal skill candidate at a time through harv
 
 - Darwin Skill source: `https://github.com/alchaincyf/darwin-skill`, inspected at commit `7c7b7909b630dc3b5cbb91bd4bcb1b10bfb1f894`.
 - SkillOpt source: `https://github.com/microsoft/SkillOpt`, inspected at commit `61735e3922efc2b90c6d6cab561e62e98452ca90`.
-- Brian Arthur book source: user-provided local EPUB at `F:/codex/book/技术的本质：技术是什么，它是如何进化的（经典版） (［美］布莱恩•阿瑟曹东溟　王健译) (z-library.sk, 1lib.sk, z-lib.sk).epub`.
+- Brian Arthur book source: user-provided local EPUB (private source; resolve only in the owner-approved local catalog).
 - Local adaptation: `skills/codex-experience-capture/subskills/skill-evolution-optimization/SKILL.md`.
 - Book shelf scanner: `skills/codex-experience-capture/scripts/Invoke-ExperienceBookShelfLearning.ps1`.
 

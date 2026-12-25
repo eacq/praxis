@@ -14,6 +14,7 @@ $policy = Get-Content -LiteralPath (Join-Path $root 'config\agent-interface-poli
 $network = Get-Content -LiteralPath (Join-Path $root 'config\agent-owner-connections.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $minimalTemplate = Get-Content -LiteralPath (Join-Path $root 'config\minimal-agent-template.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $structuralOptimizationPolicy = Get-Content -LiteralPath (Join-Path $root 'config\agent-structural-optimization-policy.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$relationEvolutionPolicy = Get-Content -LiteralPath (Join-Path $root 'config\agent-relation-evolution-policy.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $projection = [ordered]@{}
 
 function Assert-AgentRelativePath([string]$RelativePath) {
@@ -44,7 +45,7 @@ function Add-Projection([string]$RelativePath, [object]$Value) {
 }
 
 $rootAgent = $registry.root_agent
-Add-Projection 'agent/00-root/global-experience-agent/agent.json' (New-Projection 'root:global-experience-agent' 'root-agent' @('config/agent-system.json', 'config/global-experience-agent-registry.json') ([ordered]@{
+Add-Projection 'agent/00-root/global-experience-agent/agent.json' (New-Projection 'root:global-experience-agent' 'root-agent' @('config/agent-system.json', 'config/global-experience-agent-registry.json', 'config/agent-relation-evolution-policy.json') ([ordered]@{
     id = $rootAgent.id
     owner = $rootAgent.owner
     purpose = $rootAgent.purpose
@@ -55,6 +56,7 @@ Add-Projection 'agent/00-root/global-experience-agent/agent.json' (New-Projectio
     concepts = @($registry.concept_agents.id)
     specialist_count = @($network.owners).Count
     exit_count = @($policy.exits).Count
+    relation_evolution = $registry.relation_evolution
 }))
 
 foreach ($interface in @($policy.interfaces | Sort-Object id)) {
@@ -72,12 +74,14 @@ foreach ($interface in @($policy.interfaces | Sort-Object id)) {
 
 foreach ($concept in @($registry.concept_agents | Sort-Object id)) {
     $id = [string]$concept.id
-    Add-Projection "agent/20-agents/concepts/$id/agent.json" (New-Projection "concept:$id" 'concept-agent' @('config/global-experience-agent-registry.json') ([ordered]@{
+    Add-Projection "agent/20-agents/concepts/$id/agent.json" (New-Projection "concept:$id" 'concept-agent' @('config/global-experience-agent-registry.json', 'config/agent-relation-evolution-policy.json') ([ordered]@{
         id = $id
         owners = @($concept.owners)
         resources = @($concept.resources)
         purpose = $concept.purpose
         child_policy = $registry.dynamic_subagents.policy
+        relation_snapshot_provider = $relationEvolutionPolicy.verification.snapshot_provider
+        collaboration_modes = @($relationEvolutionPolicy.collaboration_modes | Where-Object { 'concept' -in @($_.applies_to) } | ForEach-Object id)
     }))
 }
 
@@ -85,7 +89,7 @@ foreach ($owner in @($network.owners | Sort-Object owner)) {
     $id = [string]$owner.owner
     $incoming = @($network.connections | Where-Object to -eq $id)
     $outgoing = @($network.connections | Where-Object from -eq $id)
-    Add-Projection "agent/20-agents/specialists/$id/agent.json" (New-Projection "specialist:$id" 'specialist-agent' @('config/global-experience-agent-registry.json', 'config/agent-owner-connections.json', [string]$owner.skill) ([ordered]@{
+    Add-Projection "agent/20-agents/specialists/$id/agent.json" (New-Projection "specialist:$id" 'specialist-agent' @('config/global-experience-agent-registry.json', 'config/agent-owner-connections.json', 'config/agent-relation-evolution-policy.json', [string]$owner.skill) ([ordered]@{
         id = $id
         owner = $id
         plane = $owner.plane
@@ -99,10 +103,13 @@ foreach ($owner in @($network.owners | Sort-Object owner)) {
         incoming = @($incoming | ForEach-Object { [ordered]@{ from = $_.from; artifact = $_.artifact; event = $_.event } })
         outgoing = @($outgoing | ForEach-Object { [ordered]@{ to = $_.to; artifact = $_.artifact; event = $_.event } })
         return_boundary = 'root Agent save point'
+        relation_snapshot_provider = $relationEvolutionPolicy.verification.snapshot_provider
+        shared_information_units = @($relationEvolutionPolicy.shared_information_units.id)
+        shared_functional_units = @($relationEvolutionPolicy.shared_functional_units.id)
     }))
 }
 
-Add-Projection 'agent/20-agents/children/template/agent.json' (New-Projection 'child:template' 'child-agent-template' @('config/global-experience-agent-registry.json', 'config/minimal-agent-template.json') ([ordered]@{
+Add-Projection 'agent/20-agents/children/template/agent.json' (New-Projection 'child:template' 'child-agent-template' @('config/global-experience-agent-registry.json', 'config/minimal-agent-template.json', 'config/agent-relation-evolution-policy.json') ([ordered]@{
     template = 'config/minimal-agent-template.json'
     id_pattern = 'parent-session/child-id'
     policy = $registry.dynamic_subagents.policy
@@ -115,11 +122,12 @@ Add-Projection 'agent/20-agents/children/template/agent.json' (New-Projection 'c
     safety = $registry.dynamic_subagents.safety
     structural_optimization_inheritance = $registry.dynamic_subagents.structural_optimization_inheritance
     structural_optimization_template = $minimalTemplate.structural_optimization_inheritance
+    relation_evolution = $minimalTemplate.relation_evolution
 }))
 
 foreach ($child in @($registry.child_agent_profiles | Sort-Object id)) {
     $id = [string]$child.id
-    Add-Projection "agent/20-agents/children/$id/agent.json" (New-Projection "child:$id" 'child-agent-profile' @('config/global-experience-agent-registry.json', 'config/minimal-agent-template.json', 'config/agent-structural-optimization-policy.json', [string]$child.skill) ([ordered]@{
+    Add-Projection "agent/20-agents/children/$id/agent.json" (New-Projection "child:$id" 'child-agent-profile' @('config/global-experience-agent-registry.json', 'config/minimal-agent-template.json', 'config/agent-structural-optimization-policy.json', 'config/agent-relation-evolution-policy.json', [string]$child.skill) ([ordered]@{
         id = $id
         parent_concept = $child.parent_concept
         owner = $child.owner
@@ -132,6 +140,7 @@ foreach ($child in @($registry.child_agent_profiles | Sort-Object id)) {
         delegation_payload_policy = $child.delegation_payload_policy
         feynman_structural_scaffold = $child.feynman_structural_scaffold
         structural_optimization_inheritance = $child.structural_optimization_inheritance
+        relation_profile = $child.relation_profile
         inherited_structural_optimizations = @($structuralOptimizationPolicy.required_optimizations)
         main_corpus_study_required = $child.main_corpus_study_required
         readability_gate = $child.readability_gate
@@ -224,7 +233,16 @@ foreach ($entry in $projection.GetEnumerator()) {
         if (-not (Test-Path -LiteralPath $parent -PathType Container)) { [void](New-Item -ItemType Directory -Path $parent -Force) }
         $temp = "$path.$([Guid]::NewGuid().ToString('N')).tmp"
         [IO.File]::WriteAllText($temp, $expected + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
-        Move-Item -LiteralPath $temp -Destination $path -Force
+        if (Test-Path -LiteralPath $path -PathType Leaf) {
+            try {
+                [IO.File]::Replace($temp, $path, $null, $true)
+            } catch {
+                Remove-Item -LiteralPath $path -Force
+                Move-Item -LiteralPath $temp -Destination $path -Force
+            }
+        } else {
+            Move-Item -LiteralPath $temp -Destination $path -Force
+        }
     }
 }
 

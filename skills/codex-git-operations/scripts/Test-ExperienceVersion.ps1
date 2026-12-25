@@ -1,16 +1,20 @@
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $calculator = Join-Path $root 'skills\codex-git-operations\scripts\Get-ExperienceVersion.ps1'
-$private = & $calculator -Action PrivateRelease -RepositoryRoot $root -CurrentVersion '1.1.0.0' -PublicReleaseRows @('v1.1 Latest v1.1 2026-07-18') -PrivateReleaseRows @('v1.1 Latest private-v1.1 2026-07-18') -UseProvidedReleaseRows | ConvertFrom-Json
-if ($private.version -ne '1.2.0.0' -or $private.release_tag -ne 'v1.2') { throw 'Private release version did not increment from the existing private release.' }
-$firstPrivate = & $calculator -Action PrivateRelease -RepositoryRoot $root -CurrentVersion '1.1.0.0' -PublicReleaseRows @('v1.1 Latest v1.1 2026-07-18') -PrivateReleaseRows @() -UseProvidedReleaseRows | ConvertFrom-Json
-if ($firstPrivate.version -ne '1.0.0.0' -or $firstPrivate.release_tag -ne 'v1.0') { throw 'First private release version did not retain the initialized private component.' }
-$autoFix = & $calculator -Action AutoFix -RepositoryRoot $root -CurrentVersion '2.1.0.0' -PublicReleaseRows @('v2.0 Latest v2.0 2026-07-20') -PrivateReleaseRows @() -UseProvidedReleaseRows | ConvertFrom-Json
-if ($autoFix.version -ne '2.1.0.1' -or $autoFix.release_tag -ne 'v2.1') { throw 'AutoFix did not preserve the current release components.' }
-$autoFeature = & $calculator -Action AutoFeature -RepositoryRoot $root -CurrentVersion '2.1.0.1' -PublicReleaseRows @('v2.0 Latest v2.0 2026-07-20') -PrivateReleaseRows @() -UseProvidedReleaseRows | ConvertFrom-Json
-if ($autoFeature.version -ne '2.1.1.0' -or $autoFeature.release_tag -ne 'v2.1') { throw 'AutoFeature did not preserve the current release components.' }
 $fixture = & (Join-Path $root 'scripts\Resolve-CodexRunRoot.ps1') -ArchitectureRoot $root -Kind tmp -ChildPath ('experience-changelog-' + [guid]::NewGuid().ToString('N')) -Create
 try {
+    $private = & $calculator -Action PrivateRelease -RepositoryRoot $fixture -CurrentVersion '1.1.0.0' -PublicReleaseRows @('v1.1 Latest v1.1 2026-07-18') -PrivateReleaseRows @('v1.1 Latest private-v1.1 2026-07-18') -UseProvidedReleaseRows -UseProvidedOccupiedVersions | ConvertFrom-Json
+    if ($private.version -ne '1.2.0.0' -or $private.release_tag -ne 'v1.2') { throw 'Private release version did not increment from the existing private release.' }
+    $firstPrivate = & $calculator -Action PrivateRelease -RepositoryRoot $fixture -CurrentVersion '1.1.0.0' -PublicReleaseRows @('v1.1 Latest v1.1 2026-07-18') -PrivateReleaseRows @() -UseProvidedReleaseRows -UseProvidedOccupiedVersions | ConvertFrom-Json
+    if ($firstPrivate.version -ne '1.0.0.0' -or $firstPrivate.release_tag -ne 'v1.0') { throw 'First private release version did not retain the initialized private component.' }
+    $autoFix = & $calculator -Action AutoFix -RepositoryRoot $fixture -CurrentVersion '2.1.0.0' -PublicReleaseRows @('v2.0 Latest v2.0 2026-07-20') -PrivateReleaseRows @() -UseProvidedReleaseRows -UseProvidedOccupiedVersions | ConvertFrom-Json
+    if ($autoFix.version -ne '2.1.0.1' -or $autoFix.release_tag -ne 'v2.1') { throw 'AutoFix did not preserve the current release components.' }
+    $autoFeature = & $calculator -Action AutoFeature -RepositoryRoot $fixture -CurrentVersion '2.1.0.1' -PublicReleaseRows @('v2.0 Latest v2.0 2026-07-20') -PrivateReleaseRows @() -UseProvidedReleaseRows -UseProvidedOccupiedVersions | ConvertFrom-Json
+    if ($autoFeature.version -ne '2.1.1.0' -or $autoFeature.release_tag -ne 'v2.1') { throw 'AutoFeature did not preserve the current release components.' }
+    $collisionAwareFeature = & $calculator -Action AutoFeature -RepositoryRoot $fixture -CurrentVersion '2.0.0.1' -PublicReleaseRows @('v2.0 Latest v2.0 2026-07-20') -PrivateReleaseRows @() -UseProvidedReleaseRows -OccupiedVersions @('2.0.1.0') -UseProvidedOccupiedVersions | ConvertFrom-Json
+    if ($collisionAwareFeature.version -ne '2.0.2.0' -or $collisionAwareFeature.occupied_version_collision_count -ne 1 -or @($collisionAwareFeature.skipped_occupied_versions) -notcontains '2.0.1.0') { throw 'AutoFeature did not skip an occupied four-part release identity.' }
+    $collisionAwareFix = & $calculator -Action AutoFix -RepositoryRoot $fixture -CurrentVersion '2.0.0.1' -PublicReleaseRows @('v2.0 Latest v2.0 2026-07-20') -PrivateReleaseRows @() -UseProvidedReleaseRows -OccupiedVersions @('2.0.0.2','2.0.0.3') -UseProvidedOccupiedVersions | ConvertFrom-Json
+    if ($collisionAwareFix.version -ne '2.0.0.4' -or $collisionAwareFix.occupied_version_collision_count -ne 2) { throw 'AutoFix did not advance past consecutive occupied four-part release identities.' }
     '1.4.0.0' | Set-Content -LiteralPath (Join-Path $fixture 'VERSION') -Encoding UTF8
     @(
         '# Changelog / Update Log',
@@ -38,6 +42,15 @@ try {
     New-Item -ItemType Directory -Force -Path (Join-Path $fixture 'docs\release-notes') | Out-Null
     '# Fixture release note' | Set-Content -LiteralPath (Join-Path $fixture 'docs\release-notes\v1.4.0.0.md') -Encoding UTF8
     & git -C $fixture init -q
+    $offline = & $calculator -Action Initialize -RepositoryRoot $fixture -UseProvidedReleaseRows -UseProvidedOccupiedVersions | ConvertFrom-Json
+    if ($offline.version -ne '1.0.0.0') { throw 'An explicit empty release history should work without any Git remotes.' }
+    $missingRemote = $false
+    try {
+        & $calculator -RepositoryRoot $fixture -PublicReleaseRows @('v2.0') -UseProvidedOccupiedVersions | Out-Null
+    } catch {
+        $missingRemote = $_.Exception.Message -like "*'origin' remote*"
+    }
+    if (-not $missingRemote) { throw 'Missing release history must still require its own remote.' }
     & git -C $fixture config user.email 'fixture@example.invalid'
     & git -C $fixture config user.name 'Fixture'
     & git -C $fixture add .

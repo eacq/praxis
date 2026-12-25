@@ -4,13 +4,12 @@ import path from "node:path";
 import {
   DEFAULT_PROXY,
   healthCheck,
-  proxyGet,
-  proxyEval,
+  evalJs,
   proxyPostUrl,
   waitForComplete,
   closeTab,
 } from "./lib/cdp-utils.mjs";
-import { isPdfHead } from "./lib/pdf-utils.mjs";
+import { fetchToBuffer, isPdfHead, streamToDisk } from "./lib/pdf-utils.mjs";
 
 function usage() {
   console.log(`Usage:
@@ -62,102 +61,62 @@ async function main() {
   if (!args.out) throw new Error("--out is required");
   if (!args.url && !args.target) throw new Error("Provide --url or --target");
 
+  if (!Number.isSafeInteger(args.chunkSize) || args.chunkSize < 1) {
+    throw new Error("--chunk-size must be a positive integer");
+  }
   // Fail fast with a friendly message if the CDP proxy isn't running.
   await healthCheck(args.proxy);
 
   let target = args.target;
   let openedByScript = false;
 
-  if (!target) {
-    const created = await proxyPostUrl(args.proxy, "/new", args.url, {}, 60000);
-    target = created.targetId;
-    openedByScript = true;
-    await waitForComplete(args.proxy, target);
-  } else if (args.url) {
-    await proxyPostUrl(args.proxy, "/navigate", args.url, { target }, 60000);
-    await waitForComplete(args.proxy, target);
-  }
-
-  // FIX: fetch the *requested* URL, not location.href — the page may have
-  // JS-redirected after navigation, and fetching location.href would grab the
-  // redirected HTML page instead of the PDF. Fall back to location.href only
-  // when --target was given without --url (caller already navigated).
-  const fetchTarget = args.url ? JSON.stringify(args.url) : "location.href";
-  const initJs = `(
-    async () => {
-      const r = await fetch(${fetchTarget}, { credentials: "include" });
-      const ct = r.headers.get("content-type") || "";
-      const ab = await r.arrayBuffer();
-      window.__sjtuLiteratureDownloaderBytes = new Uint8Array(ab);
-      return {
-        ok: r.ok,
-        status: r.status,
-        contentType: ct,
-        size: window.__sjtuLiteratureDownloaderBytes.length,
-        url: location.href,
-        head: Array.from(window.__sjtuLiteratureDownloaderBytes.slice(0, 8))
-      };
-    }
-  )()`;
-
-  const init = await proxyEval(args.proxy, target, initJs, 120000);
-  const meta = init.value;
-  if (!meta || !meta.ok) {
-    throw new Error(`Browser fetch failed: ${JSON.stringify(meta)}`);
-  }
-
-  const headBytes = Buffer.from(meta.head || []);
-  if (!args.allowNonPdf && !isPdfHead(headBytes)) {
-    // Clean up the window var before erroring out.
-    await proxyEval(args.proxy, target, `delete window.__sjtuLiteratureDownloaderBytes`, 10000).catch(() => {});
-    throw new Error(
-      `Downloaded content is not a PDF. content-type=${meta.contentType}, head=${JSON.stringify(meta.head)}. ` +
-        `If this is expected, rerun with --allow-non-pdf.`
-    );
-  }
-
-  fs.mkdirSync(path.dirname(path.resolve(args.out)), { recursive: true });
-  const stream = fs.createWriteStream(args.out);
-  const size = Number(meta.size);
   try {
-    for (let start = 0; start < size; start += args.chunkSize) {
-      const end = Math.min(start + args.chunkSize, size);
-      const chunkJs = `(
-        () => {
-          const bytes = window.__sjtuLiteratureDownloaderBytes.slice(${start}, ${end});
-          let bin = "";
-          for (let i = 0; i < bytes.length; i += 0x8000) {
-            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-          }
-          return btoa(bin);
-        }
-      )()`;
-      const chunk = await proxyEval(args.proxy, target, chunkJs, 120000);
-      stream.write(Buffer.from(chunk.value, "base64"));
+    if (!target) {
+      const created = await proxyPostUrl(args.proxy, "/new", args.url, {}, 60000);
+      target = created?.targetId;
+      if (typeof target !== "string" || !target.trim()) throw new Error("No target ID returned");
+      openedByScript = true;
+      await waitForComplete(args.proxy, target);
+    } else if (args.url) {
+      await proxyPostUrl(args.proxy, "/navigate", args.url, { target }, 60000);
+      await waitForComplete(args.proxy, target);
     }
-    await new Promise((resolve, reject) => {
-      stream.end(resolve);
-      stream.on("error", reject);
-    });
+
+    // Prefer the requested address even after a page redirect.
+    const url = args.url || await evalJs(args.proxy, target, "location.href");
+    if (typeof url !== "string" || !url) throw new Error("No document URL");
+    const result = await saveDocument(args, target, url);
+    console.log(JSON.stringify(result, null, 2));
   } finally {
-    // Always clean up the window var.
-    await proxyEval(args.proxy, target, `delete window.__sjtuLiteratureDownloaderBytes`, 10000).catch(() => {});
+    if (args.close && openedByScript) await closeTab(args.proxy, target);
   }
+}
 
-  const saved = fs.readFileSync(args.out);
-  const savedHead = saved.subarray(0, 8).toString("ascii");
-  const result = {
-    out: path.resolve(args.out),
-    bytes: saved.length,
-    contentType: meta.contentType,
-    sourceUrl: meta.url,
-    signature: savedHead,
-    pdf: savedHead.startsWith("%PDF"),
-  };
-  console.log(JSON.stringify(result, null, 2));
-
-  if (args.close && openedByScript) {
-    await closeTab(args.proxy, target);
+async function saveDocument(args, target, url) {
+  const out = path.resolve(args.out);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  const stage = fs.mkdtempSync(path.join(path.dirname(out), ".pdf-"));
+  const temp = path.join(stage, "transfer");
+  try {
+    const meta = await fetchToBuffer(args.proxy, target, url, {requirePdf: !args.allowNonPdf});
+    if (!meta.ok) throw new Error("Document transfer failed: " + meta.err);
+    await streamToDisk(args.proxy, target, meta.varName, meta.size, temp, args.chunkSize);
+    const fd = fs.openSync(temp, "r");
+    const head = Buffer.alloc(Math.min(8, meta.size));
+    try {
+      if (fs.fstatSync(fd).size !== meta.size || fs.readSync(fd, head) !== head.length ||
+          !head.equals(Buffer.from(meta.head)) || (!args.allowNonPdf && !isPdfHead(head))) {
+        throw new Error("Transfer does not match the declared document");
+      }
+    } finally {
+      fs.closeSync(fd);
+    }
+    fs.renameSync(temp, out);
+    return {out, bytes: meta.size, contentType: meta.contentType, sourceUrl: meta.url,
+            signature: head.toString("ascii"), pdf: isPdfHead(head)};
+  } finally {
+    fs.rmSync(temp, {force: true});
+    fs.rmdirSync(stage);
   }
 }
 

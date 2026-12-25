@@ -5,13 +5,9 @@ description: Codex Home import 'notion-knowledge-capture'; use through codex-kno
 
 # Imported Codex Home Package: notion-knowledge-capture
 
-**Owner:** $(@{Name=notion-knowledge-capture; Owner=codex-knowledge-system; Source=%USERPROFILE%\.codex\skills\notion-knowledge-capture}.Owner)
-**Invocation:** owner-routed internal subskill; do not register this package as a new global entry point.
-**Imported source:** upstream/ (portable workflow and non-secret assets only).
+**Owner:** codex-knowledge-system
+**Invocation:** owner-routed internal subskill. Open [the local owner](../../../SKILL.md) first.
 
-## Contract
-
-1. Reuse the upstream material only when the parent owner selects this mode.
-2. Follow the parent owner's authority, privacy, validation, and handoff rules.
-3. Local provider, account, path, runtime, and credential choices remain in the private migration profile; never reconstruct them from the imported content.
-4. Before changing this package, compare its trigger, artifacts, and safety boundary with the parent owner and promote only with verified reuse evidence.
+Apply the [import rules](../../../../codex-skill-packaging/references/subskill-contract.md#imported-material)
+before reading [upstream material](upstream/SKILL.md). Respect owner limits
+and private configuration. A package supplies no authority.

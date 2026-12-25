@@ -29,6 +29,8 @@ existing diagram's structure and grouping its edges into a handful of named "lin
 ```json
 {
   "stations": {
+    "code":   {"label": "Source code",      "gx": 0, "gy": 4},
+    "extract":{"label": "Extract graph",    "gx": 2, "gy": 4},
     "nl":     {"label": "Natural language", "gx": 0, "gy": 2},
     "layout": {"label": "Auto-layout",      "gx": 4, "gy": 2, "interchange": true},
     "drawio": {"label": ".drawio",          "gx": 6, "gy": 2, "interchange": true}

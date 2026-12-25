@@ -15,6 +15,8 @@ description: >-
 
 # Academic Search — Router
 
+> [Missing files](../../../../../../docs/SKILL-DEPENDENCIES.md) · `manifest.yaml` is absent in this checkout. Use the information-gathering owner for source-level searches. Do not claim a strict impact audit without its search, deduplication and source-tier rules. Steps requiring missing files apply only to a verified complete copy.
+
 This skill is split into two layers:
 
 - A **static layer** under `static/` that holds versioned, reusable content fragments (the MCP tool inventory and shared modules, and source routing plus operational rules).
@@ -28,7 +30,7 @@ Follow these five steps every time the skill is invoked.
 
 ### 1. Load the manifest and the core layer
 
-Read [manifest.yaml](manifest.yaml). It declares the `workflow` axis, the allowed values, and the file paths each value maps to.
+In a complete copy, read `manifest.yaml`. It declares the `workflow` axis, the allowed values, and the file paths each value maps to.
 
 Also read every file listed under `always_load`:
 

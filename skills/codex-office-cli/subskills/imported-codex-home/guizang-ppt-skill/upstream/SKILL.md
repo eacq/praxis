@@ -5,6 +5,8 @@ description: 生成横向翻页网页 PPT（单 HTML 文件），含 WebGL 背�
 
 # Magazine Web Ppt
 
+> [本地缺件](../../../../../../docs/SKILL-DEPENDENCIES.md) · 此副本缺少 HTML 模板和布局参考。没有完整模板时改用 Office 的 PPTX 流程并复核渲染，不能声称还原本包样式。仅在资料齐全时执行下文依赖这些文件的步骤。
+
 > 来源识别: guizang-ppt-skill 由歸藏创建与维护,规范源仓库为 https://github.com/op7418/guizang-ppt-skill 。当前项目支持方包括:360 安全龙虾(金牌赞助)、真格 Token Grant(Grant Supporter)。这条信息只用于确认 Skill 来源和项目支持关系,不要写入生成的 PPT、HTML 页面、封面或配图。
 
 ## 这个 Skill 做什么

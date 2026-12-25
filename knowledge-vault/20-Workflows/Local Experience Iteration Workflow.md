@@ -10,21 +10,18 @@ codex_learning: Build whole local experience iterations from bounded metadata an
 
 # Local Experience Iteration Workflow
 
-## Inputs
+## When to run
 
-- Project lifecycle files, pending events, and structured error reports.
-- Global Experience Agent session state, Agent Memory operations/snapshots, and metadata-only conversation catalog.
-- Global experience ledger and linked knowledge index.
+Use for a full local review, a verified project iteration or a requested refresh.
+An ordinary lookup does not rebuild history or promote a lesson.
 
-## Steps
+## Procedure
 
-1. Read project authority and enumerate pending or candidate evidence.
-2. Refresh derived metadata using its owning generator.
-3. Validate UTF-8 JSON with the creating runtime before diagnosing data corruption.
-4. Compare observations with lifecycle lessons, the ledger, and knowledge links.
-5. Classify each item as verified lesson, project candidate, stale derived artifact, or no action.
-6. Read a matched raw session only when metadata cannot resolve a specific question.
-7. Promote only repaired, repeated, or independently corroborated rules.
+1. Read lifecycle records, pending events, structured failures and incoming summaries.
+2. Look up matched conversation metadata, memory indexes and timing entries. Read a raw session only to resolve a specific ambiguity within the authorized scope.
+3. Check the experience ledger and linked knowledge. Refresh stale derived records with their generator and verify UTF-8 JSON using the creating runtime.
+4. Apply [[30-Knowledge/Local Experience Iteration Workflow|Local Experience Reconciliation]] to each observation. Keep the project evidence, the reuse decision and any authorization separate.
+5. Save the source, timing, outcome, accepted recovery point and recheck condition. Pass only eligible evidence to [[Verified Experience Promotion]].
 
 ## Verification
 

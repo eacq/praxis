@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "status": "active",
+  "model": "agent-resource-evidence-contract",
+  "canonical_term": "Resource Evidence",
+  "purpose": "Carry per-dimension resource claims with their kind, source, timestamp, scope, and freshness so estimates, budgets, quotas, and measurements are never silently merged.",
+  "evidence_kinds": {
+    "observed": {
+      "trust": "measured",
+      "requires": ["value", "source", "observed_at"],
+      "aggregation": "sum",
+      "note": "A runtime measurement such as agent wall clock, token usage, or child elapsed time."
+    },
+    "estimated": {
+      "trust": "inferred",
+      "requires": ["value", "source", "basis"],
+      "aggregation": "sum-separate-series",
+      "note": "An owner or controller estimate; it must never be promoted to observed without a new measurement."
+    },
+    "budget": {
+      "trust": "declared",
+      "requires": ["limit", "source", "period"],
+      "aggregation": "limit-only",
+      "note": "A declared ceiling for a scope; it is not consumption."
+    },
+    "quota": {
+      "trust": "declared",
+      "requires": ["value", "source", "state"],
+      "aggregation": "min-remaining",
+      "note": "A provider quota state carried from provider-quota-continuity-contract.json."
+    },
+    "unavailable": {
+      "trust": "unknown",
+      "requires": ["reason", "source"],
+      "aggregation": "never-imputed",
+      "note": "The dimension is unknown; an unavailable dimension is not zero and must not be replaced by a guess."
+    }
+  },
+  "dimensions": [
+    { "id": "time_minutes", "unit": "minutes", "aggregation": "sum-observed-preferred" },
+    { "id": "tokens", "unit": "tokens", "aggregation": "sum-observed-preferred" },
+    { "id": "memory_mb", "unit": "megabytes", "aggregation": "max-per-attempt" },
+    { "id": "storage_mb", "unit": "megabytes", "aggregation": "sum" },
+    { "id": "api_cost_usd", "unit": "usd", "aggregation": "sum-observed-preferred" },
+    { "id": "concurrency", "unit": "slots", "aggregation": "max-per-owner" }
+  ],
+  "evidence_fields": [
+    "evidence_id",
+    "kind",
+    "dimension",
+    "value",
+    "unit",
+    "limit",
+    "period",
+    "state",
+    "basis",
+    "reason",
+    "source",
+    "source_kind",
+    "scope",
+    "observed_at",
+    "freshness",
+    "confidence",
+    "provenance",
+    "redaction"
+  ],
+  "source_kinds": [
+    "runtime-measurement",
+    "provider-usage",
+    "owner-estimate",
+    "budget-fixture",
+    "child-rollup",
+    "unavailable"
+  ],
+  "scope_fields": ["work_item_id", "attempt_id", "owner", "child_agent_id", "parent_work_item_id", "session_id"],
+  "provenance_fields": ["source", "source_schema_version", "contract_digest", "state_digest", "generated_at", "redaction"],
+  "freshness": {
+    "observed_max_age_hours": 24,
+    "estimated_max_age_hours": 168,
+    "stale_behavior": "mark-stale-never-fabricate",
+    "recompute_trigger": "new-attempt",
+    "note": "A stale observation keeps its value and gains a stale marker; it is never refreshed by copying an estimate."
+  },
+  "aggregation": {
+    "unavailable_policy": "never-imputed",
+    "estimated_vs_observed": "separate-series",
+    "budget_vs_consumed": "separate-series",
+    "child_rollup": "sum-with-scope-flag",
+    "duplicate_source_policy": "keep-both-and-flag",
+    "note": "Observed, estimated, budget, and quota values are aggregated along separate series; the projection may show them side by side but must not add them into one number."
+  },
+  "budget": {
+    "fields": ["limit", "consumed", "remaining", "period", "owner_scope"],
+    "exhausted_behavior": "block-new-attempts",
+    "reserve_ratio": 0.1,
+    "note": "Consumption is only satisfied by observed evidence; an estimate cannot mark a budget as consumed."
+  },
+  "integration": {
+    "quota_source": "config/provider-quota-continuity-contract.json",
+    "timing_source": "config/loopx-resource-policy.json",
+    "projection_section": "resource_evidence",
+    "note": "The contract reuses existing quota and timing sources instead of restating their states."
+  },
+  "compatibility": {
+    "unknown_fields_tolerated": true,
+    "missing_optional_degrades_to": "empty",
+    "estimated_never_silently_promoted": true,
+    "unavailable_is_not_zero": true,
+    "layer_is_read_only": true,
+    "aggregation_never_mixes_kinds": true
+  },
+  "extension_points": {
+    "dimension_provider": "A project profile may add a dimension with its unit and aggregation rule.",
+    "source_provider": "A runtime adapter may declare a new measurement source without changing evidence shape.",
+    "budget_provider": "A policy may set period and reserve ratio bounds.",
+    "rollup_provider": "A child rollup may aggregate the same series across attempts.",
+    "authority_boundary": "Resource evidence never expands owner, write surface, tool gate, or external authority.",
+    "descriptor_contract": "Each extension descriptor names its provider, input, output, status, evidence, cost class, and authority boundary."
+  },
+  "invalidation_conditions": [
+    "A dimension is added, removed, or changes its unit.",
+    "An evidence kind starts being aggregated with another kind.",
+    "The freshness window changes what stale means.",
+    "A budget or quota rule starts accepting estimates as consumption.",
+    "Resource evidence starts implying execution authority."
+  ]
+}

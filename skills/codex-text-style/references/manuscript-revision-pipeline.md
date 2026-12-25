@@ -19,9 +19,7 @@ introduction, method, result discussion, conclusion, caption, or response.
 2. Diagnose section roles: abstract claim chain; introduction gap/contribution;
    method reproducibility; result evidence; discussion interpretation;
    conclusion scope and limitation.
-3. Repair paragraph logic before wording: context or problem -> method or
-   evidence -> result -> interpretation/transition, using only relationships
-   already supported by the source.
+3. Read adjoining paragraphs before changing individual sentences. Keep the comparison where the reader needs it. Merge a second account of the same operation when it adds no condition, result, or interpretation. Preserve context in abstracts and captions that readers use on their own.
 4. Revise sentences for concrete subjects, technical verbs, calibrated claims,
    necessary modifiers, and consistent terminology.
 5. Recheck protected content and, for DOCX work, hand the approved text to the
@@ -84,6 +82,18 @@ fill a page.
 
 ## Delivery
 
-For a bounded revision, provide revised text, concise change categories, and
-unresolved meaning/evidence risks. For a whole manuscript, provide a
-diagnostic map first unless the user has clearly authorized a staged revision.
+Deliver the requested revision. A whole-manuscript polish may use an internal diagnosis; deliver a diagnostic map when the user requests one.
+
+## 中文工科例句
+
+以同领域作者为读者，连读正文和紧邻的图表。先找本段新增的信息，再决定哪句话值得保留。以下数字为教学用例。
+
+| 原文 | 改写或保留 | 判断依据 |
+| --- | --- | --- |
+| 表2列出了两种方法的求交耗时。如表2所示，在同一网格上，甲、乙两种方法的耗时分别为8 s和3 s。以上结果为后续评价提供了数据支撑。 | 在同一网格上，甲、乙两种方法的求交耗时分别为8 s和3 s（表2）。 | 保留计时对象、比较条件和表号，删去报表开场和空泛收束。 |
+| 需要指出的是，本试验仅在低载荷下进行了测量，因此有关结果应在相应条件下理解。低载荷下，振幅减小了12%。 | 在低载荷试验中，振幅减小了12%。 | 限定随结果出现一次。若原文另有高载荷下的相反结果，两种工况均须交代。 |
+| 两组均值相差2 μm，差异无统计学意义。 | 原样保留。 | 删掉后半句会改变读者对组间差异的判断。 |
+
+结果段可在报告测量值后自然结束。方法段按实际操作衔接；不要为了读起来更顺而补写原文没有的机制。中英文摘要可各自调整语序，但每个数值须保留对应的对象、基准和结论强度。
+
+GitHub design references: [engineering paragraph editing](https://github.com/cmyhj/chinese-academic-humanizer/blob/main/references/deep-editing-workflow.md), [directness and scope](https://github.com/tangyixiao/clear-human-writing/blob/main/references/directness-and-scope.md), [anti-defensive writing](https://github.com/Kiterlin/anti-defensive-writing/blob/main/SKILL.md), [Chinese polish and protected-content comparison](https://github.com/DawnJson/zh-paper-polish/blob/main/SKILL.md).

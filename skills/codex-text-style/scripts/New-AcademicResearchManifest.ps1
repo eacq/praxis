@@ -21,7 +21,7 @@ $root = (Resolve-Path -LiteralPath $ProjectRoot).Path
 $createdAt = (Get-Date).ToUniversalTime().ToString('o')
 
 if (-not $OutputPath) {
-    $name = "{0}-{1}.json" -f (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'), $Mode
+    $name = "{0}-{1}-{2}.json" -f (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssfffZ'), $Mode, [guid]::NewGuid().ToString('N').Substring(0,8)
     $OutputPath = Join-Path $root (Join-Path '.codex\academic-work' $name)
 }
 
@@ -56,5 +56,9 @@ $manifest = [ordered]@{
 }
 
 $json = $manifest | ConvertTo-Json -Depth 5
-[System.IO.File]::WriteAllText($OutputPath, $json + [Environment]::NewLine, (New-Object System.Text.UTF8Encoding($false)))
+$stream = [IO.File]::Open($OutputPath,'CreateNew','Write','None')
+try {
+    $bytes = [Text.UTF8Encoding]::new($false).GetBytes($json + [Environment]::NewLine)
+    $stream.Write($bytes,0,$bytes.Length)
+} finally { $stream.Dispose() }
 Write-Output $OutputPath

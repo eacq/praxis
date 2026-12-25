@@ -1,4 +1,4 @@
-[CmdletBinding(PositionalBinding = $false)]
+﻿[CmdletBinding(PositionalBinding = $false)]
 param(
     [Parameter(Mandatory = $true)]
     [string]$RepositoryRoot,
@@ -17,6 +17,7 @@ param(
     [string]$ModelId = 'unspecified',
     [string]$HostId = 'compatible-agent-host',
     [datetime]$TaskStartedAt = [datetime]::MinValue,
+    [string]$TaskStartedAtText = '',
     [Nullable[double]]$HostWorkedSeconds,
     [string]$ClientTimingJson,
     [Nullable[double]]$ExternalElapsedSeconds,
@@ -51,6 +52,16 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$taskStartedAtTextProvided = -not [string]::IsNullOrWhiteSpace($TaskStartedAtText)
+if ($taskStartedAtTextProvided) {
+    try {
+        # DateTimeOffset is used only at the text boundary so an ISO timestamp
+        # cannot be rebound as local wall time and shifted a second time.
+        $TaskStartedAt = ([DateTimeOffset]::Parse($TaskStartedAtText)).UtcDateTime
+    } catch {
+        throw "TaskStartedAtText is not a valid round-trip timestamp: $TaskStartedAtText"
+    }
+}
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
 $controllerStartedAt = [DateTime]::UtcNow
 $utf8NoBom = [Text.UTF8Encoding]::new($false)
@@ -74,6 +85,14 @@ if (-not (Test-Path -LiteralPath $intentPolicyPath -PathType Leaf)) {
     throw 'Global experience agent runtime requires config/agent-intent-policy.json.'
 }
 $intentPolicy = Get-Content -LiteralPath $intentPolicyPath -Raw -Encoding UTF8 | ConvertFrom-Json
+$terminologyPath = Join-Path $root 'docs\SKILL-TERMINOLOGY.md'
+if (-not (Test-Path -LiteralPath $terminologyPath -PathType Leaf)) {
+    throw 'Global experience agent runtime requires docs/SKILL-TERMINOLOGY.md.'
+}
+$terminologyText = [IO.File]::ReadAllText($terminologyPath, [Text.UTF8Encoding]::new($false))
+if (-not $terminologyText.Contains('Collaboration Terminology') -or -not $terminologyText.Contains('Model Provider') -or -not $terminologyText.Contains('Intent Clarification Grill-me')) {
+    throw 'Global experience agent runtime requires the current shared terminology contract.'
+}
 $autonomousCapabilityPolicyPath = Join-Path $root 'config\agent-autonomous-capability-decision-policy.json'
 if (-not (Test-Path -LiteralPath $autonomousCapabilityPolicyPath -PathType Leaf)) {
     throw 'Global experience agent runtime requires the autonomous capability decision policy.'
@@ -111,6 +130,8 @@ function New-AgentTiming([datetime]$CompletedAt, [string]$SessionStartedAt) {
         task_completed_at = if ($taskAvailable) { $CompletedAt.ToUniversalTime().ToString('o') } else { $null }
         task_time_available = $taskAvailable
         task_time_status = if ($taskAvailable) { 'measured-from-caller-task-start' } else { 'not-measured; caller-task-start-required' }
+        task_started_at_input_source = if ($taskStartedAtTextProvided) { 'DateTimeOffset-text' } else { 'DateTime-parameter' }
+        task_started_at_input_text = if ($taskStartedAtTextProvided) { $TaskStartedAtText } else { $null }
         task_wall_clock_seconds = $taskSeconds
         customer_visible_complete_seconds = $assessment.customer_visible_complete_seconds
         customer_visible_time_source = $assessment.customer_visible_time_source
@@ -146,6 +167,68 @@ function Get-AgentSha256([string]$Value) {
         return ([BitConverter]::ToString($sha.ComputeHash($bytes))).Replace('-', '').ToLowerInvariant()
     } finally {
         $sha.Dispose()
+    }
+}
+
+function Get-AgentFileSha256([string]$Path) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    $stream = [IO.File]::OpenRead($Path)
+    try {
+        return ([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-', '').ToLowerInvariant()
+    } finally {
+        $stream.Dispose()
+        $sha.Dispose()
+    }
+}
+
+function Get-ChildEvidence([string]$RelativePath) {
+    if ([string]::IsNullOrWhiteSpace($RelativePath) -or [IO.Path]::IsPathRooted($RelativePath) -or
+        $RelativePath.Contains(':') -or $RelativePath -match '(^|[\\/])\.\.([\\/]|$)') {
+        throw 'Subagent evidence must be repository-relative.'
+    }
+    $full = [IO.Path]::GetFullPath((Join-Path $root $RelativePath))
+    if (-not (Test-AgentPathIsInsideRoot $full $root) -or -not [IO.File]::Exists($full)) {
+        throw 'Subagent evidence is missing or out of scope. Restore the recorded content or supply its verified location.'
+    }
+    # A literal path below the root can still point through a junction or symbolic link.
+    for ($part = $full; $part -ne $root.TrimEnd('\','/'); $part = [IO.Path]::GetDirectoryName($part)) {
+        if (-not $part -or ([IO.File]::GetAttributes($part) -band [IO.FileAttributes]::ReparsePoint)) {
+            throw 'Subagent evidence cannot traverse a reparse point.'
+        }
+    }
+    [ordered]@{path=$RelativePath;sha256=Get-AgentFileSha256 $full}
+}
+
+function Get-ChildEvidenceDigest([object[]]$Rows) {
+    $manifest = @($Rows | ForEach-Object { [ordered]@{path=[string]$_.path;sha256=[string]$_.sha256} })
+    Get-AgentSha256 (ConvertTo-Json -InputObject $manifest -Depth 4 -Compress)
+}
+
+function Confirm-ChildEvidence($Child, $Reference, [string[]]$Locations) {
+    $rows = @($Child.result.evidence)
+    if ($Child.status -ne 'completed' -or $Child.session_id -ne $Reference.session_id -or
+        $Child.parent_session_id -ne $SessionId -or -not $rows.Count) {
+        throw 'JoinSubagent requires a completed child and recorded evidence for this session.'
+    }
+    # Older completed children have only the individual evidence digests.
+    if ($Reference.PSObject.Properties['evidence_manifest_sha256'] -and
+        $Reference.evidence_manifest_sha256 -ne (Get-ChildEvidenceDigest $rows)) {
+        throw 'JoinSubagent evidence manifest changed after completion. Revalidate the child result.'
+    }
+    if ($Locations.Count -and $Locations.Count -ne $rows.Count) {
+        throw 'JoinSubagent requires one verified location per recorded item, in the original order.'
+    }
+    for ($i = 0; $i -lt $rows.Count; $i++) {
+        $recorded = $rows[$i]
+        if (-not $recorded.path -or [string]$recorded.sha256 -notmatch '^[0-9a-f]{64}$') {
+            throw 'JoinSubagent evidence lacks a recorded digest. Revalidate the child result.'
+        }
+        $location = if ($Locations.Count) { $Locations[$i] } else { [string]$recorded.path }
+        $current = Get-ChildEvidence $location
+        if ($current.sha256 -ne $recorded.sha256) {
+            throw "JoinSubagent evidence item $($i+1) changed after completion. Restore verified content or revalidate the child result."
+        }
+        [ordered]@{recorded_path=$recorded.path;path=$current.path;sha256=$current.sha256;relocated=($recorded.path -ne $current.path)}
     }
 }
 
@@ -266,11 +349,18 @@ function Add-QueueValues([string]$QueueName, [string[]]$Values) {
     $clean = @($Values | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
     if ($clean.Count -eq 0) { return }
     $existing = @($script:state.queues.$QueueName)
-    $script:state.queues.$QueueName = @($existing + $clean)
+    $added = New-Object System.Collections.Generic.List[string]
+    foreach ($value in $clean) {
+        if ($existing -contains $value -or $added.Contains($value)) { continue }
+        [void]$added.Add($value)
+    }
+    if ($added.Count -eq 0) { return }
+    $newValues = @($added.ToArray())
+    $script:state.queues.$QueueName = @($existing + $newValues)
     Add-DurableEntry 'queue_enqueued' ([ordered]@{
         queue = $QueueName
-        count = $clean.Count
-        values_sha256 = @( $clean | ForEach-Object { Get-AgentSha256 $_ } )
+        count = $newValues.Count
+        values_sha256 = @( $newValues | ForEach-Object { Get-AgentSha256 $_ } )
     }) | Out-Null
 }
 
@@ -338,13 +428,71 @@ function Get-RelevantAgentRecords([string]$RequestedQuery) {
         if ($terms.Count -gt 0 -and $matched.Count -eq 0) { continue }
         $records.Add([pscustomobject][ordered]@{
             path = $relative
-            sha256 = (Get-FileHash -LiteralPath $full -Algorithm SHA256).Hash.ToLowerInvariant()
+            sha256 = Get-AgentFileSha256 $full
             matched_terms = $matched
             score = $matched.Count
             bytes = (Get-Item -LiteralPath $full).Length
         })
     }
+    $experienceContextJson = $env:GEA_EXPERIENCE_CONTEXT
+    if (-not [string]::IsNullOrWhiteSpace($experienceContextJson)) {
+        try {
+            $experienceItems = @($experienceContextJson | ConvertFrom-Json)
+            foreach ($item in $experienceItems) {
+                $itemId = [string]$item.id
+                if ([string]::IsNullOrWhiteSpace($itemId)) { continue }
+                $summary = [string]$item.summary
+                $contentText = if ($item.content) { $item.content | ConvertTo-Json -Compress -Depth 10 } else { $summary }
+                $records.Add([pscustomobject][ordered]@{
+                    path = "experience-service://$itemId"
+                    sha256 = Get-AgentSha256 $contentText
+                    matched_terms = @()
+                    score = 100
+                    bytes = $contentText.Length
+                    source = 'experience-service'
+                    summary = $summary
+                })
+            }
+        } catch {
+            # Non-blocking: malformed experience context should not break retrieval.
+        }
+    }
     return @($records | Sort-Object @{Expression='score';Descending=$true}, path | Select-Object -First 25)
+}
+
+function Get-LocalPractice([string]$Text) {
+    # A read-only projection. Keep query text off the process command line,
+    # do not execute recorded commands or write the source project.
+    $reader = Join-Path $root 'skills\codex-learning\scripts\solution_search.py'
+    if (-not (Test-Path -LiteralPath $reader -PathType Leaf)) {
+        return [ordered]@{status='unavailable'; reason='reader-absent'}
+    }
+    $savedExit = $global:LASTEXITCODE
+    $savedEncoding = $OutputEncoding
+    try {
+        $python = Resolve-AgentPython
+        $OutputEncoding = [Text.UTF8Encoding]::new($false)
+        $bounded = $Text.Substring(0, [math]::Min($Text.Length, 4096))
+        $project = $root
+        # A caller's current project can contribute its local evidence.
+        # Never discover project roots by walking up from a host directory.
+        $caller = Get-Location
+        if ($caller.Provider.Name -eq 'FileSystem' -and
+            (Test-Path -LiteralPath (Join-Path $caller.Path '.codex\project') -PathType Container)) {
+            $project = $caller.Path
+        }
+        $response = $bounded | & $python -I -B -X utf8 $reader --project $project --entry
+        $exitCode = $LASTEXITCODE
+        $view = $response | ConvertFrom-Json
+        if ($view.status -eq 'incomplete') { return $view }
+        if ($exitCode -ne 0 -or $view.status -notin @('ok','no-reports')) { throw 'Unavailable projection' }
+        return $view
+    } catch {
+        return [ordered]@{status='unavailable'; reason='check-local-evidence'}
+    } finally {
+        $OutputEncoding = $savedEncoding
+        $global:LASTEXITCODE = $savedExit
+    }
 }
 
 function Get-AgentMemoryDbPath {
@@ -443,6 +591,124 @@ function Get-AgentIntentRouteScore([string]$Text, [object]$Route) {
     }
 }
 
+function Get-AgentTerminologyMapping([string]$Text) {
+    $mappings = New-Object System.Collections.Generic.List[object]
+    $ambiguities = New-Object System.Collections.Generic.List[object]
+    foreach ($alias in @($intentPolicy.terminology.aliases)) {
+        foreach ($surfaceForm in @($alias.surface_forms)) {
+            $needle = ConvertTo-AgentIntentText ([string]$surfaceForm)
+            if ($needle.Length -gt 0 -and $Text.Contains($needle)) {
+                $mappings.Add([ordered]@{
+                    surface_form = [string]$surfaceForm
+                    canonical_term = [string]$alias.canonical_term
+                    scope = [string]$alias.scope
+                    evidence = 'deterministic alias match against the shared terminology policy'
+                })
+            }
+        }
+    }
+    $hasProvider = @($mappings | Where-Object { $_.canonical_term -eq 'Model Provider' }).Count -gt 0
+    $hasModel = @($mappings | Where-Object { $_.canonical_term -eq 'Model' }).Count -gt 0
+    $hasContextTerm = @($mappings | Where-Object { $_.canonical_term -eq 'Context-dependent Model Term' }).Count -gt 0
+    $hasExplicitPair = $Text -match '(provider|provide)\s*[=:]\s*[^\s,;]+.*\bmodel\s*[=:]\s*[^\s,;]+' -or $Text -match '\bmodel\s*[=:]\s*[^\s,;]+.*(provider|provide)\s*[=:]\s*[^\s,;]+'
+    if ($hasContextTerm -and (-not ($hasProvider -and $hasModel) -or -not $hasExplicitPair)) {
+        $ambiguities.Add([ordered]@{
+            type = 'provider-model-separation'
+            terms = @('Context-dependent Model Term', 'Model Provider', 'Model')
+            reason = 'LLM/AI-style wording does not identify whether the user means a provider, a model, or their combination.'
+            next_step = 'use the target-and-terms grill-me question when the distinction changes routing or accounting'
+        })
+    }
+    return [ordered]@{
+        source = 'docs/SKILL-TERMINOLOGY.md'
+        source_sha256 = Get-AgentSha256 $terminologyText
+        mappings = $mappings
+        ambiguities = $ambiguities
+    }
+}
+
+function Get-AgentIntentGrillMe([string]$Text, [string]$ResolvedIntent, [double]$Confidence, [string]$Layer, [object]$Terminology) {
+    $implementationLike = $Text -match '(实现|增加|新增|做一个|支持|加入|添加|修改|重构|优化|修复|自动|implement|add|build|support|refactor|optimi[sz]e|fix)'
+    $lowConfidence = $Confidence -lt [double]$intentPolicy.confidence_bands.execute_with_review
+    $fallbackImplementation = $Layer -eq 'L3' -and $implementationLike
+    $ambiguityCount = 0
+    foreach ($ambiguity in $Terminology.ambiguities) { $ambiguityCount++ }
+    $needsClarification = $fallbackImplementation -or $lowConfidence -or $ambiguityCount -gt 0
+    if (-not $needsClarification) {
+        return [ordered]@{
+            status = 'not-needed'
+            reason = 'intent route and terminology are sufficiently specific for the current evidence-only classification'
+            question_count = 0
+            questions = @()
+            suggested_question_style = $null
+            implementation_prompt = $null
+            max_questions = [int]$intentPolicy.grill_me.max_questions
+        }
+    }
+    $questions = @($intentPolicy.grill_me.templates | Select-Object -First ([int]$intentPolicy.grill_me.max_questions))
+    $questions = @($questions | ForEach-Object {
+        [ordered]@{
+            id = [string]$_.id
+            purpose = [string]$_.purpose
+            question = [string]$_.question
+            answer_format = [string]$_.answer_format
+            example_answer = [string]$_.example_answer
+            required = if ([string]$_.id -eq 'goal-result') { $true } elseif ([string]$_.id -eq 'target-and-terms') { $ambiguityCount -gt 0 } else { $false }
+        }
+    })
+    return [ordered]@{
+        status = 'needed'
+        reason = if ($fallbackImplementation) { 'implementation-like request fell through to bounded work without a sufficiently specific route' } elseif ($ambiguityCount -gt 0) { 'terminology ambiguity may change routing or accounting' } else { 'intent confidence is below the review threshold' }
+        question_count = $questions.Count
+        questions = $questions
+        suggested_question_style = 'short, direct, one field at a time; answer with goal-result / target-and-terms / constraints-and-acceptance'
+        implementation_prompt = [string]$intentPolicy.grill_me.question_contract.implementation_prompt
+        max_questions = [int]$intentPolicy.grill_me.max_questions
+        do_not_ask = @('do not ask for facts already established by current source evidence', 'do not turn clarification into authorization', 'do not ask more than max_questions')
+    }
+}
+
+function Get-AgentRecommendedExpression([string]$Text, [string]$SurfaceText, [object]$Terminology) {
+    $guidance = $intentPolicy.final_response_guidance
+    if (-not $guidance.enabled) { return $null }
+
+    foreach ($pattern in $guidance.exact_output_patterns) {
+        if ($Text -match $pattern) { return $null }
+    }
+    foreach ($pattern in $guidance.request_patterns) {
+        if ($Text -match $pattern) {
+            return [ordered]@{
+                status = 'requested'
+                name = [string]$guidance.name
+                display_label = [string]$guidance.display_label
+                surface_form = $SurfaceText
+                canonical_terms = @($Terminology.mappings | ForEach-Object { $_.canonical_term } | Select-Object -Unique)
+                placement = [string]$guidance.render_contract.placement
+                exact_output_exception = [string]$guidance.exact_output_exception
+            }
+        }
+    }
+    return $null
+}
+
+function Add-AgentIntentSupport([System.Collections.IDictionary]$Result, [string]$Text, [string]$SurfaceText, [string]$Intent, [double]$Confidence, [string]$Layer) {
+    $terminology = Get-AgentTerminologyMapping $Text
+    $Result.terminology_source = [string]$terminology.source
+    $Result.terminology_source_sha256 = [string]$terminology.source_sha256
+    $Result.terminology_mappings = $terminology.mappings
+    $Result.terminology_ambiguities = $terminology.ambiguities
+    $Result.terminology_external_evidence = [ordered]@{
+        status = 'not-queried'
+        policy_source = 'docs/SKILL-TERMINOLOGY.md'
+        allowed_source_types = $intentPolicy.terminology.external_evidence.allowed_source_types
+        required_metadata = $intentPolicy.terminology.external_evidence.required_metadata
+        next_step = 'route to the owning information-gathering capability when external terminology evidence can change routing, accounting, or acceptance'
+    }
+    $Result.grill_me = Get-AgentIntentGrillMe -Text $Text -ResolvedIntent $Intent -Confidence $Confidence -Layer $Layer -Terminology $terminology
+    $Result.recommended_expression = Get-AgentRecommendedExpression -Text $Text -SurfaceText $SurfaceText -Terminology $terminology
+    return $Result
+}
+
 function Get-AgentCapabilityDecision([string]$RequestedText, [string]$RequestedOperation, [string]$RequestedOwner) {
     $stopwatch = [Diagnostics.Stopwatch]::StartNew()
     $text = ConvertTo-AgentIntentText $RequestedText
@@ -488,7 +754,7 @@ function Get-AgentCapabilityDecision([string]$RequestedText, [string]$RequestedO
             matched_triggers = @($positive | Select-Object -Unique)
             matched_negative_triggers = @($negative | Select-Object -Unique)
             suppressed_by_negative_trigger = $suppressed
-            selection = if ($suppressed) { 'not-selected' } elseif ($score -ge $threshold) { 'selected' } else { 'not-selected' }
+            selection = if ($suppressed -or [string]$capability.decision_class -eq 'never-auto') { 'not-selected' } elseif ($score -ge $threshold) { 'selected' } else { 'not-selected' }
             next_authority_boundary = if ([string]$capability.decision_class -eq 'owner-gated') { 'named owner gate' } elseif ([string]$capability.decision_class -eq 'recommend-and-wait') { 'human decision after recommendation' } elseif ([string]$capability.decision_class -eq 'never-auto') { 'typed boundary; no autonomous activation' } else { 'existing operation and registered functional-unit gate' }
         }
         $considered.Add($candidate)
@@ -517,7 +783,8 @@ function Get-AgentCapabilityDecision([string]$RequestedText, [string]$RequestedO
 
 function Invoke-AgentIntentRouter([string]$Requested, [string]$RequestedGoal, [string]$RequestedOwner, [string]$RequestedQuery) {
     $stopwatch = [Diagnostics.Stopwatch]::StartNew()
-    $text = ConvertTo-AgentIntentText $(if (-not [string]::IsNullOrWhiteSpace($RequestedQuery)) { $RequestedQuery } else { $RequestedGoal })
+    $surfaceText = $(if (-not [string]::IsNullOrWhiteSpace($RequestedQuery)) { $RequestedQuery } else { $RequestedGoal })
+    $text = ConvertTo-AgentIntentText $surfaceText
     $capabilityPlan = Get-AgentCapabilityDecision -RequestedText $text -RequestedOperation $Requested -RequestedOwner $RequestedOwner
     if (-not [string]::IsNullOrWhiteSpace($RequestedOwner)) {
         $stopwatch.Stop()
@@ -535,6 +802,7 @@ function Invoke-AgentIntentRouter([string]$Requested, [string]$RequestedGoal, [s
             policy = ConvertTo-AgentPath $intentPolicyPath
         }
         $result.capability_plan = $capabilityPlan
+        Add-AgentIntentSupport -Result $result -Text $text -SurfaceText $surfaceText -Intent $result.intent -Confidence ([double]$result.confidence) -Layer $result.layer | Out-Null
         return $result
     }
     if ($Requested -ne 'Auto') {
@@ -553,6 +821,7 @@ function Invoke-AgentIntentRouter([string]$Requested, [string]$RequestedGoal, [s
             policy = ConvertTo-AgentPath $intentPolicyPath
         }
         $result.capability_plan = $capabilityPlan
+        Add-AgentIntentSupport -Result $result -Text $text -SurfaceText $surfaceText -Intent $result.intent -Confidence ([double]$result.confidence) -Layer $result.layer | Out-Null
         return $result
     }
     foreach ($rule in @($intentPolicy.l0_rules)) {
@@ -572,6 +841,7 @@ function Invoke-AgentIntentRouter([string]$Requested, [string]$RequestedGoal, [s
                 policy = ConvertTo-AgentPath $intentPolicyPath
             }
             $result.capability_plan = $capabilityPlan
+            Add-AgentIntentSupport -Result $result -Text $text -SurfaceText $surfaceText -Intent $result.intent -Confidence ([double]$result.confidence) -Layer $result.layer | Out-Null
             return $result
         }
     }
@@ -602,6 +872,7 @@ function Invoke-AgentIntentRouter([string]$Requested, [string]$RequestedGoal, [s
             policy = ConvertTo-AgentPath $intentPolicyPath
         }
         $result.capability_plan = $capabilityPlan
+        Add-AgentIntentSupport -Result $result -Text $text -SurfaceText $surfaceText -Intent $result.intent -Confidence ([double]$result.confidence) -Layer $result.layer | Out-Null
         return $result
     }
     $stopwatch.Stop()
@@ -621,6 +892,7 @@ function Invoke-AgentIntentRouter([string]$Requested, [string]$RequestedGoal, [s
         policy = ConvertTo-AgentPath $intentPolicyPath
     }
     $result.capability_plan = $capabilityPlan
+    Add-AgentIntentSupport -Result $result -Text $text -SurfaceText $surfaceText -Intent $result.intent -Confidence ([double]$result.confidence) -Layer $result.layer | Out-Null
     return $result
 }
 
@@ -839,48 +1111,50 @@ function Get-OperationContract([string]$ResolvedOperation, [object]$SelectedOwne
                 owner = 'codex-self-evolution'
                 tool_gate = 'internal_validation'
                 gate_required = $false
+                evidence_only = $true
                 retry_safe = $true
                 idempotent = $true
             }
         }
         'ClassifyIntent' {
-            return [ordered]@{ owner='codex-self-evolution'; tool_gate='intent_router'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-self-evolution'; tool_gate='intent_router'; gate_required=$false; evidence_only=$true; retry_safe=$true; idempotent=$true }
         }
         'DescribeInterfaces' {
-            return [ordered]@{ owner='codex-architecture-iteration'; tool_gate='interface_policy'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-architecture-iteration'; tool_gate='interface_policy'; gate_required=$false; evidence_only=$true; retry_safe=$true; idempotent=$true }
         }
         'DescribeFilesystem' {
-            return [ordered]@{ owner='codex-file-organization'; tool_gate='agent_filesystem'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-file-organization'; tool_gate='agent_filesystem'; gate_required=$false; evidence_only=$true; retry_safe=$true; idempotent=$true }
         }
         'ResolveAgentPath' {
-            return [ordered]@{ owner='codex-file-organization'; tool_gate='agent_filesystem'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-file-organization'; tool_gate='agent_filesystem'; gate_required=$false; evidence_only=$true; retry_safe=$true; idempotent=$true }
         }
         'EvaluateAccess' {
-            return [ordered]@{ owner='codex-architecture-iteration'; tool_gate='interface_policy'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-architecture-iteration'; tool_gate='interface_policy'; gate_required=$false; evidence_only=$true; retry_safe=$true; idempotent=$true }
         }
         'RetrieveContext' {
-            return [ordered]@{ owner='codex-conversation-continuity'; tool_gate='record_retrieval'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-conversation-continuity'; tool_gate='record_retrieval'; gate_required=$false; evidence_only=$true; retry_safe=$true; idempotent=$true }
         }
         'StartWork' {
-            return [ordered]@{ owner='codex-requirement-authoring'; tool_gate='work_contract'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-requirement-authoring'; tool_gate='work_contract'; gate_required=$false; evidence_only=$false; retry_safe=$true; idempotent=$true }
         }
         'StoreMemory' {
-            return [ordered]@{ owner='codex-experience-capture'; tool_gate='agent_memory'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-experience-capture'; tool_gate='agent_memory'; gate_required=$false; evidence_only=$false; retry_safe=$true; idempotent=$true }
         }
         'SearchMemory' {
-            return [ordered]@{ owner='codex-conversation-continuity'; tool_gate='agent_memory'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-conversation-continuity'; tool_gate='agent_memory'; gate_required=$false; evidence_only=$false; retry_safe=$true; idempotent=$true }
         }
         'ConsolidateMemory' {
-            return [ordered]@{ owner='codex-experience-capture'; tool_gate='agent_memory'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-experience-capture'; tool_gate='agent_memory'; gate_required=$false; evidence_only=$false; retry_safe=$true; idempotent=$true }
         }
         'RenderMemorySnapshot' {
-            return [ordered]@{ owner='codex-knowledge-system'; tool_gate='agent_memory'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-knowledge-system'; tool_gate='agent_memory'; gate_required=$false; evidence_only=$false; retry_safe=$true; idempotent=$true }
         }
         'CandidateReport' {
             return [ordered]@{
                 owner = 'codex-experience-capture'
                 tool_gate = 'candidate_report'
                 gate_required = $false
+                evidence_only = $false
                 retry_safe = $true
                 idempotent = $true
             }
@@ -902,22 +1176,23 @@ function Get-OperationContract([string]$ResolvedOperation, [object]$SelectedOwne
             }
         }
         'DelegateSubagent' {
-            return [ordered]@{ owner='codex-task-execution'; tool_gate='subagent_lifecycle'; gate_required=$false; retry_safe=$false; idempotent=$false }
+            return [ordered]@{ owner='codex-task-execution'; tool_gate='subagent_lifecycle'; gate_required=$false; evidence_only=$false; retry_safe=$false; idempotent=$false }
         }
         'CompleteSubagent' {
-            return [ordered]@{ owner='codex-task-execution'; tool_gate='subagent_lifecycle'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-task-execution'; tool_gate='subagent_lifecycle'; gate_required=$false; evidence_only=$false; retry_safe=$true; idempotent=$true }
         }
         'JoinSubagent' {
-            return [ordered]@{ owner='codex-task-execution'; tool_gate='subagent_merge'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-task-execution'; tool_gate='subagent_merge'; gate_required=$false; evidence_only=$false; retry_safe=$true; idempotent=$true }
         }
         'CancelSubagent' {
-            return [ordered]@{ owner='codex-task-execution'; tool_gate='subagent_lifecycle'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-task-execution'; tool_gate='subagent_lifecycle'; gate_required=$false; evidence_only=$false; retry_safe=$true; idempotent=$true }
         }
         'CompleteIteration' {
             return [ordered]@{
                 owner = 'codex-self-evolution'
                 tool_gate = 'global_iteration'
                 gate_required = $true
+                evidence_only = $false
                 retry_safe = $false
                 idempotent = $false
             }
@@ -933,7 +1208,7 @@ function Get-OperationContract([string]$ResolvedOperation, [object]$SelectedOwne
             }
         }
         'ReviewAgent' {
-            return [ordered]@{ owner='codex-experience-capture'; tool_gate='agent_review'; gate_required=$false; retry_safe=$true; idempotent=$true }
+            return [ordered]@{ owner='codex-experience-capture'; tool_gate='agent_review'; gate_required=$false; evidence_only=$true; retry_safe=$true; idempotent=$true }
         }
         default { throw "Unsupported global experience agent operation: $ResolvedOperation" }
     }
@@ -945,12 +1220,14 @@ function Invoke-AgentOperation([string]$ResolvedOperation, [object]$SelectedOwne
             $topology = (& (Join-Path $root 'scripts\Test-AgentSystemTopology.ps1') -RepositoryRoot $root) | ConvertFrom-Json
             $harness = (& (Join-Path $root 'scripts\Test-AgentHarnessContract.ps1') -RepositoryRoot $root) | ConvertFrom-Json
             $connections = (& (Join-Path $root 'scripts\Test-AgentOwnerConnections.ps1') -RepositoryRoot $root) | ConvertFrom-Json
+            $interface = (& (Join-Path $root 'scripts\Test-AgentInterfacePolicy.ps1') -RepositoryRoot $root) | ConvertFrom-Json
             $filesystem = (& (Join-Path $root 'agent\80-maintenance\Test-AgentFilesystem.ps1') -RepositoryRoot $root) | ConvertFrom-Json
             return [ordered]@{
                 result = 'verified'
                 topology = $topology.status
                 harness = $harness.status
                 owner_connections = $connections.status
+                interface_policy = $interface.status
                 filesystem = $filesystem.status
                 active_owner_coverage = $connections.active_owner_coverage
             }
@@ -1017,6 +1294,7 @@ function Invoke-AgentOperation([string]$ResolvedOperation, [object]$SelectedOwne
                 result = 'context-retrieved'
                 query_sha256 = Get-AgentSha256 ([string]$Query)
                 records = $records
+                local_practice = Get-LocalPractice $Query
                 work = $script:state.work
                 children = @($script:state.children)
                 next_actions = @($script:state.queues.nextTurn)
@@ -1024,7 +1302,9 @@ function Invoke-AgentOperation([string]$ResolvedOperation, [object]$SelectedOwne
         }
         'StartWork' {
             $definition = Get-RegisteredAgent $AgentId
-            $records = @(Get-RelevantAgentRecords $(if ($Query) { $Query } else { $Goal }))
+            $taskQuery = if ($Query) { $Query } else { $Goal }
+            $records = @(Get-RelevantAgentRecords $taskQuery)
+            $practice = Get-LocalPractice $taskQuery
             $script:state.work = [ordered]@{
                 status = 'ready'
                 agent_id = [string]$definition.id
@@ -1033,10 +1313,11 @@ function Invoke-AgentOperation([string]$ResolvedOperation, [object]$SelectedOwne
                 goal_sha256 = Get-AgentSha256 $Goal
                 acceptance_criteria = @($AcceptanceCriteria)
                 relevant_records = @($records.path)
+                local_practice = $practice
                 next_actions = @($NextTurn)
                 updated_at = [DateTime]::UtcNow.ToString('o')
             }
-            return [ordered]@{ result='work-started'; agent_id=$definition.id; agent_kind=$definition.kind; owners=@($definition.owners); relevant_records=$records; next_actions=@($NextTurn); continuation='use Mode Continue with the same SessionId from any compatible authorized host' }
+            return [ordered]@{ result='work-started'; agent_id=$definition.id; agent_kind=$definition.kind; owners=@($definition.owners); relevant_records=$records; local_practice=$practice; next_actions=@($NextTurn); continuation='use Mode Continue with the same SessionId from any compatible authorized host' }
         }
         'StoreMemory' {
             $definition = Get-RegisteredAgent $AgentId
@@ -1150,16 +1431,32 @@ function Invoke-AgentOperation([string]$ResolvedOperation, [object]$SelectedOwne
             $definition = Get-RegisteredAgent $AgentId
             $optimizationSnapshot = & (Join-Path $root 'agent\40-runtime\Get-AgentStructuralOptimizationSnapshot.ps1') -RepositoryRoot $root -AgentId ([string]$definition.id) | ConvertFrom-Json
             if ($optimizationSnapshot.status -ne 'synchronized') { throw "Subagent structural optimization baseline is not synchronized: $($definition.id)" }
+            $relationSnapshot = & (Join-Path $root 'agent\40-runtime\Get-AgentRelationSnapshot.ps1') -RepositoryRoot $root -AgentId ([string]$definition.id) -Goal $Goal | ConvertFrom-Json
+            if ($relationSnapshot.status -ne 'adaptive' -or -not $relationSnapshot.authority.inherited_not_expanded -or $relationSnapshot.authority.write_surface_expansion) {
+                throw "Subagent relation snapshot is invalid or expands authority: $($definition.id)"
+            }
             $childSessionId = "$SessionId--$ChildId"
-            $childReference = [pscustomobject][ordered]@{ id=$ChildId; session_id=$childSessionId; agent_id=[string]$definition.id; kind=[string]$definition.kind; status='delegated'; merge_status='pending'; structural_optimization_baseline=[string]$optimizationSnapshot.baseline_version; created_at=[DateTime]::UtcNow.ToString('o') }
+            $childReference = [pscustomobject][ordered]@{ id=$ChildId; session_id=$childSessionId; agent_id=[string]$definition.id; kind=[string]$definition.kind; status='delegated'; merge_status='pending'; structural_optimization_baseline=[string]$optimizationSnapshot.baseline_version; relation_policy_sha256=[string]$relationSnapshot.sources.policy_sha256; created_at=[DateTime]::UtcNow.ToString('o') }
             $childState = [ordered]@{
                 schema_version = 2
                 model = 'global-experience-subagent'
+                status = 'delegated'
+                phase = 'idle'
+                leaf_id = $null
+                turn_count = 0
+                caller_history = @()
+                model_history = @()
+                queues = [ordered]@{ steer = @(); followUp = @(); nextTurn = @() }
+                pending_writes = @()
+                children = @()
+                work = $null
+                active_operation = $null
+                last_save_point = $null
+                timing = $null
                 agent_id = [string]$definition.id
                 kind = [string]$definition.kind
                 session_id = $childSessionId
                 parent_session_id = $SessionId
-                status = 'delegated'
                 goal = $Goal
                 goal_sha256 = Get-AgentSha256 $Goal
                 authority_sha256 = $script:state.authority_sha256
@@ -1175,6 +1472,7 @@ function Invoke-AgentOperation([string]$ResolvedOperation, [object]$SelectedOwne
                 authority_boundary = $definition.authority_boundary
                 document_capability = $definition.document_capability
                 structural_optimization_snapshot = $optimizationSnapshot
+                relation_snapshot = $relationSnapshot
                 write_surfaces = @($WriteSurface)
                 acceptance_criteria = @($AcceptanceCriteria)
                 merge_verification = $Verification
@@ -1189,21 +1487,16 @@ function Invoke-AgentOperation([string]$ResolvedOperation, [object]$SelectedOwne
                 created_at = $childReference.created_at
                 updated_at = $childReference.created_at
             }
-            Write-ChildState $childReference $childState 'subagent_delegated' ([ordered]@{parent_session_id=$SessionId;agent_id=$definition.id;goal_sha256=$childState.goal_sha256;write_surfaces=@($WriteSurface);structural_optimization_baseline=$optimizationSnapshot.baseline_version;structural_optimization_policy_sha256=$optimizationSnapshot.policy_sha256})
+            Write-ChildState $childReference $childState 'subagent_delegated' ([ordered]@{parent_session_id=$SessionId;agent_id=$definition.id;goal_sha256=$childState.goal_sha256;write_surfaces=@($WriteSurface);structural_optimization_baseline=$optimizationSnapshot.baseline_version;structural_optimization_policy_sha256=$optimizationSnapshot.policy_sha256;relation_policy_sha256=$relationSnapshot.sources.policy_sha256;shared_information_units=@($relationSnapshot.shared_information_units.id);shared_functional_units=@($relationSnapshot.shared_functional_units.id);collaboration_modes=@($relationSnapshot.collaboration_modes.id);similar_error_ids=@($relationSnapshot.error_feedback_exchange.similar_verified_errors.id)})
             $script:state.children = @($script:state.children) + @($childReference)
-            return [ordered]@{result='subagent-delegated';child=$childReference;state=ConvertTo-AgentPath (Get-ChildStatePath $childReference);owners=@($definition.owners);write_surfaces=@($WriteSurface);structural_optimization_snapshot=$optimizationSnapshot}
+            return [ordered]@{result='subagent-delegated';child=$childReference;state=ConvertTo-AgentPath (Get-ChildStatePath $childReference);owners=@($definition.owners);write_surfaces=@($WriteSurface);structural_optimization_snapshot=$optimizationSnapshot;relation_snapshot=$relationSnapshot}
         }
         'CompleteSubagent' {
             $childReference = Get-ChildReference $ChildId
             if ($childReference.status -in @('cancelled','joined')) { throw "Child agent cannot complete from status: $($childReference.status)" }
             if ([string]::IsNullOrWhiteSpace($ResultSummary) -or [string]::IsNullOrWhiteSpace($Verification) -or @($ResultEvidence).Count -eq 0) { throw 'CompleteSubagent requires result summary, verification, and result evidence.' }
-            $verifiedEvidence = @()
-            foreach ($relativeEvidence in @($ResultEvidence)) {
-                if ([IO.Path]::IsPathRooted($relativeEvidence)) { throw "Subagent evidence must be repository-relative: $relativeEvidence" }
-                $fullEvidence = [IO.Path]::GetFullPath((Join-Path $root $relativeEvidence))
-                if (-not $fullEvidence.StartsWith($root.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $fullEvidence -PathType Leaf)) { throw "Subagent evidence is missing or out of scope: $relativeEvidence" }
-                $verifiedEvidence += [ordered]@{path=$relativeEvidence;sha256=(Get-FileHash -LiteralPath $fullEvidence -Algorithm SHA256).Hash.ToLowerInvariant()}
-            }
+            $verifiedEvidence = @(foreach ($relativeEvidence in $ResultEvidence) { Get-ChildEvidence $relativeEvidence })
+            $manifestHash = Get-ChildEvidenceDigest $verifiedEvidence
             $childState = Read-ChildState $childReference
             $childState.status = 'completed'
             $childCompletedAt = [DateTime]::UtcNow
@@ -1223,6 +1516,7 @@ function Invoke-AgentOperation([string]$ResolvedOperation, [object]$SelectedOwne
             $childState.result = [ordered]@{summary=$ResultSummary;verification=$Verification;evidence=$verifiedEvidence;timing=$childTiming;completed_at=$childCompletedAt.ToString('o')}
             $childState.updated_at = $childState.result.completed_at
             $childReference.status = 'completed'
+            $childReference | Add-Member -NotePropertyName evidence_manifest_sha256 -NotePropertyValue $manifestHash -Force
             Write-ChildState $childReference $childState 'subagent_completed' $childState.result
             return [ordered]@{result='subagent-completed';child_id=$ChildId;status=$childReference.status;evidence=$verifiedEvidence;timing=$childTiming}
         }
@@ -1251,14 +1545,18 @@ function Invoke-AgentOperation([string]$ResolvedOperation, [object]$SelectedOwne
             }
             if ($childReference.status -ne 'completed') { throw "JoinSubagent requires completed child state; got $($childReference.status)." }
             if ($MergeDisposition -notin @('accepted','rejected') -or [string]::IsNullOrWhiteSpace($Verification)) { throw 'JoinSubagent requires -MergeDisposition accepted|rejected and -Verification.' }
+            $confirmedEvidence = @()
+            if ($MergeDisposition -eq 'accepted') {
+                $confirmedEvidence = @(Confirm-ChildEvidence $childState $childReference $ResultEvidence)
+            }
             $childState.status = 'joined'
             $registeredVerifier = if ([string]::IsNullOrWhiteSpace([string]$childState.merge_verifier)) { 'codex-task-execution parent merge gate' } else { [string]$childState.merge_verifier }
-            $childState.merge = [ordered]@{disposition=$MergeDisposition;verification=$Verification;verifier=$registeredVerifier;joined_at=[DateTime]::UtcNow.ToString('o')}
+            $childState.merge = [ordered]@{disposition=$MergeDisposition;verification=$Verification;verifier=$registeredVerifier;evidence=$confirmedEvidence;joined_at=[DateTime]::UtcNow.ToString('o')}
             $childState.updated_at = $childState.merge.joined_at
             $childReference.status = 'joined'
             $childReference.merge_status = $MergeDisposition
             Write-ChildState $childReference $childState 'subagent_joined' $childState.merge
-            return [ordered]@{result='subagent-joined';child_id=$ChildId;disposition=$MergeDisposition;verification=$Verification}
+            return [ordered]@{result='subagent-joined';child_id=$ChildId;disposition=$MergeDisposition;verification=$Verification;verified_evidence_count=$confirmedEvidence.Count}
         }
         'CancelSubagent' {
             $childReference = Get-ChildReference $ChildId
@@ -1532,7 +1830,6 @@ if ($Mode -in @('Run', 'Continue')) {
 
     # Book-shelf-learning: run deliberation review checkpoint before gated actions
     $reviewCheckpoint = Invoke-AgentReviewCheckpoint -ResolvedOperation $resolvedOperation -OperationContract $operationContract
-    Add-DurableEntry 'agent_review_checkpoint_result' ([ordered]@{ status = [string]$reviewCheckpoint.status; risk_level = [string]$reviewCheckpoint.risk_level; lenses_applied = [int]$reviewCheckpoint.lenses_applied }) | Out-Null
     Add-DurableEntry 'interface_access_authorized' $authorizationDecision | Out-Null
     $script:state.active_operation = [ordered]@{
         name = $resolvedOperation

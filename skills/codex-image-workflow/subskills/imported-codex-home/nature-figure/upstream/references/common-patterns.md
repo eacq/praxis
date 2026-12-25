@@ -14,7 +14,7 @@ gs = gridspec.GridSpec(1, n_metrics)
 
 for i, metric in enumerate(metrics):
     ax = fig.add_subplot(gs[i])
-    ax.bar(x, values[metric], color=colors, ...)
+    ax.bar(x, values[metric], color=colors)
     ax.set_ylabel(metric, fontsize=54, labelpad=12)
     ax.set_xticks([])
 

@@ -22,6 +22,8 @@ function Resolve-Route {
     param([string]$GoalText, [string[]]$InputSources, [string]$InputPptx, [string]$InputTemplate, [string]$Requested)
     if ($Requested -ne 'auto') { return $Requested }
     $lower = $GoalText.ToLowerInvariant()
+    $explicitTemplateCreation = $lower -match '\b(?:create|design|build|make)\s+(?:(?:a|an|the)\s+)?(?:(?:new|reusable|powerpoint|pptx?)\s+)*template\b|(?:新建|创建|制作)(?:一个|一套)?(?:新|可复用|可重复使用)?(?:pptx?|powerpoint)?模板'
+    if ($InputPptx -and $explicitTemplateCreation) { return 'create-template' }
     if ($InputPptx -and ($lower -match 'fill|填充|套用|替换|template')) { return 'fill-native-pptx' }
     if ($InputPptx -and ($lower -match 'narrat|audio|timing|transition|notes|旁白|配音|转场|备注')) { return 'enhance-native-pptx' }
     if ($lower -match 'template|模板|母版|版式|brand|layout|workspace') { return 'create-template' }

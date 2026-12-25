@@ -6,6 +6,12 @@
 
 `config/agent-owner-connections.json` 把 23 个 active Owner 连接成可执行 Agent 网络，而不是仅在表格和图片中并列展示。每个节点都对应规范 Skill、架构平面/阶段、触发、输入、输出、验证和可选工具门禁；每条边都声明 handoff 产物与返回事件。`RouteOwner` 只生成 Owner 选择和交接证据，不执行门禁副作用；`Test-AgentOwnerConnections.ps1` 同时检查注册表、架构图映射、Skill 资源、门禁引用、全图可达性和返回路径。
 
+`config/agent-relation-evolution-policy.json` 在该 Owner 网络之上定义根、专业、概念和子 Agent 的类型化 Agent Relationship Graph。共享信息元采用脱敏只读 Evidence Subscription，共享功能元仍由规范 Owner 路由；委派时生成 Agent Relation Snapshot，并按目标选择最小充分 Collaboration Mode。自动演化仅允许刷新派生订阅、相似错误引用和模式资格，不能改变 Owner、父级从属、权限、写入面、模板最低要求或工具门禁。
+
+普通问答和不依赖既往状态的单仓只读诊断遵循已加载的轻量入口。需要持久会话、恢复或项目明确要求时，才进入相应控制器。检查技能目录和限定调用方时优先核对注册表与当前文件。跨模块关系需要图证据时按预检要求处理。
+
+[技能目录](docs/SKILL-CATALOG.md)说明由哪个模块负责，[缺件表](docs/SKILL-DEPENDENCIES.md)说明当前副本能支持哪些分支。[上下文效率](docs/CONTEXT-EFFICIENCY.md)按同条件的安全合格结果比较任务用量。自动资源账本和按需比较脚本各自记录计量状态。
+
 ## 模块
 
 | 编号 | Skill | 职责 |
@@ -28,7 +34,7 @@
 | 16 | `codex-file-organization` | 项目和全局迭代的文件组织、备份、回滚与清理 |
 | 17 | `codex-office-cli` | OfficeCLI、Word/PPT/Excel/PDF 自动化和 MCP 文档控制能力 |
 | 18 | `codex-conversation-continuity` | 跨账号与提供商检索本地会话元数据，保持历史发现连续性 |
-| 19 | `codex-runtime-environments` | 管理基础与项目隔离 Python 环境、PowerShell/CMD 入口、依赖清单和高频依赖晋升证据 |
+| 19 | `codex-runtime-environments` | 管理隔离 Python 环境、PowerShell 管理脚本、项目启动入口、依赖清单和晋升证据 |
 | 20 | `codex-error-feedback` | 结构化记录错误、失败、修复尝试、回归验证和全局错误反馈 inbox |
 | 21 | `codex-skill-portability` | 将 skill 转换为可共享、无私有路径和无秘密的便携形式 |
 | 22 | `codex-exact-word-layout` | 修复锁定模板 DOCX 的精确页流与版式，使用局部 OOXML/Word COM 编辑和渲染验收 |

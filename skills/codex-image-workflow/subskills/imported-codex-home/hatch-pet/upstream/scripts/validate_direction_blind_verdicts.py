@@ -14,6 +14,21 @@ def load_json(path: str) -> dict[str, object]:
     return json.loads(Path(path).expanduser().resolve().read_text(encoding="utf-8"))
 
 
+def index_pairs(payload, kind, errors):
+    records = payload.get("pairs") if isinstance(payload, dict) else None
+    if not isinstance(records, list) or not records:
+        errors.append(f"{kind} requires a non-empty pairs list")
+        return {}
+    result = {}
+    for entry in records:
+        pair = entry.get("pair") if isinstance(entry, dict) else None
+        if not isinstance(pair, str) or not pair.strip() or pair in result:
+            errors.append(f"{kind} has an invalid or repeated pair id")
+            continue
+        result[pair] = entry
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--answer-key", required=True)
@@ -23,9 +38,13 @@ def main() -> None:
 
     answer_key = load_json(args.answer_key)
     verdicts = load_json(args.verdicts)
-    expected_by_pair = {entry["pair"]: entry for entry in answer_key.get("pairs", [])}
-    verdict_by_pair = {entry["pair"]: entry for entry in verdicts.get("pairs", [])}
+    output_path = Path(args.json_out).expanduser().resolve()
+    if output_path.exists() and any(output_path.samefile(Path(path).expanduser())
+                                    for path in (args.answer_key, args.verdicts)):
+        raise SystemExit("the report must not overwrite its inputs")
     errors: list[str] = []
+    expected_by_pair = index_pairs(answer_key, "answer key", errors)
+    verdict_by_pair = index_pairs(verdicts, "verdicts", errors)
     warnings: list[str] = []
     unconfirmed: list[str] = []
     results: list[dict[str, object]] = []
@@ -37,7 +56,19 @@ def main() -> None:
             continue
         axis = expected.get("axis", "horizontal")
         gate = expected.get("gate", "hard")
-        if gate not in {"hard", "review"}:
+        if axis not in ("horizontal", "vertical"):
+            errors.append(f"{pair_id} has invalid axis")
+            continue
+        allowed = ("up", "down") if axis == "vertical" else ("screen-left", "screen-right")
+        slots = [expected.get(k) for k in ("A", "B")]
+        if any(not isinstance(s, dict) or not s.get("source_direction") for s in slots):
+            errors.append(f"{pair_id} has incomplete answer metadata")
+            continue
+        directions = [s.get("expected_direction", s.get("expected_horizontal")) for s in slots]
+        if any(d not in allowed for d in directions) or directions[0] == directions[1]:
+            errors.append(f"{pair_id} needs opposite directions on the declared axis")
+            continue
+        if gate not in ("hard", "review"):
             errors.append(f"{pair_id} has invalid gate: {gate!r}")
             gate = "hard"
         result: dict[str, object] = {"pair": pair_id, "axis": axis, "gate": gate}
@@ -47,7 +78,7 @@ def main() -> None:
                 "expected_direction",
                 expected[slot].get("expected_horizontal"),
             )
-            if observed not in ALLOWED_DIRECTIONS:
+            if not isinstance(observed, str) or observed not in ALLOWED_DIRECTIONS:
                 errors.append(f"{pair_id} {slot} has invalid classification: {observed!r}")
             elif observed == "ambiguous":
                 message = f"{pair_id} {slot} {axis} axis is ambiguous"
@@ -86,7 +117,6 @@ def main() -> None:
         "reviewRequired": bool(warnings),
         "pairs": results,
     }
-    output_path = Path(args.json_out).expanduser().resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(output, indent=2))

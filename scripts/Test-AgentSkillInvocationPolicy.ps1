@@ -68,6 +68,7 @@ foreach ($requiredPolicyText in @(
     'max_recommended_description_chars',
     'max_owner_internal_description_chars',
     'max_imported_wrapper_description_chars',
+    'dynamic_adjustment',
     'parent_skill_rule',
     'subskill_rule',
     'merge_rule',
@@ -96,6 +97,47 @@ foreach ($workflow in @('alignment', 'task_slicing', 'implementation', 'debuggin
 }
 
 $activeOwners = @($registry.modules | Where-Object { $_.status -eq 'active' } | ForEach-Object { [string]$_.name } | Sort-Object)
+$dynamic = $policy.information_hierarchy.model_visible_surface.dynamic_adjustment
+$overrides = @{}
+$bounds = @{}
+if ($null -ne $dynamic -and $null -ne $dynamic.bounds) {
+    foreach ($key in @('recommended', 'owner_internal', 'imported_wrapper')) {
+        $bounds[$key] = $dynamic.bounds.$key
+    }
+}
+if ($null -ne $dynamic -and $dynamic.enabled -and $null -ne $dynamic.overrides) {
+    foreach ($prop in $dynamic.overrides.PSObject.Properties) {
+        $overrides[$prop.Name] = [int]$prop.Value
+    }
+}
+function Get-EffectiveLimit([int]$DefaultLimit, [string]$ClassKey, [string]$RelativePath, [hashtable]$OverrideMap, [hashtable]$BoundsMap) {
+    $normalized = ($RelativePath -replace '\\\\', '/').TrimStart('/')
+    if ($OverrideMap.ContainsKey($normalized)) {
+        $value = [int]$OverrideMap[$normalized]
+        if (-not $BoundsMap.ContainsKey($ClassKey)) { throw "Unknown description class: $ClassKey" }
+        $b = $BoundsMap[$ClassKey]
+        if ($value -lt [int]$b.floor -or $value -gt [int]$b.ceiling) {
+            throw "Description override out of bounds for $normalized : $value (class=$ClassKey floor=$($b.floor) ceiling=$($b.ceiling))"
+        }
+        return $value
+    }
+    return $DefaultLimit
+}
+foreach ($key in $overrides.Keys) {
+    $target = Join-Path $root ($key -replace '/', '\\')
+    if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { throw "Description override targets a missing skill: $key" }
+    if ([int]$overrides[$key] -lt 80 -or [int]$overrides[$key] -gt 400) { throw "Description override outside global bounds: $key=$($overrides[$key])" }
+}
+function Test-DynamicFixture {
+    $selfBounds = @{ recommended = [pscustomobject]@{ floor = 120; ceiling = 400 }; owner_internal = [pscustomobject]@{ floor = 160; ceiling = 400 } }
+    $selfOverrides = @{ 'skills/sample-a/SKILL.md' = 260 }
+    if ((Get-EffectiveLimit 220 'owner_internal' 'skills/sample-a/SKILL.md' $selfOverrides $selfBounds) -ne 260) { throw 'Dynamic description override was not applied.' }
+    if ((Get-EffectiveLimit 220 'owner_internal' 'skills/sample-b/SKILL.md' $selfOverrides $selfBounds) -ne 220) { throw 'Default description limit was not preserved.' }
+    $caught = $false
+    try { [void](Get-EffectiveLimit 220 'owner_internal' 'skills/sample-a/SKILL.md' @{ 'skills/sample-a/SKILL.md' = 500 } $selfBounds) } catch { $caught = $true }
+    if (-not $caught) { throw 'Out-of-bounds description override was not rejected.' }
+}
+Test-DynamicFixture
 $topLevelSkillFiles = @(Get-ChildItem -LiteralPath (Join-Path $root 'skills') -Directory | ForEach-Object {
     $skillPath = Join-Path $_.FullName 'SKILL.md'
     if (Test-Path -LiteralPath $skillPath -PathType Leaf) { $skillPath }
@@ -118,8 +160,9 @@ foreach ($skillPath in $topLevelSkillFiles) {
         throw "Top-level skill frontmatter is missing description: $skillPath"
     }
     $description = $Matches[1].Trim()
-    if ($description.Length -gt $descriptionLimit) {
-        $overLongDescriptions += "$name=$($description.Length)"
+    $effectiveLimit = Get-EffectiveLimit $descriptionLimit 'recommended' ($skillPath.Substring($root.Length).TrimStart('\') -replace '\\', '/') $overrides $bounds
+    if ($description.Length -gt $effectiveLimit) {
+        $overLongDescriptions += "$name=$($description.Length)>$effectiveLimit"
     }
 }
 $missingOwnerSkill = @($activeOwners | Where-Object { $_ -notin $topLevelSkillNames })
@@ -151,9 +194,11 @@ foreach ($skillFile in $ownerInternalSkillFiles) {
         throw "Owner-internal skill frontmatter is missing description: $($skillFile.FullName)"
     }
     $description = $Matches[1].Trim()
-    if ($description.Length -gt $ownerInternalDescriptionLimit) {
+    $relative = $skillFile.FullName.Substring($root.Length).TrimStart('\') -replace '\\', '/'
+    $effectiveLimit = Get-EffectiveLimit $ownerInternalDescriptionLimit 'owner_internal' $relative $overrides $bounds
+    if ($description.Length -gt $effectiveLimit) {
         $relative = $skillFile.FullName.Substring($root.Length).TrimStart('\') -replace '\\', '/'
-        $overLongOwnerInternalDescriptions += "$relative=$($description.Length)"
+        $overLongOwnerInternalDescriptions += "$relative=$($description.Length)>$effectiveLimit"
     }
 }
 if ($overLongOwnerInternalDescriptions.Count) {
@@ -181,7 +226,7 @@ foreach ($wrapperPath in $importedWrapperFiles) {
     $wrapperDescription = if ($wrapperFrontmatter -match '(?m)^description:\s*(.+?)\s*$') { $Matches[1].Trim() } else { '' }
     $upstreamSkill = Join-Path $wrapperPath.Directory.FullName 'upstream\SKILL.md'
     if ($wrapperName -ne "imported-$package") { $badImportedWrappers += "$relative wrong-name=$wrapperName" }
-    if ($wrapperDescription.Length -gt $importedWrapperLimit) { $badImportedWrappers += "$relative description-too-long=$($wrapperDescription.Length)" }
+    if ($wrapperDescription.Length -gt (Get-EffectiveLimit $importedWrapperLimit 'imported_wrapper' $relative $overrides $bounds)) { $badImportedWrappers += "$relative description-too-long=$($wrapperDescription.Length)" }
     if ($wrapperDescription -notmatch [regex]::Escape("Codex Home import '$package'; use through $owner, never as a top-level entry.")) {
         $badImportedWrappers += "$relative nonstandard-description"
     }
@@ -244,4 +289,6 @@ foreach ($requiredKnowledge in @(
     max_owner_internal_description_chars = $ownerInternalDescriptionLimit
     imported_wrapper_count = $importedWrapperFiles.Count
     max_imported_wrapper_chars = $importedWrapperLimit
+    dynamic_adjustment_enabled = [bool]$dynamic.enabled
+    description_override_count = $overrides.Count
 } | ConvertTo-Json -Compress

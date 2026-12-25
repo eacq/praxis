@@ -6,6 +6,7 @@ source: codex-error-feedback
 verified: true
 learning_audience: codex
 codex_learning: Unexpected experience-system behavior should become a structured error report before it becomes verified experience, knowledge, or a skill change.
+owner: codex-error-feedback
 ---
 
 # Experience System Error Feedback
@@ -30,6 +31,38 @@ Create the report before changing the owner. Attempt only the smallest safe
 repair, then append the attempted change, observed result, and verification to
 the same report. A repair that was not verified remains a candidate; it is not a
 successful experience lesson.
+
+## Automatic recurrence detection
+
+Before creating a new report, error feedback classifies the incident family
+and runtime boundary and computes an **Error Feedback Recurrence Fingerprint**.
+A high-confidence match reopens the prior report, increments `repeat_count`,
+and records the earlier repair as failed evidence. This replaces the fragile
+assumption that a caller will supply exactly the same module, component, and
+symptom text on every occurrence.
+
+Encoding is a canonical systemic family across four distinct boundaries:
+durable data bytes, PowerShell source decoding, console rendering, and
+cross-process input. `Test-RepositoryTextEncoding.ps1 -RecordErrorFeedback`
+records a byte-gate failure automatically; changed PowerShell paths are checked
+before syntax parsing so mojibake or parser errors cannot conceal the encoding
+cause. Similar-family workflow counts determine whether prevention should be
+promoted from monitoring to a workflow change. The placeholder fingerprint
+No `unclassified::*` fingerprint is aggregated across reports; each remains a
+monitoring state until concrete family/boundary evidence exists. Automatic
+reopening also preserves the caller's causality strength, so local-only
+fixtures cannot create global inbox blockers.
+
+## Review scope completeness
+
+Error-feedback review must prove more than the correctness of known reports or
+scripts. The `Review Scope Coverage` contract enumerates user/autonomous
+ingress, online/post-hoc phases, project/global state, production/fixture
+isolation, top-down/bottom-up review, and detection/repair/blocker authority.
+Each required scope is accepted only with producer, consumer, and validator
+evidence. Negative fixtures remove one scope, one evidence requirement, or one
+review direction and require the review to fail. This prevents a complete row
+ledger from hiding an incomplete mechanism boundary.
 
 ## Promotion boundary
 

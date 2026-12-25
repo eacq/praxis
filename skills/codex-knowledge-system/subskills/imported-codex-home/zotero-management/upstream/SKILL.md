@@ -17,6 +17,8 @@ description: >
 
 # Zotero Library Management
 
+Imported guidance only. Verify an authorized Zotero route independently. Reading existing records and writing library data are separate scopes. Any add, move, tag, create, or maintenance action requires explicit authorization covering the target and change; do not schedule or run mutations from these examples by default.
+
 Systematic management of an academic literature library via Zotero.
 
 ## When to Use
@@ -56,7 +58,7 @@ Two access modes:
 | Mode | Endpoint | Capability |
 |------|----------|------------|
 | **Local API** | `localhost:23119` | Read-only, fast, requires Zotero running |
-| **Web API** | `api.zotero.org` | Read-write, works always, needs API key |
+| **Web API** | `api.zotero.org` | Read/write if available and authorized; do not infer availability |
 
 ```bash
 # Check if Zotero is running locally

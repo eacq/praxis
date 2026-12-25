@@ -31,6 +31,14 @@
       "improve implementation quality by preferring red-capable feedback loops, pre-agreed seams, tracer-bullet work slices, and two-axis review"
     ]
   },
+  "discovery": {
+    "default": "active-owners",
+    "internal": "explicit-or-owner",
+    "implicit_exceptions": {},
+    "retired_routes": {
+      "codex-autoresearch": "outcome-directed-iteration"
+    }
+  },
   "invocation_classes": {
     "model_invoked": {
       "local_mapping": "discovery-interface-or-owner-internal-subskill-with-model-facing-description",
@@ -53,6 +61,16 @@
       "max_recommended_description_chars": 240,
       "max_owner_internal_description_chars": 220,
       "max_imported_wrapper_description_chars": 140,
+"dynamic_adjustment": {
+    "enabled": true,
+    "rule": "Description length limits are adjustable per skill path without code changes: an override in this object applies to that skill only and must stay inside the class bounds; otherwise the class default applies and out-of-bounds overrides fail validation.",
+    "bounds": {
+        "recommended": { "floor": 120, "ceiling": 400 },
+        "owner_internal": { "floor": 160, "ceiling": 400 },
+        "imported_wrapper": { "floor": 80, "ceiling": 200 }
+    },
+    "overrides": {}
+},
       "rule": "Top-level model-visible SKILL descriptions stay trigger-focused and under the recommended length unless a separately recorded safety boundary requires more text.",
       "fallback": "Move branch-only detail into the owner body, an owner-internal subskill, or a directly linked reference.",
       "imported_wrapper_rule": "Codex Home imported compatibility wrappers use a short owner-routed description and must never advertise themselves as top-level entries; upstream SKILL.md files remain preserved reference material, not generated discovery surfaces."

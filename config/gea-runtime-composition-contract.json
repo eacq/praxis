@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "status": "active",
+  "model": "gea-runtime-composition-contract",
+  "owner": "codex-architecture-iteration",
+  "entry_owner": "codex-self-evolution",
+  "purpose": "Synthesize the DeepSeek Harness Creator preset with the existing GEA runtime inspection and architecture gates; in-memory experiments never auto-promote.",
+  "source": {
+    "repository": "https://github.com/deepseek-ai/deepseek-harness",
+    "preset": "create",
+    "reference_tools": ["cordis_define", "cordis_inspect_self"],
+    "import_mode": "principle-extraction-not-verbatim"
+  },
+  "runtime_composition": {
+    "existing_mechanisms": [
+      "agent/40-runtime/Get-AgentHarnessState.ps1",
+      "agent/40-runtime/Invoke-GlobalExperienceAgent.ps1",
+      "skills/codex-architecture-iteration/scripts/Invoke-AgentTerminologyAdmissionGate.ps1",
+      "skills/codex-experience-capture/subskills/skill-evolution-optimization/SKILL.md"
+    ],
+    "imported_principles": ["inspect-runtime-before-composing", "in-memory-sandbox-experiments", "preset-authoring", "explicit-load-unload"],
+    "anti_pattern": "do not auto-promote in-memory experiments or bypass the architecture and terminology gates"
+  },
+  "gates": {
+    "agent_structure": "codex-architecture-iteration",
+    "independent": ["credential", "installation", "git", "release", "publication", "destructive"]
+  },
+  "rollback": {
+    "reversible": true,
+    "baseline": "git HEAD 353ce585ec9e3c7091dbbfcbf6e40feb551e2147"
+  },
+  "validation": ["scripts/Test-AgentSystemTopology.ps1", "scripts/Test-AgentTerminologyAdmission.ps1"]
+}

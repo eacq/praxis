@@ -1,0 +1,941 @@
+{
+  "schema_version": 1,
+  "model": "controlled-error-vocabulary",
+  "vocabulary_id": "EFC",
+  "title": "Error Feedback Controlled Vocabulary",
+  "updated_at": "2026-08-10",
+  "governance": {
+    "occurrence_id_pattern": "ERR-YYYYMMDD-XXXXXXXX",
+    "concept_id_pattern": "EFC-{FACET}-{NNN}",
+    "facets": [
+      "incident",
+      "root-cause",
+      "remediation"
+    ],
+    "preferred_term_rule": "One active preferred label per concept; user wording, abbreviations, translations, and legacy labels are alternate labels.",
+    "relation_rule": "Broader/narrower are hierarchical; related is associative; exact occurrence identity is stored separately and is never inferred from an associative relation.",
+    "mapping_rule": "Choose the lowest supported specific concept. A navigation view or broad category is not a confirmed root cause. Preserve low confidence when evidence is insufficient.",
+    "change_rule": "Identifiers remain stable. Rename by changing preferred_label and retaining the old label in alternate_labels; deprecate instead of reusing an identifier."
+  },
+  "views": [
+    {
+      "concept_id": "EFC-VIEW-INCIDENT",
+      "preferred_label": "incident view",
+      "mapping_allowed": false
+    },
+    {
+      "concept_id": "EFC-VIEW-CAUSE",
+      "preferred_label": "root-cause view",
+      "mapping_allowed": false
+    },
+    {
+      "concept_id": "EFC-VIEW-REMEDIATION",
+      "preferred_label": "remediation view",
+      "mapping_allowed": false
+    }
+  ],
+  "concepts": [
+    {
+      "concept_id": "EFC-INC-001",
+      "preferred_label": "encoding-decoding",
+      "alternate_labels": [
+        "encoding",
+        "mojibake",
+        "编码",
+        "乱码"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for encoding decoding.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-002",
+      "preferred_label": "transport-network",
+      "alternate_labels": [
+        "transport",
+        "network failure",
+        "网络连接"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for transport network.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-003",
+      "preferred_label": "timeout-stall",
+      "alternate_labels": [
+        "timeout",
+        "hang",
+        "stall",
+        "超时",
+        "卡住"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for timeout stall.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-004",
+      "preferred_label": "authority-permission",
+      "alternate_labels": [
+        "permission",
+        "authority",
+        "权限",
+        "授权"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for authority permission.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-005",
+      "preferred_label": "parsing-serialization",
+      "alternate_labels": [
+        "parse failure",
+        "schema error",
+        "解析",
+        "序列化"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for parsing serialization.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-006",
+      "preferred_label": "validation-gate",
+      "alternate_labels": [
+        "validation failure",
+        "preflight gate",
+        "校验",
+        "门禁"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for validation gate.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-007",
+      "preferred_label": "git-version-control",
+      "alternate_labels": [
+        "git failure",
+        "release failure",
+        "版本控制",
+        "发布"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for git version control.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-008",
+      "preferred_label": "path-filesystem",
+      "alternate_labels": [
+        "path failure",
+        "filesystem error",
+        "路径",
+        "文件系统"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for path filesystem.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-009",
+      "preferred_label": "state-consistency",
+      "alternate_labels": [
+        "stale state",
+        "state mismatch",
+        "状态不一致"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for state consistency.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-010",
+      "preferred_label": "concurrency-lock",
+      "alternate_labels": [
+        "race",
+        "lock contention",
+        "并发",
+        "锁"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for concurrency lock.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-011",
+      "preferred_label": "dependency-environment",
+      "alternate_labels": [
+        "dependency failure",
+        "runtime environment",
+        "依赖",
+        "环境"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for dependency environment.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-012",
+      "preferred_label": "privacy-security",
+      "alternate_labels": [
+        "credential exposure",
+        "privacy failure",
+        "凭据",
+        "隐私"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for privacy security.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-013",
+      "preferred_label": "resource-telemetry",
+      "alternate_labels": [
+        "usage telemetry",
+        "resource ledger",
+        "资源遥测"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for resource telemetry.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-014",
+      "preferred_label": "documentation-contract",
+      "alternate_labels": [
+        "documentation mismatch",
+        "terminology mismatch",
+        "文档契约",
+        "术语"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for documentation contract.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-015",
+      "preferred_label": "ui-rendering",
+      "alternate_labels": [
+        "rendering failure",
+        "layout error",
+        "渲染",
+        "排版"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for ui rendering.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-016",
+      "preferred_label": "agent-routing-lifecycle",
+      "alternate_labels": [
+        "agent routing",
+        "owner scope",
+        "Agent路由",
+        "作用域"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for agent routing lifecycle.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-017",
+      "preferred_label": "data-quality",
+      "alternate_labels": [
+        "missing data",
+        "incorrect value",
+        "数据质量"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for data quality.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-INC-018",
+      "preferred_label": "functional-correctness",
+      "alternate_labels": [
+        "wrong behavior",
+        "incorrect function",
+        "功能错误"
+      ],
+      "broader": [
+        "EFC-VIEW-INCIDENT"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled inc concept for functional correctness.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-CAUSE-001",
+      "preferred_label": "undetermined-cause",
+      "alternate_labels": [
+        "unknown cause",
+        "待排查根因"
+      ],
+      "broader": [
+        "EFC-VIEW-CAUSE"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": false,
+      "status": "active",
+      "definition": "Controlled cause concept for undetermined cause.",
+      "scope_note": "Use only when evidence does not support a specific cause; never treat as causal identity."
+    },
+    {
+      "concept_id": "EFC-CAUSE-002",
+      "preferred_label": "reported-specific-cause",
+      "alternate_labels": [
+        "reported cause",
+        "具体原因"
+      ],
+      "broader": [
+        "EFC-VIEW-CAUSE"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled cause concept for reported specific cause.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-CAUSE-003",
+      "preferred_label": "encoding-contract-mismatch",
+      "alternate_labels": [
+        "encoding mismatch",
+        "编码契约不一致"
+      ],
+      "broader": [
+        "EFC-VIEW-CAUSE"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled cause concept for encoding contract mismatch.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-CAUSE-004",
+      "preferred_label": "path-normalization-defect",
+      "alternate_labels": [
+        "path canonicalization defect",
+        "路径规范化缺陷"
+      ],
+      "broader": [
+        "EFC-VIEW-CAUSE"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled cause concept for path normalization defect.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-CAUSE-005",
+      "preferred_label": "missing-precondition",
+      "alternate_labels": [
+        "missing prerequisite",
+        "前置条件缺失"
+      ],
+      "broader": [
+        "EFC-VIEW-CAUSE"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled cause concept for missing precondition.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-CAUSE-006",
+      "preferred_label": "stale-or-divergent-state",
+      "alternate_labels": [
+        "stale state",
+        "divergent state",
+        "陈旧状态"
+      ],
+      "broader": [
+        "EFC-VIEW-CAUSE"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled cause concept for stale or divergent state.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-CAUSE-007",
+      "preferred_label": "parameter-contract-mismatch",
+      "alternate_labels": [
+        "argument contract mismatch",
+        "参数契约不一致"
+      ],
+      "broader": [
+        "EFC-VIEW-CAUSE"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled cause concept for parameter contract mismatch.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-CAUSE-008",
+      "preferred_label": "dependency-unavailable",
+      "alternate_labels": [
+        "missing dependency",
+        "依赖不可用"
+      ],
+      "broader": [
+        "EFC-VIEW-CAUSE"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled cause concept for dependency unavailable.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-CAUSE-009",
+      "preferred_label": "transport-connectivity-failure",
+      "alternate_labels": [
+        "connection failure",
+        "传输连接失败"
+      ],
+      "broader": [
+        "EFC-VIEW-CAUSE"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled cause concept for transport connectivity failure.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-CAUSE-010",
+      "preferred_label": "timeout-or-progress-failure",
+      "alternate_labels": [
+        "progress failure",
+        "超时根因"
+      ],
+      "broader": [
+        "EFC-VIEW-CAUSE"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled cause concept for timeout or progress failure.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-CAUSE-011",
+      "preferred_label": "concurrency-or-lock-contention",
+      "alternate_labels": [
+        "lock contention",
+        "竞态条件"
+      ],
+      "broader": [
+        "EFC-VIEW-CAUSE"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled cause concept for concurrency or lock contention.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-CAUSE-012",
+      "preferred_label": "schema-contract-mismatch",
+      "alternate_labels": [
+        "schema mismatch",
+        "模式契约不一致"
+      ],
+      "broader": [
+        "EFC-VIEW-CAUSE"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled cause concept for schema contract mismatch.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-CAUSE-013",
+      "preferred_label": "manual-transcription-error",
+      "alternate_labels": [
+        "copy error",
+        "人工抄录错误"
+      ],
+      "broader": [
+        "EFC-VIEW-CAUSE"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled cause concept for manual transcription error.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-CAUSE-014",
+      "preferred_label": "ownership-or-scope-mismatch",
+      "alternate_labels": [
+        "scope mismatch",
+        "owner mismatch",
+        "作用域错误"
+      ],
+      "broader": [
+        "EFC-VIEW-CAUSE"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled cause concept for ownership or scope mismatch.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-001",
+      "preferred_label": "targeted-code-fix",
+      "alternate_labels": [
+        "local code repair",
+        "定向代码修复"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for targeted code fix.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-002",
+      "preferred_label": "source-encoding-normalization",
+      "alternate_labels": [
+        "encoding repair",
+        "源编码规范化"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for source encoding normalization.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-003",
+      "preferred_label": "path-canonicalization",
+      "alternate_labels": [
+        "path normalization",
+        "路径规范化"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for path canonicalization.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-004",
+      "preferred_label": "preflight-validation",
+      "alternate_labels": [
+        "precondition check",
+        "预检校验"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for preflight validation.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-005",
+      "preferred_label": "retry-or-resume-recovery",
+      "alternate_labels": [
+        "retry",
+        "resume",
+        "重试恢复"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for retry or resume recovery.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-006",
+      "preferred_label": "timeout-and-progress-control",
+      "alternate_labels": [
+        "timeout budget",
+        "progress monitor",
+        "超时控制"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for timeout and progress control.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-007",
+      "preferred_label": "state-reconciliation",
+      "alternate_labels": [
+        "state sync",
+        "状态对账"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for state reconciliation.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-008",
+      "preferred_label": "parser-or-schema-repair",
+      "alternate_labels": [
+        "parser repair",
+        "schema migration",
+        "解析修复"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for parser or schema repair.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-009",
+      "preferred_label": "dependency-provisioning",
+      "alternate_labels": [
+        "dependency install",
+        "依赖供应"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for dependency provisioning.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-010",
+      "preferred_label": "transport-routing-repair",
+      "alternate_labels": [
+        "network route repair",
+        "传输路由修复"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for transport routing repair.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-011",
+      "preferred_label": "rollback-or-restoration",
+      "alternate_labels": [
+        "rollback",
+        "restore",
+        "回滚复原"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for rollback or restoration.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-012",
+      "preferred_label": "documentation-or-contract-alignment",
+      "alternate_labels": [
+        "documentation repair",
+        "contract alignment",
+        "文档契约对齐"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for documentation or contract alignment.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-013",
+      "preferred_label": "concurrency-and-lock-repair",
+      "alternate_labels": [
+        "lock repair",
+        "并发锁修复"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for concurrency and lock repair.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-014",
+      "preferred_label": "privacy-and-secret-filtering",
+      "alternate_labels": [
+        "redaction",
+        "secret filtering",
+        "隐私脱敏"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for privacy and secret filtering.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-015",
+      "preferred_label": "version-or-publication-repair",
+      "alternate_labels": [
+        "version repair",
+        "publication repair",
+        "版本发布修复"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for version or publication repair.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-016",
+      "preferred_label": "telemetry-ingestion-repair",
+      "alternate_labels": [
+        "usage ingestion",
+        "telemetry repair",
+        "遥测采集修复"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for telemetry ingestion repair.",
+      "scope_note": "Map only when report evidence supports this concept."
+    },
+    {
+      "concept_id": "EFC-REM-017",
+      "preferred_label": "input-normalization",
+      "alternate_labels": [
+        "sanitize input",
+        "输入规范化"
+      ],
+      "broader": [
+        "EFC-VIEW-REMEDIATION"
+      ],
+      "narrower": [],
+      "related": [],
+      "mapping_allowed": true,
+      "status": "active",
+      "definition": "Controlled rem concept for input normalization.",
+      "scope_note": "Map only when report evidence supports this concept."
+    }
+  ],
+  "sources": [
+    {
+      "authority": "W3C SKOS Reference",
+      "url": "https://www.w3.org/TR/skos-reference/",
+      "adopted_rule": "preferred and alternate labels; broader, narrower, and associative related links are distinct"
+    },
+    {
+      "authority": "Library of Congress MADS/RDF",
+      "url": "https://www.loc.gov/standards/mads/rdf/",
+      "adopted_rule": "authority, variant, deprecated authority, broader, narrower, close, and exact relations remain explicit"
+    },
+    {
+      "authority": "ANSI/NISO Z39.19",
+      "url": "https://www.niso.org/publications/ansiniso-z3919-2005-r2010",
+      "adopted_rule": "controlled terms and explicit term relationships improve retrieval"
+    },
+    {
+      "authority": "MITRE CWE Mapping Guidance",
+      "url": "https://cwe.mitre.org/documents/cwe_usage/mapping_navigation.html",
+      "adopted_rule": "map to the lowest supported abstraction and do not map an occurrence to a navigation view or category"
+    },
+    {
+      "authority": "IETF RFC 9457",
+      "url": "https://www.rfc-editor.org/rfc/rfc9457.html",
+      "adopted_rule": "problem type identity is distinct from a specific problem occurrence identifier"
+    }
+  ]
+}

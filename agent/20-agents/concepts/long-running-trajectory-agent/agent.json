@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "generated_by": "agent-filesystem-projection",
+  "projection_id": "concept:long-running-trajectory-agent",
+  "kind": "concept-agent",
+  "sources": [
+    "config/global-experience-agent-registry.json",
+    "config/agent-relation-evolution-policy.json"
+  ],
+  "id": "long-running-trajectory-agent",
+  "owners": [
+    "codex-self-evolution",
+    "codex-information-gathering",
+    "codex-task-execution",
+    "codex-git-operations",
+    "codex-knowledge-system"
+  ],
+  "resources": [
+    "skills/codex-self-evolution/subskills/long-running-trajectory/SKILL.md",
+    "scripts/Invoke-LoopXTrajectory.ps1",
+    "config/loopx-resource-policy.json"
+  ],
+  "purpose": "compose bounded long-running goal, quota, evidence, handoff, and stop-gate capabilities for registered trajectory child Agents while the root Agent retains session, authority, memory, Git, release, and publication control",
+  "child_policy": "executable-under-current-authority",
+  "relation_snapshot_provider": "agent/40-runtime/Get-AgentRelationSnapshot.ps1",
+  "collaboration_modes": [
+    "single-owner",
+    "sequential-handoff",
+    "parallel-isolated",
+    "proposer-executor-verifier",
+    "lead-specialist-reviewer-recorder",
+    "long-trajectory"
+  ]
+}

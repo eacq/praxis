@@ -47,7 +47,7 @@ if ($isPython) {
 }
 
 if ($isR) {
-    if ($content -match '(?m)^\s*import\s+(matplotlib|seaborn)|^\s*from\s+matplotlib') {
+    if ($content -match '(?m)^\s*(?:import\s+(?:matplotlib|seaborn)\b|from\s+(?:matplotlib|seaborn)(?:\.\w+)*\s+import\b)') {
         Add-Finding 'fail' 'cross-backend-python-in-r' 'R figure source appears to invoke Python plotting libraries.'
     }
     if ($content -notmatch 'svglite|cairo_pdf|ggsave\s*\([^)]*\.svg|ggsave\s*\([^)]*\.pdf') {

@@ -27,11 +27,11 @@ $runRoot = & (Join-Path $root 'scripts\Resolve-CodexRunRoot.ps1') -ArchitectureR
 $pathspecFile = Join-Path $runRoot ("codex-status-refresh-" + [guid]::NewGuid().ToString('N') + '.txt')
 try {
     [IO.File]::WriteAllLines($pathspecFile, $statusPaths, [Text.UTF8Encoding]::new($false))
-    & git -C $root add --pathspec-from-file=$pathspecFile
+    & git --literal-pathspecs -C $root add --pathspec-from-file=$pathspecFile
     if ($LASTEXITCODE -ne 0) { throw 'Git status refresh failed.' }
     $unexpectedStaged = @(& git -C $root diff --cached --name-only | Where-Object { $_ })
     if ($unexpectedStaged.Count -gt 0) {
-        & git -C $root reset -q HEAD --pathspec-from-file=$pathspecFile
+        & git --literal-pathspecs -C $root reset -q HEAD --pathspec-from-file=$pathspecFile
         throw "Status refresh exposed real staged content changes and was reverted: $($unexpectedStaged -join ', ')"
     }
 }

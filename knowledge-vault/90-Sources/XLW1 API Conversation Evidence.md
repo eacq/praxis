@@ -13,7 +13,7 @@ This source note records the provenance boundary for project knowledge extracted
 ## Evidence
 
 - The provider-independent local conversation catalog was refreshed on 2026-07-14.
-- Matched local sessions: `019f420f-d240-7153-9bb2-ee2b0efe8278` (manuscript writing), `019f4ad6-3432-7790-91dc-a946b89552bc` (Git diagnosis), and `019f5f7d-b3ef-7d81-857a-9bc2d96647ba` (current refinement).
+- Matching session identifiers stay in the original local catalog.
 - Only task decisions, workflow outcomes, and validation outcomes were distilled. API keys, credential text, and unrelated prompt content were excluded.
 
 ## Freshness boundary

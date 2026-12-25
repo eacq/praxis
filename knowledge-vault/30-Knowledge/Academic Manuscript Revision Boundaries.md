@@ -6,6 +6,7 @@ source: codex-text-style;XLW1 verified academic polishing experience
 verified: true
 learning_audience: codex
 codex_learning: Revise a manuscript from argument and paragraph logic to local academic expression, protect evidence-bearing content and Word markup, and use rendered layout QA only after the text revision is meaning-safe.
+owner: codex-text-style
 ---
 
 # Academic Manuscript Revision Boundaries

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "status": "active",
+  "model": "agent-entry-mode-policy",
+  "owner": "codex-self-evolution",
+  "contract": "config/gea-minimal-mode-contract.json",
+  "purpose": "Codify the manual-versus-autonomous feature-activation channels for the Global Experience Agent, synthesizing the existing capability-decision and capability-routing policies rather than creating a parallel mode.",
+  "control_channels": {
+    "manual": {
+      "meaning": "A human may explicitly enable or disable a feature, mode, or resource version through a registered operation; this channel is always available.",
+      "enabled": true,
+      "precedence": "manual-override-wins"
+    },
+    "auto": {
+      "meaning": "Default channel. The Agent selects the smallest sufficient capability set from task evidence.",
+      "default": true,
+      "sources": [
+        "config/agent-autonomous-capability-decision-policy.json",
+        "config/agent-capability-routing-policy.json",
+        "config/agent-intent-policy.json"
+      ]
+    }
+  },
+  "precedence": {
+    "default": "autonomous-selection-first",
+    "manual_override": "an explicit operation or explicit resource-version selection takes precedence over autonomous deferral",
+    "auto_never_bypasses_gates": true
+  },
+  "decision_classes": ["auto-select", "recommend-and-wait", "owner-gated", "never-auto"],
+  "resource_versions": ["economy", "balanced", "full"],
+  "deferral_boundary": {
+    "never_defer": ["safety", "privacy", "rollback", "validation", "owner_gates", "permission_checks", "approval_gated_capabilities"],
+    "upgrade_trigger": "intent classification plus capability-decision evidence reaches a standard or full threshold"
+  },
+  "workspace_auto_optimization": {
+    "policy": "config/loopx-post-phase-optimization-policy.json",
+    "assessment_contract": "config/agent-optimization-assessment-contract.json",
+    "workspace_policy": "config/agent-collaboration-workspace-policy.json",
+    "automatic_changes_boundary": "workspace dynamic_evolution allows only read-only projection refresh, non-secret capability probes, unknown-field preservation, adapter degradation, and runtime-source ranking; owner/authority/write-surface/tool-gate/provider/credential/install/publish/delete are forbidden",
+    "manual_channel": "explicit enable/disable or resource-version selection through a registered operation overrides autonomous selection",
+    "auto_channel": "LoopX post-phase gap discovery and reasoning resolution select one bounded material successor per heartbeat; short/medium/long tradeoffs follow Optimization Assessment v2",
+    "unattended_safety": "no duplicate controller or automation, bounded turn, max two consecutive no-progress turns, blind_retry=false, force_kill=false"
+  },
+  "validation": [
+    "scripts/Test-AgentAutonomousCapabilityDecision.ps1",
+    "scripts/Test-AgentCapabilityRoutingPolicy.ps1",
+    "scripts/Test-GlobalExperienceAgent.ps1"
+  ]
+}

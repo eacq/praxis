@@ -1,15 +1,32 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$RepositoryRoot = (Get-Location).Path,
     [switch]$Staged,
+    [string]$StagedIndexPath,
     [switch]$AutoCommit,
     [string]$AutoCommitMessage,
     [switch]$CandidateOnly,
+    [switch]$Resume,
     [switch]$Apply
 )
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
+if ($StagedIndexPath) {
+    if (-not $Staged -or $AutoCommit -or $Resume) { throw 'An explicit staged index requires -Staged and a fresh proof-only run.' }
+    $StagedIndexPath = (Resolve-Path -LiteralPath $StagedIndexPath).Path
+}
+function Invoke-ScopedIndexGit {
+    $previousIndex = $env:GIT_INDEX_FILE
+    try {
+        if ($StagedIndexPath) { $env:GIT_INDEX_FILE = $StagedIndexPath }
+        $output = @(& git -C $root @args)
+        if ($LASTEXITCODE -ne 0) { throw "Could not read the staged proof scope: $($args -join ' ')." }
+        return $output
+    } finally {
+        $env:GIT_INDEX_FILE = $previousIndex
+    }
+}
 $stepTimings = New-Object System.Collections.Generic.List[object]
 function Write-Utf8NoBom {
     param(
@@ -43,23 +60,25 @@ $candidateProcessing = if ($Apply -and (Test-Path -LiteralPath $candidateProcess
     $candidateProcessingResult
 } else { $null }
 $paths = if ($Staged) {
-    @(& git -C $root diff --cached --name-only)
+    @(Invoke-ScopedIndexGit -c core.quotePath=false diff --cached --name-only)
 } else {
     @(
-        & git -C $root diff --name-only
-        & git -C $root ls-files --others --exclude-standard
+        & git -C $root -c core.quotePath=false diff --name-only
+        & git -C $root -c core.quotePath=false ls-files --others --exclude-standard
     )
 }
 $paths = @($paths | Where-Object { $_ } | Sort-Object -Unique)
-$allRepositoryChanges = @(
-    & git -C $root diff --name-only
-    & git -C $root diff --cached --name-only
-    & git -C $root ls-files --others --exclude-standard
-) | Where-Object { $_ } | Sort-Object -Unique
 if ($paths.Count -eq 0 -and -not $Apply) { throw 'A preview complete global iteration requires changed paths to assess.' }
 if ($paths.Count -eq 0 -and $AutoCommit) { throw 'AutoCommit requires explicit changed paths.' }
 if ($AutoCommit -and -not $Staged) { throw 'AutoCommit requires -Staged so the exact commit scope is explicit before iteration.' }
-if ($CandidateOnly -and $allRepositoryChanges.Count -gt 0) { throw 'CandidateOnly is allowed only when the full Git worktree has no tracked, staged, or untracked repository changes.' }
+if ($CandidateOnly) {
+    $allRepositoryChanges = @(
+        & git -C $root -c core.quotePath=false -c diff.autoRefreshIndex=false diff --name-only
+        & git -C $root -c core.quotePath=false diff --cached --name-only
+        & git -C $root -c core.quotePath=false ls-files --others --exclude-standard
+    ) | Where-Object { $_ } | Sort-Object -Unique
+    if ($allRepositoryChanges.Count -gt 0) { throw 'CandidateOnly is allowed only when the full Git worktree has no tracked, staged, or untracked repository changes.' }
+}
 if ($CandidateOnly -and $AutoCommit) { throw 'CandidateOnly cannot be combined with AutoCommit.' }
 
 function Get-Sha256([string[]]$Values) {
@@ -72,8 +91,35 @@ function Get-Sha256([string[]]$Values) {
     finally { $sha.Dispose() }
 }
 
+$stagedTree = if ($Staged) {
+    $tree = ([string](Invoke-ScopedIndexGit write-tree)).Trim()
+    if (-not $tree) { throw 'Could not identify the staged tree for complete iteration.' }
+    $tree
+}
+$proofHead = (& git -C $root rev-parse HEAD).Trim()
 $requiredLifecycle = @('.codex/project/REQUIREMENTS.md','.codex/project/WORKFLOWS.md','.codex/project/EXPERIENCE.md','.codex/project/RETROSPECTIVES.md','.codex/project/state.json')
 foreach ($relative in $requiredLifecycle) { if (-not (Test-Path -LiteralPath (Join-Path $root $relative))) { throw "Global iteration missing lifecycle authority: $relative" } }
+
+Invoke-TimedStep 'agent-relation-and-structural-synchronization' {
+    & (Join-Path $root 'agent\80-maintenance\Sync-AgentRelationEvolution.ps1') -RepositoryRoot $root -Apply:$Apply | Out-Null
+    & (Join-Path $root 'agent\80-maintenance\Sync-ChildAgentStructuralOptimizations.ps1') -RepositoryRoot $root -Apply:$Apply | Out-Null
+    & (Join-Path $root 'agent\80-maintenance\Sync-AgentFilesystem.ps1') -RepositoryRoot $root -Apply:$Apply | Out-Null
+}
+
+# TERMINOLOGY-ADMISSION-GATE
+Invoke-TimedStep 'terminology-admission' {
+    $admissionController = Join-Path $root 'skills\codex-architecture-iteration\scripts\Invoke-AgentTerminologyAdmissionGate.ps1'
+    if (-not (Test-Path -LiteralPath $admissionController -PathType Leaf)) { throw 'Global iteration is missing the mandatory terminology admission controller.' }
+    $script:terminologyAdmission = & $admissionController `
+        -ProjectRoot $root `
+        -IngressClass mixed `
+        -SourceOperation 'complete-global-experience-iteration' `
+        -EvidencePath $paths `
+        -Apply:$Apply | ConvertFrom-Json
+    if ($Apply -and (-not $terminologyAdmission.all_current_artifacts_terminology_admitted -or $terminologyAdmission.status -ne 'passed')) {
+        throw "Global iteration terminology admission failed: $($terminologyAdmission | ConvertTo-Json -Compress -Depth 8)"
+    }
+}
 
 Invoke-TimedStep 'authority-and-readme-checks' {
     $script:catalogPath = Join-Path $root 'knowledge/history-catalog.json'
@@ -104,7 +150,12 @@ Invoke-TimedStep 'error-feedback-review' {
             ForEach-Object { $_.Group | Sort-Object -Property recorded_at | Select-Object -Last 1 })
     }
     $incomingFeedbackForBlocking = @($incomingWithoutKey + $latestIncomingFeedback)
-    $script:blockingErrors = @($errorReports | Where-Object { $_.severity -in @('high','critical') -and $_.status -notin @('fixed','verified') })
+    # Project-local incidents with no experience-system causality stay with their owning project.
+    $script:blockingErrors = @($errorReports | Where-Object {
+        $_.severity -in @('high','critical') -and
+        $_.status -notin @('fixed','verified') -and
+        $_.experience_system_causality -ne 'none'
+    })
     $script:unresolvedGitErrors = @($errorReports | Where-Object { $_.module -eq 'codex-git-operations' -and $_.status -notin @('fixed','verified') })
     $script:blockingIncomingFeedback = @($incomingFeedbackForBlocking | Where-Object {
         $_.severity -in @('high','critical') -and
@@ -120,7 +171,10 @@ $pendingPath = Join-Path $root '.codex/project/pending-events.jsonl'
 $pendingEvents = if (Test-Path -LiteralPath $pendingPath) { @((Get-Content -LiteralPath $pendingPath -Encoding UTF8 | Where-Object { $_.Trim() })).Count } else { 0 }
 Invoke-TimedStep 'workflow-and-visual-probes' {
     $script:workflowProbe = & (Join-Path $root 'skills/codex-knowledge-system/scripts/New-WorkflowLearningRecord.ps1') -ProjectRoot $root -EvidencePaths '.codex/project/REQUIREMENTS.md','knowledge/experience-ledger.md' | ConvertFrom-Json
-    if ($workflowProbe.knowledge_status -ne 'candidate-for-linked-knowledge' -or $workflowProbe.experience_status -ne 'candidate-for-verified-experience') { throw 'Workflow learning did not route to both knowledge and experience candidates.' }
+    if ($workflowProbe.declared_evidence_count -ne 2 -or $workflowProbe.independent_sources -ne 0 -or
+        $workflowProbe.knowledge_status -ne 'workflow-only' -or $workflowProbe.experience_status -ne 'needs-independent-evidence') {
+        throw 'Unreviewed workflow paths must remain declarations.'
+    }
     $script:visualProbe = & (Join-Path $root 'skills/codex-image-workflow/scripts/New-UnderstandingVisualPlan.ps1') -Kind workflow -Subject 'Sanitized global iteration topology' -Relationships 'skill-to-workflow','workflow-to-experience','experience-to-knowledge' | ConvertFrom-Json
     if ($visualProbe.action -ne 'generate-gpt-image-first') { throw 'Global iteration visual integration probe failed.' }
 }
@@ -157,16 +211,23 @@ if ($CandidateOnly) {
     }
 } else {
     Invoke-TimedStep 'isolated-replacement-iteration' {
-        $script:isolatedIteration = & (Join-Path $root 'scripts/Invoke-IsolatedGlobalExperienceIteration.ps1') -RepositoryRoot $root -Apply -Replace -ReducedDuplicateValidation:$false | ConvertFrom-Json
+        $isolatedArgs = @{ RepositoryRoot = $root; Apply = $true; Replace = $true; Resume = $Resume }
+        if ($StagedIndexPath) { $isolatedArgs['SourceIndexPath'] = $StagedIndexPath }
+        $script:isolatedIteration = & (Join-Path $root 'scripts/Invoke-IsolatedGlobalExperienceIteration.ps1') @isolatedArgs -ReducedDuplicateValidation:$false | ConvertFrom-Json
     }
     if ($isolatedIteration.result -ne 'completed' -or -not $isolatedIteration.validated -or -not $isolatedIteration.replaced -or -not $isolatedIteration.post_replacement_validated -or -not $isolatedIteration.lifecycle_written_back -or -not $isolatedIteration.rollback_ready -or -not $isolatedIteration.continuous_diagnosis_supported) { throw 'Isolated global iteration did not establish continuous diagnosis, rollback readiness, clean replacement, revalidation, and lifecycle writeback.' }
 }
 
 $candidateProcessingStatus = 'not-applied'
 if ($candidateProcessing) { $candidateProcessingStatus = $candidateProcessing.result }
+if ((& git -C $root rev-parse HEAD).Trim() -ne $proofHead -or
+    ($Staged -and ([string](Invoke-ScopedIndexGit write-tree)).Trim() -ne $stagedTree)) {
+    throw 'HEAD or the staged proof tree changed during complete iteration.'
+}
 $record = [ordered]@{
     schema_version = 1
-    head_at_start = (& git -C $root rev-parse HEAD).Trim()
+    head_at_start = $proofHead
+    staged_tree = $stagedTree
     staged = [bool]$Staged
     staged_paths_sha256 = Get-Sha256 $paths
     changed_paths = $paths
@@ -213,9 +274,9 @@ $record.resource_cleanup = $resourceCleanup
 if ($Apply) { Write-Utf8NoBom -Path (Join-Path $root '.codex/project/global-experience-iteration.json') -Value (($record | ConvertTo-Json -Depth 6) + [Environment]::NewLine) }
 if ($Apply -and $AutoCommit) {
     $allChanged = @(
-        & git -C $root diff --name-only
-        & git -C $root diff --cached --name-only
-        & git -C $root ls-files --others --exclude-standard
+        & git -C $root -c core.quotePath=false diff --name-only
+        & git -C $root -c core.quotePath=false diff --cached --name-only
+        & git -C $root -c core.quotePath=false ls-files --others --exclude-standard
     ) | Where-Object { $_ } | Sort-Object -Unique
     $outsideScope = @($allChanged | Where-Object { $_ -notin $paths })
     if ($outsideScope.Count -gt 0) { throw "AutoCommit refused because the verified iteration produced or retained out-of-scope changes: $($outsideScope -join ', ')" }

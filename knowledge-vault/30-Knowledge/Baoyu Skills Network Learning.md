@@ -1,6 +1,7 @@
 ---
 id: concept-baoyu-skills-network-learning
 type: concept
+status: guarded
 
 promotion_authority: user-candidate-processing-20260718
 promotion_status: guarded
@@ -8,6 +9,7 @@ source: https://github.com/JimLiu/baoyu-skills;commit=6b7a2e417500561a5ecdd0b168
 verified: false
 learning_audience: codex
 codex_learning: Review Baoyu skills by individual takeover surface, not as a bundle. Keep browser-cookie, credential, publishing, and multi-provider capabilities out of global installation; trial only a project-local, explicitly authorized diagram workflow after runtime and output validation.
+owner: codex-learning
 ---
 
 # Baoyu Skills Network Learning

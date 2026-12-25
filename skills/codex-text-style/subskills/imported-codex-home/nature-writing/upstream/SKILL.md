@@ -9,6 +9,8 @@ metadata:
 
 # Nature-Style Scientific Writing — Router
 
+> [Missing files](../../../../../../docs/SKILL-DEPENDENCIES.md) · `manifest.yaml` is absent in this checkout. Use the text owner to draft from supplied facts. Do not claim the absent journal rules were applied. Steps requiring missing files apply only to a verified complete copy.
+
 This skill is split into two layers:
 
 - A **static layer** under `static/` that holds versioned, reusable content fragments (core stance + workflow, paper-type playbooks, per-section drafting guidance, language-specific rules, per-journal style).
@@ -22,7 +24,7 @@ Follow these five steps every time the skill is invoked.
 
 ### 1. Load the manifest and the core layer
 
-Read [manifest.yaml](manifest.yaml). It declares the axes (`paper_type`, `section`, `language`, `journal`), the allowed values, and the file paths each value maps to.
+In a complete copy, read `manifest.yaml`. It declares the axes (`paper_type`, `section`, `language`, `journal`), the allowed values, and the file paths each value maps to.
 
 Also read every file listed under `always_load`. These hold the default stance, writing workflow, and output format that apply to every drafting job.
 

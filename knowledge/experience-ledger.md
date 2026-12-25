@@ -92,7 +92,7 @@
 
 - 代码改动先映射入口、数据流和验证命令；不随机删除或缩短有意义的注释。
 - WinForms 可读性调整优先检查手写逻辑，除非明确要求布局变更，否则避免盲改 `*.Designer.cs`。
-- 对 RotorGrindCAM 的快速构建验证使用 `dotnet msbuild RotorGrindCAM.sln /p:Configuration=Debug /p:Platform="Any CPU" /v:minimal`，但应先确认当前仓库和工具链仍匹配。
+- 复核 .NET 工程时，先查解决方案、构建配置和工具链，再执行项目已有的最小构建命令。构建通过后还要运行对应的行为测试。
 
 ### 图片与图床
 

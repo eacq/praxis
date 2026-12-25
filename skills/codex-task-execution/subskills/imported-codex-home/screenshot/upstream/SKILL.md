@@ -6,6 +6,8 @@ description: "Use when the user explicitly asks for a desktop or system screensh
 
 # Screenshot Capture
 
+Prefer the authorized app or window capture tool. The shell and Swift helpers below apply only on macOS and require a complete, verified local skill checkout. If assets are missing, use an approved matching local checkout or report that this fallback is unavailable. Do not restore missing files or broaden capture scope.
+
 Follow these save-location rules every time:
 
 1) If the user specifies a path, save there.

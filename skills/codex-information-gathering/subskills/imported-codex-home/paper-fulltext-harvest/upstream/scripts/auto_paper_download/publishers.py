@@ -21,6 +21,7 @@ publishers — whether the user opted into Playwright fallback.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -133,8 +134,9 @@ def classify_publisher(doi: str, journal: str = "") -> Optional[PublisherInfo]:
     if not doi:
         return None
 
-    lowered = doi.lower()
-    prefix = lowered.split("/", 1)[0] if "/" in lowered else lowered
+    prefix = doi.strip().lower().split("/", 1)[0]
+    if not re.fullmatch(r"10\.[0-9]{4,9}", prefix):
+        return None
 
     info = PUBLISHER_MAP.get(prefix)
     if info is not None:

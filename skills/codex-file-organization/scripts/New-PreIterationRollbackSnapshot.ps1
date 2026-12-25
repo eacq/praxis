@@ -41,6 +41,47 @@ function Get-GitOtherPaths([switch]$Ignored) {
         if ($path) { Normalize-GitPath $path }
     }
 }
+function Get-GitCachedPaths {
+    $pathspec = @(
+        '--',
+        '.',
+        ':(exclude).git/**',
+        ':(exclude).codex/**',
+        ':(exclude).runtime/**',
+        ':(exclude).history-cache/**',
+        ':(exclude).validation-codex-home/**',
+        ':(exclude).sandbox-secrets/**',
+        ':(exclude)private-skill-config/**',
+        ':(exclude)node_modules/**',
+        ':(exclude).venv/**',
+        ':(exclude)venv/**',
+        ':(exclude)vendor/**'
+    )
+    foreach ($path in @(& git -C $root -c core.quotePath=false ls-files --cached @pathspec)) {
+        if ($path) { Normalize-GitPath $path }
+    }
+}
+function Get-LocalFilePaths {
+    $results = New-Object System.Collections.Generic.List[string]
+    $stack = New-Object System.Collections.Generic.Stack[System.IO.DirectoryInfo]
+    $stack.Push([System.IO.DirectoryInfo]::new($root))
+    while ($stack.Count -gt 0) {
+        $current = $stack.Pop()
+        try {
+            foreach ($file in $current.EnumerateFiles()) {
+                [void]$results.Add((Get-RelativePath $file.FullName))
+            }
+            foreach ($directory in $current.EnumerateDirectories()) {
+                $relative = Get-RelativePath $directory.FullName
+                if ($relative -match $protected -or ($directory.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
+                $stack.Push($directory)
+            }
+        } catch {
+            continue
+        }
+    }
+    return @($results.ToArray())
+}
 function Get-RelativePath([string]$Path) {
     return $Path.Substring($root.Length).TrimStart('\').Replace('\', '/')
 }
@@ -56,6 +97,28 @@ function Get-Sha256Lower([string]$Path) {
     } finally {
         $stream.Dispose()
     }
+}
+function Copy-AndVerifySnapshotFile([string]$Source, [string]$Target, [int]$MaxAttempts = 3) {
+    $sourceHash = $null
+    $targetHash = $null
+    for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
+        $sourceHash = Get-Sha256Lower $Source
+        $targetHash = Get-Sha256Lower $Target
+        if ($targetHash -eq $sourceHash) {
+            return $sourceHash
+        }
+        if ($attempt -lt $MaxAttempts) {
+            # A generated artifact can change during robocopy. Re-read it after
+            # a bounded pause, then repair only this mismatched snapshot file.
+            Start-Sleep -Milliseconds 250
+            $stableSourceHash = Get-Sha256Lower $Source
+            if ($stableSourceHash -ne $sourceHash) {
+                $sourceHash = $stableSourceHash
+            }
+            Copy-Item -LiteralPath $Source -Destination $Target -Force
+        }
+    }
+    throw "Rollback snapshot verification failed: $($Source.Substring($root.Length + 1).Replace('\', '/')) (source=$sourceHash; target=$targetHash; attempts=$MaxAttempts)"
 }
 function Get-ReplaceableDirectories {
     $results = New-Object System.Collections.Generic.List[string]
@@ -77,39 +140,19 @@ function Get-ReplaceableDirectories {
     return @($results.ToArray())
 }
 $relativeFilePaths = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-$usedGitFileInventory = $false
-try {
-    foreach ($path in @(& git -C $root -c core.quotePath=false ls-files --cached)) {
+$gitInventoryPaths = @(
+    @(Get-GitCachedPaths)
+    @(Get-GitOtherPaths)
+    @(Get-GitOtherPaths -Ignored)
+) | Where-Object { $_ }
+$usedGitFileInventory = ($gitInventoryPaths.Count -gt 0)
+if ($usedGitFileInventory) {
+    foreach ($path in $gitInventoryPaths) { [void]$relativeFilePaths.Add((Normalize-GitPath $path)) }
+} else {
+    # A non-Git project can still produce a rollback snapshot through the
+    # protected-pruned filesystem fallback.
+    foreach ($path in @(Get-LocalFilePaths)) {
         if ($path) { [void]$relativeFilePaths.Add((Normalize-GitPath $path)) }
-    }
-    foreach ($path in @(Get-GitOtherPaths)) {
-        if ($path) { [void]$relativeFilePaths.Add((Normalize-GitPath $path)) }
-    }
-    foreach ($path in @(Get-GitOtherPaths -Ignored)) {
-        if ($path) { [void]$relativeFilePaths.Add((Normalize-GitPath $path)) }
-    }
-    $usedGitFileInventory = $true
-} catch {
-    $relativeFilePaths.Clear()
-}
-
-if (-not $usedGitFileInventory) {
-    $directoryStack = New-Object System.Collections.Generic.Stack[System.IO.DirectoryInfo]
-    $directoryStack.Push([System.IO.DirectoryInfo]::new($root))
-    while ($directoryStack.Count -gt 0) {
-        $currentDirectory = $directoryStack.Pop()
-        try {
-            foreach ($file in $currentDirectory.EnumerateFiles()) {
-                [void]$relativeFilePaths.Add((Get-RelativePath $file.FullName))
-            }
-            foreach ($directory in $currentDirectory.EnumerateDirectories()) {
-                $relativeDirectory = Get-RelativePath $directory.FullName
-                if ($relativeDirectory -match $protected -or ($directory.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
-                $directoryStack.Push($directory)
-            }
-        } catch {
-            continue
-        }
     }
 }
 
@@ -131,7 +174,8 @@ $record = [ordered]@{
     file_count = $files.Count
     directory_count = $directories.Count
     protected_paths_excluded = $true
-    file_inventory = if ($usedGitFileInventory) { 'git-tracked-untracked-ignored' } else { 'filesystem-fallback' }
+    file_inventory = 'filesystem-protected-pruned'
+    git_file_inventory = if ($usedGitFileInventory) { 'git-tracked-untracked-ignored' } else { 'unavailable-fallback-used' }
     copy_engine = 'robocopy-filtered-tree'
     copy_threads = $CopyThreads
     hash_engine = 'dotnet-sha256-stream'
@@ -144,13 +188,13 @@ if (-not $Apply) { $record | ConvertTo-Json -Depth 4; exit 0 }
 [IO.Directory]::CreateDirectory($payload) | Out-Null
 & robocopy $root $payload /E "/MT:$CopyThreads" /XD $snapshotExcludeDirs /XF $snapshotExcludeFiles | Out-Null
 if ($LASTEXITCODE -gt 7) { throw "Rollback snapshot copy failed with robocopy exit code $LASTEXITCODE." }
+$copyExitCode = $LASTEXITCODE
 $manifestFiles = New-Object System.Collections.Generic.List[object]
 foreach ($file in $files) {
     $relative = $file.RelativePath
     $target = Join-Path $payload ($relative.Replace('/', '\'))
     if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { throw "Rollback snapshot copy missed file: $relative" }
-    $hash = Get-Sha256Lower $file.FullName
-    if ((Get-Sha256Lower $target) -ne $hash) { throw "Rollback snapshot verification failed: $relative" }
+    $hash = Copy-AndVerifySnapshotFile -Source $file.FullName -Target $target
     [void]$manifestFiles.Add([ordered]@{ relative_path = $relative; sha256 = $hash })
 }
 $manifestPath = Join-Path $snapshot 'manifest.json'
@@ -164,4 +208,6 @@ $manifestPath = Join-Path $snapshot 'manifest.json'
 } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $manifestPath -Encoding UTF8
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Restore-PreIterationRollbackSnapshot.ps1') -Destination (Join-Path $snapshot 'restore.ps1') -Force
 $record['manifest'] = $manifestPath
+$record['copy_exit_code'] = $copyExitCode
 $record | ConvertTo-Json -Depth 4
+exit 0

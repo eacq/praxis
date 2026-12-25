@@ -1,55 +1,102 @@
 {
-    "schema_version":  1,
-    "generated_by":  "agent-filesystem-projection",
-    "projection_id":  "root:global-experience-agent",
-    "kind":  "root-agent",
-    "sources":  [
-                    "config/agent-system.json",
-                    "config/global-experience-agent-registry.json"
-                ],
-    "id":  "global-experience-agent",
-    "owner":  "codex-self-evolution",
-    "purpose":  "retrieve durable records, contract and continue work, select or delegate agents, route gated capabilities, observe results, learn, and settle save points",
-    "entrypoint":  "agent/40-runtime/Invoke-GlobalExperienceAgent.ps1",
-    "capabilities":  [
-                         "inspect",
-                         "classify-intent",
-                         "describe-filesystem",
-                         "resolve-agent-path",
-                         "describe-interfaces",
-                         "evaluate-access",
-                         "retrieve-context",
-                         "start-work",
-                         "store-memory",
-                         "search-memory",
-                         "consolidate-memory",
-                         "render-memory-snapshot",
-                         "continue-work",
-                         "route-specialist",
-                         "delegate-subagent",
-                         "complete-subagent",
-                         "join-subagent",
-                         "cancel-subagent",
-                         "complete-iteration",
-                         "candidate-report",
-                         "request-structure-change",
-                         "resume",
-                         "abort"
-                     ],
-    "filesystem":  "agent/agent-filesystem.json",
-    "interfaces":  [
-                       "human",
-                       "llm",
-                       "internal-functional-unit",
-                       "global-control"
-                   ],
-    "concepts":  [
-                     "work-orchestration-agent",
-                     "experience-memory-agent",
-                     "delivery-agent",
-                     "platform-agent",
-                     "self-evolution-agent"
-                 ],
-    "specialist_count":  23,
-    "exit_count":  9
+  "schema_version": 1,
+  "generated_by": "agent-filesystem-projection",
+  "projection_id": "root:global-experience-agent",
+  "kind": "root-agent",
+  "sources": [
+    "config/agent-system.json",
+    "config/global-experience-agent-registry.json",
+    "config/agent-relation-evolution-policy.json"
+  ],
+  "id": "global-experience-agent",
+  "owner": "codex-self-evolution",
+  "purpose": "retrieve durable records, contract and continue work, select or delegate agents, route gated capabilities, observe results, learn, and settle save points",
+  "entrypoint": "agent/40-runtime/Invoke-GlobalExperienceAgent.ps1",
+  "capabilities": [
+    "inspect",
+    "classify-intent",
+    "describe-filesystem",
+    "resolve-agent-path",
+    "describe-interfaces",
+    "evaluate-access",
+    "retrieve-context",
+    "start-work",
+    "store-memory",
+    "search-memory",
+    "consolidate-memory",
+    "render-memory-snapshot",
+    "continue-work",
+    "route-specialist",
+    "delegate-subagent",
+    "complete-subagent",
+    "join-subagent",
+    "cancel-subagent",
+    "complete-iteration",
+    "candidate-report",
+    "request-structure-change",
+    "resume",
+    "abort"
+  ],
+  "filesystem": "agent/agent-filesystem.json",
+  "interfaces": [
+    "human",
+    "llm",
+    "internal-functional-unit",
+    "global-control"
+  ],
+  "concepts": [
+    "work-orchestration-agent",
+    "experience-memory-agent",
+    "delivery-agent",
+    "platform-agent",
+    "self-evolution-agent",
+    "long-running-trajectory-agent"
+  ],
+  "specialist_count": 23,
+  "exit_count": 9,
+  "relation_evolution": {
+    "source": "config/agent-relation-evolution-policy.json",
+    "model": "agent-relation-evolution-policy",
+    "layers": [
+      "root",
+      "specialist",
+      "concept",
+      "child"
+    ],
+    "relation_types": [
+      "affiliation",
+      "composition",
+      "delegation",
+      "handoff",
+      "evidence-subscription",
+      "verification",
+      "return"
+    ],
+    "shared_information_units": [
+      "shared-error-taxonomy",
+      "shared-terminology",
+      "shared-owner-and-profile-registry",
+      "shared-structural-baseline"
+    ],
+    "shared_functional_units": [
+      "shared-error-feedback-routing",
+      "shared-owner-routing",
+      "shared-relation-projection",
+      "shared-transport-recovery"
+    ],
+    "collaboration_modes": [
+      "single-owner",
+      "sequential-handoff",
+      "parallel-isolated",
+      "proposer-executor-verifier",
+      "lead-specialist-reviewer-recorder",
+      "long-trajectory"
+    ],
+    "snapshot_provider": "agent/40-runtime/Get-AgentRelationSnapshot.ps1",
+    "workspace_policy": "config/agent-collaboration-workspace-policy.json",
+    "workspace_projection": "agent/40-runtime/Get-AgentCollaborationWorkspace.ps1",
+    "synchronization_controller": "agent/80-maintenance/Sync-AgentRelationEvolution.ps1",
+    "evolution_mode": "evidence-adaptive-at-runtime",
+    "canonical_change_gate": "Material canonical relation changes require global-control, global-structure authority, RequestStructureChange, codex-architecture-iteration, terminology admission, rollback evidence, and validation."
+  }
 }

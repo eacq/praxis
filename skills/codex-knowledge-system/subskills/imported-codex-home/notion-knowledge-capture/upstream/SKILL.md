@@ -7,6 +7,8 @@ metadata:
 
 # Knowledge Capture
 
+> [Local dependencies](../../../../../../docs/SKILL-DEPENDENCIES.md) · Page templates and examples are absent. Prepare a local draft with sources. External changes require separate authorization. Steps requiring missing files apply only to a verified complete copy.
+
 Convert conversations and notes into structured, linkable Notion pages for easy reuse.
 
 ## Quick start

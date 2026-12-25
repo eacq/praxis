@@ -6,6 +6,7 @@ source: memory-api-routing
 verified: true
 learning_audience: codex
 codex_learning: Route an OpenAI-compatible provider only to chat or embeddings interfaces it actually supports; retain specialized image, audio, full-text, and domain APIs.
+owner: codex-credential-management
 ---
 
 # Provider Capability Boundary

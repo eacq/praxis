@@ -7,6 +7,7 @@ source: https://github.com/earendil-works/pi;commit=dd6bea41efa8caa7a10fe5a64016
 verified: true
 learning_audience: codex
 codex_learning: Treat earendil-works/pi as an agent-harness method source. Adopt its small-core resource model, evented lifecycle, session tree, save-point semantics, project-trust split, and extension-surface discipline as guarded architecture lenses; do not install Pi or inherit its no-sandbox runtime stance without local authority and validation.
+owner: codex-learning
 ---
 
 # Pi Agent Harness Network Learning

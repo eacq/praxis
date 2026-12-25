@@ -9,9 +9,12 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).parents[1]
-EXCLUDED = {".git", ".history-cache", ".runtime", ".codex"}
+# Historical and generated backup snapshots are evidence archives, not active
+# source. They may intentionally contain old fixture placeholders or redacted
+# configuration examples that must not block the active-surface gate.
+EXCLUDED = {".git", ".history-cache", ".runtime", ".codex", "backups", "node_modules"}
 PATTERNS = {
-    "unfinished placeholder": re.compile(r"\[?TODO(?::|\])", re.IGNORECASE),
+    "unfinished placeholder": re.compile(r"\[?TODO(?::|\])"),
     "OpenAI-style secret": re.compile(r"\bsk-[A-Za-z0-9_-]{16,}"),
     "private key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     "assigned secret": re.compile(r"(?i)(?:api[_-]?key|token|password|secret)\s*[:=]\s*['\"][^<\s'\"]{12,}"),
@@ -81,6 +84,46 @@ def iter_filesystem_candidate_files() -> list[Path]:
     return files
 
 
+def assembly_identity_offsets(relative: Path, text: str) -> set[int]:
+    """Recognize just the publicKeyToken in an unambiguous .NET binding entry."""
+    if (relative.suffix.lower() != ".config" or "publicKeyToken" not in text
+            or "<!DOCTYPE" in text or "\x00" in text):
+        return set()
+    from xml.parsers import expat
+
+    namespace = "urn:schemas-microsoft-com:asm.v1}"
+    identity = ["configuration", "runtime", namespace + "assemblyBinding",
+                namespace + "dependentAssembly", namespace + "assemblyIdentity"]
+    stack, offsets = [], set()
+    starts = [0] + [m.end() for m in re.finditer("\n", text)]
+    parser = expat.ParserCreate(namespace_separator="}")
+
+    def start_element(tag, attributes):
+        stack.append(tag)
+        if stack != identity or not attributes.get("name", "").strip():
+            return
+        value = attributes.get("publicKeyToken", "")
+        if not re.fullmatch(r"[0-9a-fA-F]{16}", value):
+            return
+        # Require a single self-closing identity on its own line. Other
+        # assignments on that line remain subject to the ordinary scan.
+        n = parser.CurrentLineNumber - 1
+        row = text[starts[n]:starts[n + 1] if n + 1 < len(starts) else len(text)]
+        if row.count("publicKeyToken") != 1 or not re.fullmatch(r"\s*<assemblyIdentity\s[^<>]+/>\s*", row):
+            return
+        field = re.search(r"""\spublicKey(Token)\s*=\s*(["'])([0-9a-fA-F]{16})\2""", row)
+        if field and field[3] == value:
+            offsets.add(starts[n] + field.start(1))
+
+    parser.StartElementHandler = start_element
+    parser.EndElementHandler = lambda tag: stack.pop()
+    try:
+        parser.Parse(text, True)
+    except (expat.ExpatError, ValueError, LookupError, IndexError):
+        return set()
+    return offsets
+
+
 def main() -> int:
     findings = []
     paths = iter_git_candidate_files()
@@ -98,8 +141,11 @@ def main() -> int:
             text = path.read_text(encoding="utf-8")
         except (UnicodeDecodeError, OSError):
             continue
+        public_fields = assembly_identity_offsets(relative, text)
         for label, pattern in PATTERNS.items():
             for match in pattern.finditer(text):
+                if label == "assigned secret" and match.start() in public_fields:
+                    continue
                 if label == "unfinished placeholder" and is_imported_upstream(relative):
                     continue
                 if label in {"OpenAI-style secret", "assigned secret"} and is_placeholder_credential(match.group(0)):

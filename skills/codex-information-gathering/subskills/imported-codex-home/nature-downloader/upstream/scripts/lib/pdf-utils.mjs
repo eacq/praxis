@@ -52,11 +52,13 @@ export async function fetchToBuffer(
   const raw = await evalJs(proxy, target, js, 120000);
   const meta = JSON.parse(raw || "{}");
 
-  if (!meta.ok || !meta.size) {
-    return { ok: false, err: meta.err || "empty response", varName };
-  }
-  if (meta.err === "pdf_too_large") {
-    return { ok: false, err: STATUS.PDF_TOO_LARGE, size: meta.size, varName };
+  const headText = String.fromCharCode(...(meta.head || []).slice(0, 8)).trim();
+  const html = /(?:text\/html|application\/xhtml)/i.test(meta.contentType || "")
+    || /^<(?:!doct|html|head|body|form|script)/i.test(headText);
+  if (!meta.ok || !Number.isSafeInteger(meta.size) || meta.size < 1 || meta.size > maxBytes || html) {
+    await evalJs(proxy, target, `delete window['${varName}']`).catch(() => {});
+    const tooLarge = meta.err === STATUS.PDF_TOO_LARGE || meta.size > maxBytes;
+    return { ok: false, err: tooLarge ? STATUS.PDF_TOO_LARGE : html ? "HTML response" : "empty or failed response" };
   }
   if (requirePdf) {
     const headBytes = meta.head || [];
@@ -90,9 +92,13 @@ export async function streamToDisk(
   chunkSize = DEFAULT_CHUNK,
   onProgress
 ) {
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  const ws = fs.createWriteStream(outPath);
+  let fd;
   try {
+    if (!Number.isSafeInteger(size) || size <= 0 || !Number.isSafeInteger(chunkSize) || chunkSize <= 0) {
+      throw new Error("Invalid transfer length");
+    }
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fd = fs.openSync(outPath, "wx", 0o600);
     for (let s = 0; s < size; s += chunkSize) {
       const e = Math.min(s + chunkSize, size);
       const b64 = await evalJs(
@@ -101,10 +107,24 @@ export async function streamToDisk(
         `(()=>{const b=window['${varName}'].slice(${s},${e});let x='';for(let i=0;i<b.length;i+=0x8000){x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));}return btoa(x);})()`,
         60000
       );
-      ws.write(Buffer.from(b64, "base64"));
+      const chunk = Buffer.from(b64, "base64");
+      if (chunk.length !== e - s || fs.writeSync(fd, chunk) !== chunk.length) {
+        throw new Error("Incomplete file transfer");
+      }
       if (onProgress) onProgress(e, size);
     }
-    await new Promise((r) => ws.end(r));
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fd = undefined;
+  } catch (error) {
+    // Close and remove only an incomplete file created by this call.
+    if (fd !== undefined) {
+      const own = fs.fstatSync(fd);
+      fs.closeSync(fd);
+      const current = fs.lstatSync(outPath, { throwIfNoEntry: false });
+      if (current && own.dev === current.dev && own.ino === current.ino) fs.unlinkSync(outPath);
+    }
+    throw error;
   } finally {
     // Always clean up the window var, even on error.
     await evalJs(proxy, target, `delete window['${varName}']`).catch(() => {});
@@ -133,7 +153,7 @@ export async function fetchToFile(proxy, target, url, outPath, { onProgress, max
 
 /**
  * Like fetchToFile but accepts any binary (SI can be jpg/xlsx/docx — not PDF).
- * Returns { ok:true, bytes } or { ok:false, err }.
+ * Returns { ok:true, file, bytes } or { ok:false, err }.
  */
 export async function fetchAnyToFile(proxy, target, url, outPath, { onProgress, maxBytes } = {}) {
   const meta = await fetchToBuffer(proxy, target, url, { requirePdf: false, maxBytes });
@@ -147,5 +167,5 @@ export async function fetchAnyToFile(proxy, target, url, outPath, { onProgress, 
     DEFAULT_CHUNK,
     onProgress
   );
-  return { ok: true, bytes: res.bytes };
+  return { ok: true, ...res };
 }

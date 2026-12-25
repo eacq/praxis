@@ -18,7 +18,7 @@ asset at its delivery size, not only the source prompt or file extension.
 
 ## ChatGPT Plus web generation
 
-Use `scripts/New-ChatGPTImageRequest.ps1` when the user's local OpenAI/ChatGPT login should drive image generation through a visible web session, a host-native image tool, or an already authenticated Codex CLI handoff. The script records prompt, purpose, destination, handoff instructions, and credential boundary under the target project's `.codex/images/chatgpt-plus/` folder, then can optionally open ChatGPT, copy the prompt, or attempt the CLI handoff. It does not access cookies, tokens, passwords, browser profile files, or account internals. Read [chatgpt-plus-image-generation.md](chatgpt-plus-image-generation.md) and [prompt-template-iteration.md](prompt-template-iteration.md) before changing this workflow.
+The delegated `visual-design-agent` uses `scripts/New-ChatGPTImageRequest.ps1` when the user's local OpenAI/ChatGPT login should drive image generation through a visible web session, a host-native image tool, or an already authenticated Codex CLI handoff. The parent must not call the script or image backend directly. The script records prompt, purpose, destination, handoff instructions, and credential boundary under the target project's `.codex/images/chatgpt-plus/` folder, then can optionally open ChatGPT, copy the prompt, or attempt the CLI handoff. It does not access cookies, tokens, passwords, browser profile files, or account internals. Read [chatgpt-plus-image-generation.md](chatgpt-plus-image-generation.md) and [prompt-template-iteration.md](prompt-template-iteration.md) before changing this workflow.
 
 For knowledge-vault summaries, keep the note authoritative. Generated images
 are derived views: record the prompt, save the selected output, capture later
@@ -33,16 +33,17 @@ Chrome login verification does not authorize or technically permit Cookie extrac
 
 ## Transaction
 
-1. Discover local `![[image.png]]` and `![alt](image.png)` references.
+1. Limit discovery to the document root. An optional `-AllowedImageRoot` must select a directory within it. Discover local `![[image.png]]` and `![alt](image.png)` references.
 2. Upload all unique images before editing any document.
 3. Require an HTTPS URL on a Bilibili CDN host and a successful remote GET.
 4. Copy originals to `$IMAGE_QUARANTINE_ROOT\<timestamp>`.
 5. Rewrite every reference and write a manifest with SHA-256, source path, documents, URL, and quarantine path.
 6. Verify no document still references the local file.
-7. Delete originals only after all prior stages succeed.
+7. Keep originals by default. Only `-Apply -DeleteLocal` may remove them after the rewrite and matching backup digests. If writing fails, the migration attempts to restore its own edits and records any conflicts.
+8. Run `cleanup_quarantine.ps1` separately to preview expired, verified batches. Use `-Apply` only for an approved cleanup. Old unmarked folders are retained.
 
 ## Obsidian
 
 Run the migration against `$ARCHITECTURE_ROOT\knowledge-vault`. Remote Markdown image links remain portable. Mermaid blocks should remain local text and are never uploaded.
 
-Obsidian attachments default to `assets/hostable`. Run the migration explicitly when images are ready. Do not use a scheduled or periodic scan. If Bilibili rejects authentication or upload, stop without rewriting or deleting files and prompt the user to refresh credentials using Chrome DevTools Application > Cookies.
+Obsidian attachments default to `assets/hostable`. Run the migration explicitly when images are ready. Do not use a scheduled or periodic scan. Run without `-Apply` to preview without credentials or uploads. Use `-Apply` after upload and link replacement are approved. Local deletion needs separate approval. If authentication or upload fails, stop without rewriting or deleting files. For authentication failure, ask the user to refresh authorization through the approved local secure setup; never read or request session secrets in chat.

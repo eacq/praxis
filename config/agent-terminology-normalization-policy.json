@@ -1,0 +1,245 @@
+{
+  "schema_version": 2,
+  "status": "active",
+  "canonical_source": "docs/SKILL-TERMINOLOGY.md",
+  "scope": [
+    "Global Experience Agent",
+    "Specialist Agent",
+    "Concept Agent",
+    "Child Agent",
+    "Information Unit",
+    "Functional Unit"
+  ],
+  "identity_layers": {
+    "machine_identifier": "Stable programmatic ID, callable skill name, or repository-relative path. It is not automatically a user-facing term.",
+    "canonical_term": "Stable shared concept selected from the collaboration terminology source.",
+    "canonical_expression": "A current function-bearing expression that combines the display name and canonical term without changing the machine identifier.",
+    "display_name": "Human-readable label derived from the canonical term and actual function.",
+    "compatibility_alias": "Historical callable name or ID retained temporarily to prevent a breaking migration. It never becomes the canonical term merely because it is callable.",
+    "term_version": "Monotonic version of one stable semantic mapping; it changes only when canonical wording, definition, usage scope, or evidence meaningfully changes.",
+    "evidence_signature": "Deterministic hash of the current term mapping, observed uses, actual-function classes, examples, and authority boundaries."
+  },
+  "agent_role_terms": {
+    "root": "Global Experience Agent",
+    "specialist": "Specialist Agent",
+    "concept": "Concept Agent",
+    "child": "Child Agent"
+  },
+  "information_terms": {
+    "knowledge-information": "Knowledge Information Unit",
+    "registered-information": "Registered Information Unit"
+  },
+  "functional_terms": {
+    "owner-skill": "Owner Skill",
+    "owner-internal-subskill": "Owner-internal Subskill",
+    "upstream-material": "Upstream Material",
+    "controller": "Controller",
+    "query": "Query Function",
+    "generator": "Generator",
+    "validator": "Validator",
+    "synchronizer": "Synchronizer",
+    "converter": "Converter",
+    "installer": "Installer",
+    "executable": "Executable Functional Unit"
+  },
+  "script_verb_terms": {
+    "Invoke": "Controller",
+    "Get": "Query Function",
+    "Read": "Query Function",
+    "Search": "Query Function",
+    "New": "Generator",
+    "Build": "Generator",
+    "Test": "Validator",
+    "Validate": "Validator",
+    "Check": "Validator",
+    "Sync": "Synchronizer",
+    "Update": "Synchronizer",
+    "Convert": "Converter",
+    "Install": "Installer"
+  },
+  "naming_rules": [
+    "Use actual executable behavior, typed contract, validator evidence, information links, and owner boundary before path placement.",
+    "Keep stable machine identifiers when semantic normalization is sufficient; rename a live identifier only through a migration and compatibility route.",
+    "Owner skills use codex-<domain>; canonical owner-internal capability names use codex-<owner-domain>-<capability>.",
+    "Preserve upstream source names verbatim and normalize them through the local owner wrapper.",
+    "Every current unit records a canonical term, canonical expression, naming disposition, evidence basis, reason, and next authority boundary.",
+    "Treat canonical terminology as current-stable but evolvable; retain the current term when evidence is unchanged and version a refinement when evidence proves a clearer mapping."
+  ],
+  "strict_distinctions": [
+    "Machine Identifier vs Display Name",
+    "Canonical Term vs Compatibility Alias",
+    "Owner Skill vs Owner-internal Subskill",
+    "Global Experience Agent vs Specialist Agent vs Concept Agent vs Child Agent",
+    "Information Unit vs Functional Unit",
+    "Controller vs Query Function vs Generator vs Validator vs Synchronizer vs Converter vs Installer",
+    "Review vs Repair",
+    "Route vs Execute",
+    "Model Provider vs Model",
+    "Cache Hit vs Cache Miss",
+    "Current Terminology Stability vs Permanent Immutability",
+    "Semantic Terminology Refinement vs Machine Identifier Migration"
+  ],
+  "evidence_precedence": [
+    "current user-defined meaning",
+    "current local executable behavior and architecture contract",
+    "targeted tests and validators",
+    "semantic information links and owner topology",
+    "applicable official standards or official documentation",
+    "peer-reviewed literature or professional terminology databases",
+    "path or filename as supporting inventory evidence only"
+  ],
+  "external_evidence_policy": {
+    "query_only_when": "local evidence cannot resolve a consequential definition that changes routing, measurement, validation, or authority",
+    "default_status": "not-required-local-contract-sufficient",
+    "never_overrides": [
+      "current user definition",
+      "local authority gate",
+      "owner boundary",
+      "verified executable behavior"
+    ]
+  },
+  "refinement": {
+    "status": "active",
+    "mode": "evidence-driven-automatic-refinement",
+    "stability_rule": "Canonical terms are stable for current routing but are not immutable. Refine them when current evidence proves a clearer or more accurate expression.",
+    "controller": "skills/codex-architecture-iteration/scripts/Invoke-AgentTerminologyRefinement.ps1",
+    "validator": "scripts/Test-AgentTerminologyRefinement.ps1",
+    "registry": "config/agent-terminology-refinement-registry.json",
+    "pending_input": ".codex/project/terminology-normalization/pending-refinements.json",
+    "history_directory": ".codex/project/terminology-normalization/refinement-history",
+    "triggers": [
+      "actual-function-or-contract-change",
+      "new-information-or-functional-unit-class",
+      "new-agent-role-or-relation",
+      "repeated-user-expression-or-corrected-meaning",
+      "verified-authoritative-definition",
+      "near-synonym-confusion",
+      "validator-or-routing-mismatch",
+      "term-no-longer-matches-current-architecture"
+    ],
+    "allowed_actions": [
+      "retain-term",
+      "refine-definition",
+      "add-term",
+      "add-or-refine-user-expression-mapping",
+      "split-ambiguous-term",
+      "merge-equivalent-synonym",
+      "change-canonical-term-with-alias",
+      "deprecate-term-with-migration"
+    ],
+    "automatic_policy_layers": [
+      "agent_role_terms",
+      "information_terms",
+      "functional_terms",
+      "script_verb_terms"
+    ],
+    "required_refinement_fields": [
+      "refinement_id",
+      "target_layer",
+      "key",
+      "preferred_term",
+      "reason",
+      "evidence_paths",
+      "authority_effect",
+      "identifier_change",
+      "structural_change"
+    ],
+    "minimum_evidence": [
+      "current-user-meaning-or-correction",
+      "current-actual-function-or-contract-evidence",
+      "targeted-validator-or-consumer-evidence"
+    ],
+    "hard_boundaries": [
+      "automatic refinement must not rename a machine identifier or callable path",
+      "automatic refinement must not change authority, owner, Agent role, or structural topology",
+      "the previous canonical term remains a compatibility alias after a canonical-term change",
+      "unverified external wording remains a candidate and cannot become a routing rule",
+      "every applied refinement is versioned, hash-evidenced, reversible, and admitted through the terminology gate"
+    ]
+  },
+  "admission_gate": {
+    "status": "mandatory",
+    "marker": "TERMINOLOGY-ADMISSION-GATE",
+    "decision_on_missing": "reject-admission",
+    "admission_definition": "An addition is admitted only after its current artifact, actual function, evidence-refined and versioned canonical term, canonical expression, compatibility decision, evidence, and authority boundary are recorded and the governed-surface baseline is refreshed.",
+    "ingress_classes": [
+      "learning-result",
+      "installation-integration",
+      "experience-capture",
+      "skill-generation",
+      "script-generation",
+      "agent-registration",
+      "information-unit",
+      "functional-unit",
+      "workflow-or-knowledge",
+      "configuration-or-policy",
+      "presentation",
+      "mixed",
+      "bootstrap"
+    ],
+    "required_stages": [
+      "pre-write-terminology-plan",
+      "post-write-actual-function-normalization",
+      "evidence-driven-terminology-refinement",
+      "pre-admission-validation"
+    ],
+    "required_fields": [
+      "machine_identifier",
+      "canonical_term",
+      "canonical_expression",
+      "terminology_normalization_disposition",
+      "actual_function_evidence",
+      "reason",
+      "next_authority_boundary"
+    ],
+    "governed_surfaces": {
+      "exact_paths": [
+        "module-registry.json",
+        "scripts/unit_checks/reviewed.json",
+        "README.md",
+        "README.en.md",
+        ".codex/project/REQUIREMENTS.md",
+        ".codex/project/WORKFLOWS.md",
+        ".codex/project/EXPERIENCE.md",
+        ".codex/project/RETROSPECTIVES.md",
+        "docs/SKILL-TERMINOLOGY.md",
+        "docs/经验Agent-中文使用说明.md"
+      ],
+      "recursive_roots": [
+        { "path": "config", "extensions": [".json", ".md"] },
+        { "path": "agent", "extensions": [".json", ".md", ".ps1", ".py"] },
+        { "path": "scripts", "extensions": [".ps1", ".py", ".js", ".mjs", ".ts"] },
+        { "path": "skills", "extensions": [".md", ".ps1", ".py", ".js", ".mjs", ".ts", ".json", ".yaml", ".yml"] },
+        { "path": "knowledge-vault/10-Modules", "extensions": [".md", ".json"] },
+        { "path": "knowledge-vault/20-Workflows", "extensions": [".md", ".json"] },
+        { "path": "knowledge-vault/30-Knowledge", "extensions": [".md", ".json"] },
+        { "path": "knowledge-vault/50-Learning", "extensions": [".md", ".json"] },
+        { "path": "docs/assets", "extensions": [".provenance.md"] }
+      ],
+      "excluded_path_patterns": [
+        "(^|/)upstream/",
+        "(^|/)\\.runtime/",
+        "(^|/)__pycache__/",
+        "(^|/)node_modules/",
+        "(^|/)40-Maps/",
+        "(^|/)90-Sources/"
+      ]
+    },
+    "consumer_contracts": [
+      "skills/codex-self-evolution/SKILL.md",
+      "skills/codex-architecture-iteration/SKILL.md",
+      "skills/codex-experience-capture/SKILL.md",
+      "skills/codex-learning/SKILL.md",
+      "skills/codex-tool-installation/SKILL.md",
+      "skills/codex-skill-packaging/SKILL.md",
+      "scripts/Invoke-CompleteGlobalExperienceIteration.ps1",
+      "scripts/Test-AgentTerminologyRefinement.ps1"
+    ],
+    "controller": "skills/codex-architecture-iteration/scripts/Invoke-AgentTerminologyAdmissionGate.ps1",
+    "baseline": ".codex/project/terminology-normalization/admission-baseline.json",
+    "admission_directory": ".codex/project/terminology-normalization/admissions",
+    "validator": "scripts/Test-AgentTerminologyAdmission.ps1"
+  },
+  "report": ".codex/project/terminology-normalization/agent-unit-terminology-normalization.json",
+  "validator": "scripts/Test-AgentTerminologyNormalization.ps1"
+}

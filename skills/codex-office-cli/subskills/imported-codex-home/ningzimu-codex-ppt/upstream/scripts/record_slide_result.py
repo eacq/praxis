@@ -4,7 +4,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
+import tempfile
+from contextlib import contextmanager
 import re
 import shutil
 from pathlib import Path
@@ -79,15 +83,69 @@ def _method_backend_labels(method: object) -> list[str]:
     return labels
 
 
-def _load_prompt_job(deck_dir: Path, slide: dict) -> dict:
-    job_ref = slide.get("job")
-    if not isinstance(job_ref, str) or not job_ref.strip():
-        return {}
-    path = resolve_deck_path(deck_dir, job_ref)
-    if not path.exists():
-        return {}
-    data = json.loads(path.read_text(encoding="utf-8"))
-    return data if isinstance(data, dict) else {}
+def _load_prompt_job(deck_dir: Path, dispatch: dict) -> dict:
+    ref = dispatch.get("prompt")
+    if not isinstance(ref, str) or not ref.strip():
+        raise SystemExit("Missing dispatched prompt reference.")
+    path = resolve_deck_path(deck_dir, ref)
+    if not path.is_relative_to(deck_dir) or not path.is_file():
+        raise SystemExit("Missing or out-of-scope dispatched prompt.")
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != dispatch.get("prompt_sha256"):
+        raise SystemExit("Prompt changed after dispatch. Review the slide job again.")
+    try:
+        job = json.loads(data.decode("utf-8-sig"))
+    except (ValueError, UnicodeError) as exc:
+        raise SystemExit("Invalid slide prompt JSON.") from exc
+    if not isinstance(job, dict):
+        raise SystemExit("Expected a slide prompt object.")
+    return job
+
+
+def _verify_image(path: Path, extension: str) -> None:
+    try:
+        from PIL import Image
+    except ImportError as exc:
+        raise SystemExit("Pillow is required to verify recorded slide images.") from exc
+    try:
+        with Image.open(path) as image:
+            if image.format != Image.registered_extensions().get(extension.lower()):
+                raise SystemExit("Slide bytes do not match the target image format.")
+            image.verify()
+        with Image.open(path) as image:
+            image.load()
+    except (OSError, ValueError, SyntaxError) as exc:
+        raise SystemExit("Invalid selected slide image.") from exc
+
+
+@contextmanager
+def _record_image(source: Path, target: Path):
+    """Publish only a checked image. Restore the old file on ledger failure."""
+    fingerprint = sha256_file(source)
+    if source == target:
+        _verify_image(source, target.suffix)
+        yield fingerprint
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as folder:
+        staging = Path(folder) / "new"
+        backup = Path(folder) / "previous"
+        shutil.copyfile(source, staging)
+        _verify_image(staging, target.suffix)
+        if sha256_file(staging) != fingerprint:
+            raise SystemExit("Image changed while recording.")
+        if target.exists():
+            shutil.copy2(target, backup)
+        os.replace(staging, target)
+        try:
+            yield fingerprint
+        except BaseException:
+            if target.is_file() and sha256_file(target) == fingerprint:
+                if backup.exists():
+                    os.replace(backup, target)
+                else:
+                    target.unlink()
+            raise
 
 
 def _expected_backend_labels(jobs: dict, slide: dict, prompt_job: dict) -> list[str]:
@@ -132,7 +190,9 @@ def main() -> int:
     args = parser.parse_args()
 
     deck_dir = deck_dir_from_target(args.deck)
-    with locked_jobs(deck_dir) as jobs:
+    if not args.qa_note.strip():
+        raise SystemExit("An image review note is required.")
+    with locked_jobs(deck_dir, with_files=True) as (jobs, files):
         slide = find_slide(jobs, args.slide)
         if slide.get("status") != "dispatched":
             raise SystemExit(f"{slide['slide_id']} must be dispatched before result recording; got {slide.get('status')}")
@@ -143,7 +203,7 @@ def main() -> int:
             )
 
         backend_used = _validate_backend(args.backend_used)
-        prompt_job = _load_prompt_job(deck_dir, slide)
+        prompt_job = _load_prompt_job(deck_dir, dispatch)
         expected_backend_labels = _expected_backend_labels(jobs, slide, prompt_job)
         matched_expected_backend = _matched_expected_backend(backend_used, expected_backend_labels)
         source = ensure_file(Path(args.selected_source).expanduser().resolve(), "selected source image")
@@ -153,17 +213,23 @@ def main() -> int:
             target.relative_to(deck_dir)
         except ValueError as exc:
             raise SystemExit(f"Final slide image must live inside deck dir: {target}") from exc
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if source != target:
-            shutil.copy2(source, target)
+        for other in jobs.get("slides", []):
+            if other is slide:
+                continue
+            ref = other.get("out") or f"origin_image/{other['slide_id']}.png"
+            if resolve_deck_path(deck_dir, ref) == target:
+                raise SystemExit("A different slide already owns this output path.")
+        if target.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}:
+            raise SystemExit("Expected a slide image output path.")
+        fingerprint = files.enter_context(_record_image(source, target))
 
         slide["result"] = {
             "agent_id": args.agent_id,
             "backend_used": backend_used,
             "selected_source": str(source),
-            "selected_source_sha256": sha256_file(source),
+            "selected_source_sha256": fingerprint,
             "final_image": rel_to_deck(deck_dir, target),
-            "final_image_sha256": sha256_file(target),
+            "final_image_sha256": fingerprint,
             "expected_backend": matched_expected_backend,
             "expected_backend_labels": expected_backend_labels,
             "sample_generation_method_matched": bool(matched_expected_backend),

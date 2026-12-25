@@ -32,7 +32,7 @@ Condensed from the upstream reference (jgraph/drawio-mcp `shared/mermaid-referen
 - **Never apply `--layout` to a Mermaid-converted file** — it is already laid out.
 - Match label language to the user's language.
 
-After converting, treat the `.drawio` as the artifact (delete the `.mmd`) and continue at the **validate → export draft** steps as usual. The converted file uses `UserObject`-wrapped cells — `validate.py` handles those.
+After converting, treat the `.drawio` as the editable deliverable (retain the `.mmd`) and continue at the **validate → export draft** steps as usual. The converted file uses `UserObject`-wrapped cells — `validate.py` handles those.
 
 ## ELK `--layout` pass (XML-authored diagrams, CLI ≥ 30)
 

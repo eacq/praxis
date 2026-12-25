@@ -1,7 +1,7 @@
 # Image Prompt Templates
 
 These templates are project-owned prompt knowledge. Use them through
-`scripts/New-ChatGPTImageRequest.ps1 -Template <name> -Set key=value`.
+`scripts/New-ChatGPTImageRequest.ps1 -DelegatedBy visual-design-agent -Template <name> -Set key=value`.
 
 Template rules:
 

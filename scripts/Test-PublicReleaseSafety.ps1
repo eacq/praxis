@@ -43,7 +43,7 @@ $patterns = @(
     'Bearer[[:space:]]+[A-Za-z0-9._-]{12,}', 'https?://[^/[:space:]]+@',
     '[A-Za-z]:\\Users\\'
 )
-$patterns += [regex]::Escape($privateRepo)
+if ($privateRepo) { $patterns += [regex]::Escape($privateRepo) }
 foreach ($pattern in $patterns) {
     & git -C $root grep -I -q -E $pattern $CandidateRef -- 2>$null
     if ($LASTEXITCODE -eq 0) { throw 'Public release snapshot matched a private-connection or secret-content rule.' }

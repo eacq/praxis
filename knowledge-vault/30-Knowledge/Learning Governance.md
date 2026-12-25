@@ -6,6 +6,7 @@ source: architecture-learning-review-2026-07-16
 verified: true
 learning_audience: codex
 codex_learning: Trigger learning only from a concrete gap plus qualifying evidence; compare project or primary external sources against the current owner, make a reversible tested change, and promote only verified results after architecture and economy review.
+owner: codex-learning
 ---
 
 # Learning Governance

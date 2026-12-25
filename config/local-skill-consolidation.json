@@ -9,48 +9,18 @@
     "extensions": [".key", ".pem", ".p12", ".pfx"]
   },
   "packages": {
-    "academic-figure-generation": "codex-image-workflow",
-    "api-provider-routing": "codex-credential-management",
-    "caveman": "codex-task-execution",
-    "chinese-academic-prose-polish": "codex-text-style",
-    "chinese-me-paper-workflow": "codex-text-style",
-    "empirical-paper-workflow": "codex-text-style",
-    "guizang-ppt-skill": "codex-office-cli",
+    "codex-autoresearch": "codex-self-evolution",
     "hatch-pet": "codex-image-workflow",
-    "jme-word-formatting": "codex-exact-word-layout",
-    "jupyter-notebook": "codex-task-execution",
-    "literature-search": "codex-information-gathering",
-    "nature-academic-search": "codex-information-gathering",
-    "nature-citation": "codex-information-gathering",
-    "nature-data": "codex-information-gathering",
-    "nature-downloader": "codex-information-gathering",
-    "nature-experiment-log": "codex-knowledge-system",
-    "nature-figure": "codex-image-workflow",
-    "nature-literature-pipeline": "codex-information-gathering",
-    "nature-paper2ppt": "codex-office-cli",
-    "nature-paper-to-patent": "codex-text-style",
-    "nature-polishing": "codex-text-style",
-    "nature-proposal-writer": "codex-text-style",
-    "nature-reader": "codex-information-gathering",
-    "nature-ref-verifier": "codex-information-gathering",
-    "nature-response": "codex-text-style",
-    "nature-reviewer": "codex-text-style",
-    "nature-writing": "codex-text-style",
-    "notion-knowledge-capture": "codex-knowledge-system",
-    "notion-research-documentation": "codex-knowledge-system",
-    "paper-fulltext-harvest": "codex-information-gathering",
-    "paper-reading": "codex-information-gathering",
-    "pdf": "codex-office-cli",
-    "ppt-generator": "codex-office-cli",
-    "related-work-survey": "codex-information-gathering",
-    "sci-me-figure-refinement": "codex-image-workflow",
-    "screenshot": "codex-task-execution",
-    "security-best-practices": "codex-task-execution",
-    "social-media-paper-triage": "codex-information-gathering",
-    "systematic-debugging": "codex-error-feedback",
-    "thesis-polish": "codex-text-style",
-    "transcribe": "codex-task-execution",
-    "verification-before-completion": "codex-task-execution",
-    "zotero-management": "codex-knowledge-system"
+    "research-engineering-suite": "codex-learning"
+  },
+  "retired_packages": {
+    "humanizer": {
+      "owner": "codex-text-style",
+      "reason": "Redundant with the canonical prose-revision owner; the imported compatibility copy is no longer loaded."
+    },
+    "humanizer-zh": {
+      "owner": "codex-text-style",
+      "reason": "Redundant with the canonical prose-revision owner; the imported compatibility copy is no longer loaded."
+    }
   }
 }

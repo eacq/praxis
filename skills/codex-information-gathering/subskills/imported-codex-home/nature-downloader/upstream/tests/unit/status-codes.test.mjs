@@ -216,3 +216,102 @@ describe("isPdfHead", () => {
     assert.equal(isPdfHead(buf), true);
   });
 });
+
+// Offline batch boundaries. No live browser, institution or credential data.
+import fs from "node:fs";
+import path from "node:path";
+import { tmpdir } from "node:os";
+import { parseArgs, shouldPause, main, receipt } from "../../scripts/batch_download.mjs";
+import { fetchAnyToFile, streamToDisk } from "../../scripts/lib/pdf-utils.mjs";
+
+describe("batch boundaries", () => {
+  const parse = (...argv) => parseArgs(["node", "batch_download.mjs", ...argv]);
+
+  test("direct PDF title is metadata, DOI lists deduplicate and stay bounded", () => {
+    const task = parse("--pdf-url", "https://example.invalid/article.pdf", "--title", "Paper");
+    assert.equal(task.si, false);
+    assert.equal(task.title, "Paper");
+    const papers = parse("--dois", "10.1234/A,10.1234/a,10.1234/b");
+    assert.equal(papers.dois.length, 2);
+    assert.equal(papers.count, 2);
+    assert.equal(parse("--topic", "precise query", "--count", "3").count, 3);
+  });
+
+  test("bad or ambiguous inputs fail before contacting the browser", () => {
+    for (const args of [[], ["--title", "English"], ["--dois"], ["--topic", "x", "--count", "0"],
+      ["--topic", "x", "--count", "21"], ["--topic", "x", "--count", "2.5"],
+      ["--topic", "x", "--pdf-url", "https://example.invalid/"],
+      ["--dois", "bad"], ["--title", "test", "--open-access", "--si"],
+      ["--pdf-url", "https://example.invalid/file?ticket=private"],
+      ["--topic", "test", "--proxy", "http://remote.invalid/"]]) {
+      assert.throws(() => parse(...args));
+    }
+  });
+
+  test("handoff and denial pause the queue; reports omit page and profile fields", () => {
+    for (const value of [STATUS.CARSI_WAITING_USER, STATUS.SCIENCEDIRECT_ROBOT_CHECK,
+      STATUS.PUBLISHER_VERIFICATION_WAITING_USER, STATUS.PUBLISHER_BLOCKED_WAITING_USER,
+      STATUS.LIBRARY_NO_PERMISSION, STATUS.DO_NOT_AUTO_RETRY]) assert.equal(shouldPause(value), true);
+    assert.equal(shouldPause(STATUS.DOWNLOADED), false);
+    const result = receipt([{ status: STATUS.FULL_TEXT_HTML_AVAILABLE, via: "private", url: "private",
+      err: "private", reason: "private", notes: "private" }], Date.now(), 3);
+    assert.equal(result.summary.downloaded, 0);
+    assert.equal(result.summary.pending, 2);
+    assert.equal(JSON.stringify(result).includes("private"), false);
+  });
+
+  test("login wall stops before next DOI without touching existing tabs", async t => {
+    const folder = fs.mkdtempSync(path.join(tmpdir(), "lit-offline-"));
+    t.after(() => fs.rmdirSync(folder));
+    const operations = [];
+    t.mock.method(globalThis, "fetch", async url => {
+      const op = new URL(url).pathname;
+      operations.push(op);
+      const result = { "/targets": [{ targetId: "existing" }], "/new": { targetId: "owned" },
+        "/info": { ready: "complete", url: "https://idp.sjtu.edu.cn/sso/?ticket=private" },
+        "/close": { ok: true } };
+      assert.ok(op in result);
+      if (op === "/close") assert.equal(new URL(url).searchParams.get("target"), "owned");
+      return Response.json(result[op]);
+    });
+    const log = t.mock.method(console, "log", () => {});
+    await main(["node", "batch_download.mjs", "--dois", "10.1234/a,10.1234/b", "--out", folder]);
+    assert.deepEqual(operations, ["/targets", "/new", "/info", "/close"]);
+    const text = log.mock.calls[0].arguments[0];
+    assert.ok(!text.includes("private"));
+    const data = JSON.parse(text);
+    assert.equal(data.results[0].status, STATUS.CARSI_WAITING_USER);
+    assert.equal(data.summary.pending, 1);
+    assert.equal(data.summary.downloaded, 0);
+  });
+
+  test("stream validates length, retains existing data, removes only its own partial file", async t => {
+    const folder = fs.mkdtempSync(path.join(tmpdir(), "lit-stream-"));
+    const file = path.join(folder, "article.pdf");
+    t.after(() => {
+      if (fs.existsSync(file)) fs.unlinkSync(file);
+      fs.rmdirSync(folder);
+    });
+    t.mock.method(globalThis, "fetch", async () => Response.json({ value: Buffer.from("abc").toString("base64") }));
+    const run = size => streamToDisk("http://127.0.0.1", "owned", "fixture", size, file);
+    await assert.rejects(run(4), /Incomplete/);
+    assert.equal(fs.existsSync(file), false);
+    assert.equal((await run(3)).bytes, 3);
+    await assert.rejects(run(3), { code: "EEXIST" });
+    assert.equal(fs.readFileSync(file, "utf8"), "abc");
+  });
+
+  test("HTML cannot pass as a binary supplement", async t => {
+    const folder = fs.mkdtempSync(path.join(tmpdir(), "lit-supplement-"));
+    const file = path.join(folder, "supplement.zip");
+    t.after(() => {
+      if (fs.existsSync(file)) fs.unlinkSync(file);
+      fs.rmdirSync(folder);
+    });
+    const meta = { ok: true, size: 50, contentType: "text/html", head: [60, 104, 116, 109, 108, 62] };
+    t.mock.method(globalThis, "fetch", async () => Response.json({ value: JSON.stringify(meta) }));
+    const got = await fetchAnyToFile("http://127.0.0.1", "owned", "https://example.invalid", file);
+    assert.equal(got.ok, false);
+    assert.equal(fs.existsSync(file), false);
+  });
+});

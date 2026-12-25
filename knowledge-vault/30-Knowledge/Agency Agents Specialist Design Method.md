@@ -7,6 +7,7 @@ verified: true
 revalidated: 2026-08-09
 learning_audience: codex
 codex_learning: Design specialists as deliverable-focused contracts (trigger-precise description, critical rules, deliverables with evidence, workflow, success metrics), organize them into an indexed roster, and route multi-specialist work through explicit owner handoffs; adapt upstream method only, never bulk-install upstream agents.
+owner: codex-experience-capture
 ---
 
 # Agency Agents Specialist Design Method

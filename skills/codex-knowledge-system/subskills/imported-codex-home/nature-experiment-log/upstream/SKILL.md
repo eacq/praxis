@@ -13,6 +13,8 @@ metadata:
 
 # experiment-log — 实验日志标准化
 
+> [Local dependencies](../../../../../../docs/SKILL-DEPENDENCIES.md) · Examples and templates are missing. Record conditions, observations and evidence in an approved project location. Steps requiring missing files apply only to a verified complete copy.
+
 ## 触发条件
 
 用户通过以下任一方式提交实验原始材料时自动加载：

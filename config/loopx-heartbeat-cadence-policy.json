@@ -1,0 +1,50 @@
+{
+  "schema_version": "loopx_heartbeat_cadence_policy_v1",
+  "goal_id": "codex-agent-workbench-continuous-iteration",
+  "agent_id": "codex-workbench-auto-iteration",
+  "target_thread_id": null,
+  "automation_store": "$CODEX_HOME/automations",
+  "automations": {
+    "automation": {
+      "role": "primary_worker",
+      "default_rrule": "FREQ=MINUTELY;INTERVAL=3"
+    },
+    "automation-fallback": {
+      "role": "stall_detector",
+      "default_rrule": "FREQ=MINUTELY;INTERVAL=1"
+    }
+  },
+  "state_sources": [
+    ".codex/project/agent-collaboration-workspace/phase-progress-state.json",
+    ".codex/project/agent-collaboration-workspace/post-phase-optimization-state.json"
+  ],
+  "material_transition_window_minutes": 6,
+  "cadence_levels": {
+    "active": {
+      "primary": "FREQ=MINUTELY;INTERVAL=3",
+      "fallback": "FREQ=MINUTELY;INTERVAL=1",
+      "match": "verified_material_transition_within_window"
+    },
+    "stable_idle": {
+      "primary": "FREQ=MINUTELY;INTERVAL=5",
+      "fallback": "FREQ=MINUTELY;INTERVAL=3",
+      "match": "no_material_transition_within_window_and_no_typed_blocker"
+    },
+    "blocked": {
+      "primary": "FREQ=MINUTELY;INTERVAL=10",
+      "fallback": "FREQ=MINUTELY;INTERVAL=5",
+      "match": "typed_blocker_persisted"
+    },
+    "quota_pressure": {
+      "primary": "FREQ=MINUTELY;INTERVAL=15",
+      "fallback": "FREQ=MINUTELY;INTERVAL=10",
+      "match": "official_quota_near_exhaustion_or_unavailable"
+    },
+    "transport_recovery": {
+      "primary": null,
+      "fallback": null,
+      "match": "transport_failure_restart_required",
+      "action": "do_not_poll_until_restart"
+    }
+  }
+}

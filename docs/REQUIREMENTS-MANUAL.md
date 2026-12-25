@@ -1,6 +1,7 @@
 # Codex 经验与知识操作架构需求手册
 
-> 状态：已验证基线
+> 状态：0.7.x 历史基线，不代表当前运行要求。
+> 当前入口见 [项目 README](../README.md) 和 [协作规则](../AGENTS.md)。
 >
 > 适用版本：0.7.x
 >
@@ -10,6 +11,8 @@
 
 ## 1. 目标
 
+首要目标是提高实际解决问题的能力。按用户约定的交付物、使用环境和验收条件判断成功，分别说明通过项、失败项、未覆盖范围和返工。流程结束、命令正常退出或离线测试通过，都只能说明对应环节的结果。比较效率时保持验收和权限一致，分别报告总耗时、等待、重试和人工纠正。普通问答无需增加持久记录。
+
 本架构应让 Codex 在任何项目中自动进入统一的生命周期：理解项目需求，执行并验证任务，沉淀项目经验，在 Git 里程碑或完整迭代后复盘，并只把跨项目有效的结论提升到全局 skill 和知识系统。系统必须减少重复指导，同时避免把完整会话、项目私有事实和用户不需要记忆的运行规则混入全局上下文或 Anki。
 
 ## 2. 权威来源与责任边界
@@ -17,7 +20,7 @@
 | 内容 | 权威位置 | 约束 |
 |---|---|---|
 | 全局架构、skills、脚本和策略 | `$ARCHITECTURE_ROOT` | 唯一可迭代源码，必须进入 Git |
-| 全局 skill 发现接口 | `$CODEX_HOME\skills` | 目录联接到 `$ARCHITECTURE_ROOT`，不得形成独立副本 |
+| 全局 skill 发现接口 | `$HOME\.agents\skills` 整体联接或 `$CODEX_HOME\skills` 下的逐项联接 | 指向同一规范源，检查重复和遮蔽，不得形成独立副本 |
 | 全局项目入口规则 | `$ARCHITECTURE_ROOT\config\global-AGENTS.md` | Codex Home 只保留链接或托管入口副本 |
 | 项目需求、工作流和项目经验 | `<project>\.codex\project` | 留在项目内，不复制到全局知识库 |
 | 全局经验 | `knowledge/experience-ledger.md` | 仅保存已验证、跨项目、非重复规则 |
@@ -31,7 +34,7 @@
 
 - 每个新 Codex 运行必须加载 Codex Home 下的全局 `AGENTS.md`。
 - 任意项目任务入口必须先路由 `$codex-self-evolution`，再选择更窄的模块。
-- 简单只读任务只做状态检查，不得为了生命周期而制造无关文件变化。
+- 轻量入口适用于普通问答及无需历史的单仓只读诊断。遵守项目明确要求的会话规则。不要为了例行检查产生项目变更。
 - 项目内更近的 `AGENTS.md` 可以补充项目规则，但不得无意复制全局 skill 正文。
 
 ### FR-02 项目首次初始化
@@ -46,6 +49,9 @@
 
 - 实施前读取项目需求、工作流和相关已验证经验。
 - 变更范围、测试强度和复盘深度随风险增长。
+- 核实归属、找到测试、执行测试、交付验收分别记录。共享基线按逻辑身份逐条复核，文件未改但责任或证据变化也要审查。参见[准入流程](../skills/codex-architecture-iteration/references/architecture-gates.md#terminology-normalization-and-admission)。
+- 检索结果须能定位原始材料。文档中的图片需核对实际引用、原图摘要和约定位置。版式与 Word 实际页数需另行渲染确认。参见[文档核验](DOCUMENT-EVIDENCE.md)。
+- 核对模块行为时，记录被测文件、验证脚本、共用输入、责任归属和实际观察。相关输入变化后，旧记录不再用于受影响项的验收。区分本地样例、模拟调用、历史资料和实际环境。参见[模块复核](LOCAL-UNIT-CHECKS.md)。
 - 验证失败时不得把结论提升为全局规则。
 - 生成文件必须在连续运行中保持稳定，除非输入事实发生变化。
 
@@ -67,8 +73,8 @@
 
 ### FR-06 全局 skill 安装与迭代
 
-- `scripts/install-global.ps1` 默认用目录联接注册全部架构 skills。
-- Codex Home 全局入口和 架构源码必须一一对应，重复安装应幂等。
+- `scripts/Get-GlobalSkillInterface.ps1` 先核对已启用模块和规范入口。当前用户的整体联接必须直达规范技能目录。独立验证目录只接受自己的逐项联接。
+- `scripts/install-global.ps1 -Mode Junction` 复用已验证的整体联接。逐项安装需另行授权，重复执行不得增加副本或替换同名用户目录。
 - 全局指导文件优先使用符号链接；权限不足时允许带托管标记的入口副本，并在每次安装时从 `$ARCHITECTURE_ROOT` 刷新。
 
 ### FR-06A 可移植 skill 分发
@@ -143,7 +149,7 @@
 
 ### FR-14 运行环境与脚本
 
-- 在 `$ARCHITECTURE_ROOT` 保存最小基础环境定义和忽略提交的物理环境，各项目在 `.codex/runtime` 保存隔离环境、直接依赖、锁定快照及 PowerShell/CMD 入口。
+- 在 `$ARCHITECTURE_ROOT` 保存最小基础环境定义和忽略提交的物理环境，各项目在 `.codex/runtime` 保存隔离环境、直接依赖、锁定快照及项目级 PowerShell/CMD 入口。管理命令使用下文的 PowerShell 脚本，独立 CMD 管理快捷方式缺失不影响该脚本。
 - 项目环境必须从基础环境创建，项目专用依赖不得直接安装到基础环境。
 - 依赖使用必须记录项目、用途、结果和验证；至少三个成功事件跨两个项目才成为基础候选，候选仍需兼容性复核。
 - 环境本体、缓存、凭据和机器激活状态不得进入 Git；外部软件或依赖安装仍遵守安装提示规则。
@@ -170,7 +176,7 @@
 ### NFR-03A GitHub 描述同步
 
 - 每次非合并 Git 提交前必须更新 `CHANGELOG.md` 并运行发布元数据检查。
-- 影响公开使用、安装、配置或安全边界时，必须同步 `README.md` 或对应 `docs/`；版本变更还必须同步版本说明和发布说明。
+- 实现变更同步 `README.md`、`README.en.md`、`CHANGELOG.md` 和生成的 `docs/ITERATION-STATUS.md`。用法与安全边界变化同步相应指南和示例。版本变化时再核实对应版本的双语发布说明与变更条目。
 - GitHub 描述不得包含密钥、Cookie、令牌、账号信息或原始私有会话内容。
 
 ### NFR-04 成本与上下文
@@ -205,18 +211,22 @@
 
 ## 7. 运行入口
 
+优先从[只读示例](CONTEXT-EFFICIENCY.md)核对现状。使用导入包前核实[所需文件](SKILL-DEPENDENCIES.md)。下列命令按用途选择，安装、初始化、重建和发布分别受授权范围约束。
+
 ```powershell
 # 全量架构验证
 .\scripts\validate.ps1
 
-# 全局接口验证与刷新
-.\scripts\install-global.ps1 -Mode Junction
+# 检查现有接口。需要修复时先预览，授权后再安装并重验
 .\scripts\validate-global-install.ps1
+.\scripts\Test-GlobalSkillInterface.ps1
+.\scripts\install-global.ps1 -Mode Junction -WhatIf
 
 # 新项目初始化
 .\scripts\init-project.ps1 -ProjectRoot <项目路径>
 
-# Python 与脚本运行环境
+# 检查现有环境。仅在需要初始化并已获授权时运行下一条
+.\skills\codex-runtime-environments\scripts\Manage-CodexEnvironment.ps1 status -ProjectRoot <项目路径>
 .\skills\codex-runtime-environments\scripts\Manage-CodexEnvironment.ps1 init-project -ProjectRoot <项目路径>
 
 # 知识与学习分流

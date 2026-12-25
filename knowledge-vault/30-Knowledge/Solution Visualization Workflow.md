@@ -9,6 +9,7 @@ source: user-request-2026-07-19; solution-visualization-planner-test-2026-07-19
 verified: false
 learning_audience: codex
 codex_learning: After written reasoning is established, choose a Chinese explanatory visual only when it materially reduces reasoning effort. Preserve Mermaid for reviewable relationship/procedure logic, SVG for deterministic geometry, PNG for chart-like quantitative views, and a sanitized generated raster only for complex conceptual explanation.
+owner: codex-image-workflow
 ---
 
 # Solution Visualization Workflow

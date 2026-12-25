@@ -38,7 +38,9 @@ $ownerNetwork = Read-JsonFile (Join-Path $root 'config\agent-owner-connections.j
 $agentRegistry = Read-JsonFile (Join-Path $root 'config\global-experience-agent-registry.json')
 $agentSystem = Read-JsonFile (Join-Path $root 'config\agent-system.json')
 $topologyPath = Join-Path $root '.codex\project\unit-topology-review.json'
-$topology = if (Test-Path -LiteralPath $topologyPath -PathType Leaf) { Read-JsonFile $topologyPath } else { $null }
+$previous = if (Test-Path -LiteralPath $topologyPath -PathType Leaf) { Read-JsonFile $topologyPath } else { $null }
+# Always use the live, read-only scan. Persisted totals are historical context only.
+$topology = & (Join-Path $PSScriptRoot 'Invoke-UnitTopologyReview.ps1') -ProjectRoot $root -ArchitectureRoot $root | ConvertFrom-Json
 
 $activeModules = @($moduleRegistry.modules | Where-Object { $_.status -eq 'active' })
 $moduleIds = @($activeModules | ForEach-Object { [string]$_.name })
@@ -106,10 +108,18 @@ $result = [ordered]@{
     result = 'deep-architecture-audit'
     audit_mode = 'evidence-only'
     project_root = $root
+    snapshot = $topology.snapshot
+    previous_topology = if ($previous) { [ordered]@{
+        generated_at = $previous.generated_at
+        functional_units = $previous.functional_unit_count
+        matches_current = ($previous.snapshot.id -eq $topology.snapshot.id)
+    } } else { $null }
     baseline = [ordered]@{
         active_top_level_owners = $activeModules.Count
         owner_network_entries = $owners.Count
-        information_units = if ($topology) { [int]$topology.information_unit_count } else { $null }
+        information_units = $topology.total_information_unit_count
+        knowledge_information_units = $topology.information_unit_count
+        registered_information_units = $topology.registered_information_unit_count
         functional_units = if ($topology) { [int]$topology.functional_unit_count } else { $null }
         functional_units_with_information_refs = if ($topology) { [int]$topology.bidirectional_link_health.functional_units_with_information_refs } else { $null }
         information_units_with_functional_refs = if ($topology) { [int]$topology.bidirectional_link_health.information_units_with_functional_refs } else { $null }
@@ -123,6 +133,11 @@ $result = [ordered]@{
         child_profile_gaps = $childProfileGaps
         concept_coverage = $conceptCoverage
         agent_system_status = [string]$agentSystem.status
+        input_quality = $topology.input_quality_gate.status
+        accepted_for_learning = $topology.input_quality_gate.accepted_for_learning
+        full_terminal_disposition_review = $topology.full_terminal_disposition_review
+        structural_error_count = $topology.input_quality_gate.structural_error_count
+        blocking_findings = $topology.input_quality_gate.findings
         topology_result = if ($topology) { [string]$topology.result } else { 'missing-review-artifact' }
     }
     candidates = $overlapCandidates

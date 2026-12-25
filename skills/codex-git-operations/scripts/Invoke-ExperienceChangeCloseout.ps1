@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$RepositoryRoot = (Get-Location).Path,
     [ValidateSet('Feature', 'Refinement')]
@@ -63,7 +63,7 @@ if (-not $SkipFastVerification) {
     $result['fast_verification'] = $fast
 }
 
-& git -C $root diff --check
+& git -C $root -c core.whitespace=cr-at-eol diff --check -- . ':(exclude)skills/**/imported-codex-home/**'
 if ($LASTEXITCODE -ne 0) { throw 'Git whitespace check failed.' }
 $result['whitespace_check'] = 'passed'
 

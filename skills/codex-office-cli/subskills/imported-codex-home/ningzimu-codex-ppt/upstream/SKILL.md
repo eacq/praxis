@@ -25,6 +25,8 @@ metadata:
 
 # Codex PPT
 
+> [本地缺件](../../../../../../docs/SKILL-DEPENDENCIES.md) · 缺少后端和样式文档时使用 Office 入口和本地素材。不要据下文自动配置或切换提供方。仅在资料齐全时执行下文依赖这些文件的步骤。
+
 ## Overview
 
 This skill creates image-based PowerPoint decks from source material. Each slide is a complete 16:9 generated image. Final images are assembled into `.pptx` with `scripts/assemble_ppt.py`.

@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$Goal,
     [ValidateSet('auto','raster-image','presentation','editable-diagram','architecture-diagram','scientific-figure','reference-image-reverse-design','content-card-series','content-infographic','content-cover','article-illustration','content-svg-diagram','content-slide-deck','visual-asset')][string]$Route = 'auto',
@@ -18,6 +18,13 @@ function Resolve-VisualRoute([string]$text, [string]$requested) {
     if ($lower -match 'svg diagram|content diagram|\u5185\u5bb9\u56fe\u8868') { return 'content-svg-diagram' }
     if ($lower -match 'content slide|content deck|\u5185\u5bb9\u5e7b\u706f') { return 'content-slide-deck' }
     if ($lower -match 'reference image|example image|reference visual|example visual|\u53c2\u8003\u56fe|\u4f8b\u56fe') { return 'reference-image-reverse-design' }
+    # A diagram explicitly requested as the deliverable keeps its specialist checks;
+    # a slide or deck requested as the deliverable still owns its supporting figures.
+    $directVisual = '^\s*(?:please\s+)?(?:create|draw|design|make|build|produce|generate)\s+(?:(?:a|an|the|editable|publication-ready)\s+)*'
+    if ($lower -match ($directVisual + '(?:scientific figure|scientific illustration|graphical abstract|publication figure)\b') -or
+        $lower -match '^\s*(?:请|帮我|请帮我)?(?:绘制|生成|制作|画)(?:一张|一个)?(?:可编辑的?)?(?:科研机制图|科研插图|科研图|机制图|图形摘要)') { return 'scientific-figure' }
+    if ($lower -match ($directVisual + '(?:architecture|workflow|network) diagram\b') -or
+        $lower -match '^\s*(?:请|帮我|请帮我)?(?:绘制|生成|制作|画)(?:一张|一个)?(?:可编辑的?)?(?:架构图|流程图|网络图)') { return 'architecture-diagram' }
     if ($lower -match 'ppt|powerpoint|slide|\u6f14\u793a|\u7b54\u8fa9|\u5e7b\u706f') { return 'presentation' }
     if ($lower -match 'scientific figure|scientific illustration|graphical abstract|publication figure|\u79d1\u7814|\u673a\u5236\u56fe|\u56fe\u5f62\u6458\u8981') { return 'scientific-figure' }
     if ($lower -match 'architecture|workflow|uml|erd|bpmn|c4|network|drawio|\u67b6\u6784\u56fe|\u6d41\u7a0b\u56fe|\u65f6\u5e8f\u56fe|\u7f51\u7edc\u56fe') { return 'architecture-diagram' }

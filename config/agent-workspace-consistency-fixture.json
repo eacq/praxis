@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "model": "agent-workspace-consistency-fixture",
+  "purpose": "Pin one contract version per platform surface so projection, policy, UI source, and native overlay cannot drift apart silently.",
+  "projection_file": ".codex/project/agent-collaboration-workspace/latest.json",
+  "surfaces": ["contracts", "policy", "projection", "ui-source", "native-overlay"],
+  "expectations": [
+    {
+      "id": "agent-optimization-assessment",
+      "contract": "config/agent-optimization-assessment-contract.json",
+      "schema_version": 3,
+      "projection_field": "optimization_assessment",
+      "projection_version_path": "contract.version"
+    },
+    {
+      "id": "agent-work-item-planning",
+      "contract": "config/agent-work-item-planning-contract.json",
+      "schema_version": 3,
+      "projection_field": "planning",
+      "projection_version_path": "contract.version"
+    },
+    {
+      "id": "agent-decision-request",
+      "contract": "config/agent-decision-request-contract.json",
+      "schema_version": 2,
+      "projection_field": "",
+      "projection_version_path": ""
+    },
+    {
+      "id": "agent-resource-evidence",
+      "contract": "config/agent-resource-evidence-contract.json",
+      "schema_version": 1,
+      "projection_field": "resource_evidence",
+      "projection_version_path": "contract.version"
+    },
+    {
+      "id": "agent-owner-capability",
+      "contract": "config/agent-owner-capability-contract.json",
+      "schema_version": 1,
+      "projection_field": "",
+      "projection_version_path": ""
+    }
+  ],
+  "ui_source": "agent/10-interfaces/codex-multica-shell/ui/src/views/workspace-secondary-views.tsx",
+  "ui_contract_attributes": [
+    "data-contract-version",
+    "data-contract-digest",
+    "data-stage",
+    "data-decision",
+    "data-evidence-kind",
+    "data-extension-id"
+  ],
+  "plan_store": {
+    "path": ".codex/project/agent-collaboration-workspace/task-plans.json",
+    "optional": true,
+    "schema_version": 2
+  }
+}

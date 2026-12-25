@@ -3,6 +3,9 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$Path,
     [string[]]$Keyword = @(),
+    [ValidateRange(1,2147483647)][int]$ExpectedSlides,
+    [ValidatePattern('^[a-fA-F0-9]{64}$')][string[]]$ExpectedImageSha256,
+    [ValidatePattern('^[1-9][0-9]*=[a-fA-F0-9]{64}$')][string[]]$ExpectedSlideImage,
     [string]$RepositoryRoot = 'F:\codex'
 )
 
@@ -35,5 +38,11 @@ $arguments = @($script, $Path)
 foreach ($item in $Keyword) {
     $arguments += @('--keyword', $item)
 }
-& $python @arguments
-return
+if ($ExpectedSlides) { $arguments += @('--expected-slides', [string]$ExpectedSlides) }
+foreach ($hash in $ExpectedImageSha256) { $arguments += @('--expected-image-sha256', $hash) }
+foreach ($pair in $ExpectedSlideImage) { $arguments += @('--expected-slide-image', $pair) }
+$previousUtf8 = $env:PYTHONUTF8
+try {
+    $env:PYTHONUTF8 = '1'
+    & $python @arguments
+} finally { $env:PYTHONUTF8 = $previousUtf8 }

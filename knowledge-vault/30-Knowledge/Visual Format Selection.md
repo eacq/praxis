@@ -6,6 +6,7 @@ source: local-image-workflow-refinement-2026-07-18; baoyu-skills-review-2026-07-
 verified: true
 learning_audience: codex
 codex_learning: Select image format from the reader task and delivery constraints before generation or conversion. Mermaid and SVG are conditional structural/editable formats; generated and photographic visuals should normally be PNG or JPG according to transparency, fidelity, and size needs.
+owner: codex-image-workflow
 ---
 
 # Visual Format Selection

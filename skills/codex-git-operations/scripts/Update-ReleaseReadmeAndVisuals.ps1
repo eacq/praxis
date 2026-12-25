@@ -10,6 +10,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
+$series = & (Join-Path $PSScriptRoot 'Get-ExperienceVersionSeries.ps1') -RepositoryRoot $root
 
 function Convert-EscapedUnicode([string]$Value) {
     return [regex]::Unescape($Value)
@@ -17,13 +18,6 @@ function Convert-EscapedUnicode([string]$Value) {
 
 function Normalize-RepoPath([string]$Path) {
     return ($Path -replace '\\','/').TrimStart('/')
-}
-
-function Get-GitHubRepository([string]$RemoteName) {
-    $url = (& git -C $root remote get-url $RemoteName 2>$null).Trim()
-    $match = [regex]::Match($url, 'github\.com[:/](?<name>[^/]+/[^/.]+)')
-    if ($match.Success) { return $match.Groups['name'].Value }
-    return ''
 }
 
 function Get-ImpactAreas([string[]]$Paths) {
@@ -41,42 +35,6 @@ function Get-ImpactAreas([string[]]$Paths) {
     return $unique
 }
 
-<#
-function Get-ReleaseHighlights([string[]]$Paths) {
-    $english = New-Object System.Collections.Generic.List[string]
-    $chinese = New-Object System.Collections.Generic.List[string]
-    if (@($Paths | Where-Object { $_ -match '^skills/codex-requirement-authoring/' }).Count -gt 0) {
-        $english.Add('Add Brainstorming Lite for turning consequential ambiguity into an evidence-grounded design before execution.')
-        $chinese.Add('新增 Brainstorming Lite：在执行前将关键不确定性收敛为基于证据的设计。')
-    }
-    if (@($Paths | Where-Object { $_ -match '^skills/codex-workflow-design/' }).Count -gt 0) {
-        $english.Add('Add Writing Plan Lite for dependency-aware plans with task-level validation and authority checkpoints.')
-        $chinese.Add('新增 Writing Plan Lite：生成包含依赖、任务级验证和权限检查点的执行计划。')
-    }
-    if (@($Paths | Where-Object { $_ -match '^(skills/codex-experience-capture/|skills/codex-self-evolution/subskills/global-iteration-gate)' }).Count -gt 0) {
-        $english.Add('Clarify complete experience-system iteration routing so authorized candidate processing is handled by the outer controller.')
-        $chinese.Add('澄清完整经验系统迭代路由：已授权候选由上层控制器统一处理。')
-    }
-    if (@($Paths | Where-Object { $_ -match '^(skills/codex-information-gathering/|skills/codex-self-evolution/subskills/mcp-startup-preflight)' }).Count -gt 0) {
-        $english.Add('Elevate fresh codebase-memory-mcp graph evidence for structural discovery while preserving source, contract, and runtime verification authority.')
-        $chinese.Add('提升新鲜 codebase-memory-mcp 图谱在结构发现中的证据优先级，同时保留源文件、项目契约和运行验证的权威性。')
-    }
-    if (@($Paths | Where-Object { $_ -match '^skills/codex-error-feedback/' }).Count -gt 0) {
-        $english.Add('Strengthen root-cause and fresh-evidence gates for repairs and completion claims.')
-        $chinese.Add('强化修复与完成声明的根因分析和新鲜验证门禁。')
-    }
-    if (@($Paths | Where-Object { $_ -match '(^scripts/validate\.ps1$|/Test-.*\.ps1$)' }).Count -gt 0) {
-        $english.Add('Add regression checks for the new collaboration and planning contracts.')
-        $chinese.Add('为新的协作与计划契约增加回归检查。')
-    }
-    if ($english.Count -eq 0) {
-        $english.Add('Deliver the verified changes listed in this release scope.')
-        $chinese.Add('交付本次发布范围内已经验证的更新。')
-    }
-    return [pscustomobject]@{ English = @($english); Chinese = @($chinese) }
-}
-
-#>
 function ConvertFrom-Utf8Base64([string]$Value) {
     return [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($Value))
 }
@@ -90,6 +48,7 @@ function Get-ReleaseHighlights([string[]]$Paths) {
         @{ Pattern = '^(skills/codex-experience-capture/|skills/codex-self-evolution/subskills/global-iteration-gate)'; English = 'Clarify complete experience-system iteration routing so authorized candidate processing is handled by the outer controller.'; Chinese = '5r6E5riF5a6M5pW057uP6aqM57O757uf6L+t5Luj6Lev55Sx77ya5bey5o6I5p2D5YCZ6YCJ55Sx5LiK5bGC5o6n5Yi25Zmo57uf5LiA5aSE55CG44CC' },
         @{ Pattern = '^(skills/codex-information-gathering/|skills/codex-self-evolution/subskills/mcp-startup-preflight)'; English = 'Elevate fresh codebase-memory-mcp graph evidence for structural discovery while preserving source, contract, and runtime verification authority.'; Chinese = '5o+Q5Y2H5paw6bKcIGNvZGViYXNlLW1lbW9yeS1tY3Ag5Zu+6LCx5Zyo57uT5p6E5Y+R546w5Lit55qE6K+B5o2u5LyY5YWI57qn77yM5ZCM5pe25L+d55WZ5rqQ5paH5Lu244CB6aG555uu5aWR57qm5ZKM6L+Q6KGM6aqM6K+B55qE5p2D5aiB5oCn44CC' },
         @{ Pattern = '^skills/codex-error-feedback/'; English = 'Strengthen root-cause and fresh-evidence gates for repairs and completion claims.'; Chinese = '5by65YyW5L+u5aSN5LiO5a6M5oiQ5aOw5piO55qE5qC55Zug5YiG5p6Q5ZKM5paw6bKc6aqM6K+B6Zeo56aB44CC' },
+        @{ Pattern = '^(agent/40-runtime/Invoke-GlobalExperienceAgent\.ps1$|skills/codex-self-evolution/subskills/resource-economy/)'; English = 'Close the automatic task resource loop with unique timing records, comprehensive ledgers, and honest measured, partial, or not-measured resource hints.'; Chinese = '5paw5aKe6L+b6YO96K+B5Y+v6KeC5a+f6LSh5LiO6aqM6K+B5L2/55So5pW05LuT5bqT5ZKM5Y+q5pyJ5Lqk5LuY5rWL6K+V5Zyw5o2u5qOA5p+l44CC' },
         @{ Pattern = '(^scripts/validate\.ps1$|/Test-.*\.ps1$)'; English = 'Add regression checks for the new collaboration and planning contracts.'; Chinese = '5Li65paw55qE5Y2P5L2c5LiO6K6h5YiS5aWR57qm5aKe5Yqg5Zue5b2S5qOA5p+l44CC' }
     )
     foreach ($definition in $definitions) {
@@ -123,11 +82,12 @@ $visualRequired = $areas.Count -ge 3 -or @($paths | Where-Object { $_ -match '^(
 $releaseNotePath = Join-Path $root (Normalize-RepoPath $ReleaseNote)
 $releaseNoteRelative = Normalize-RepoPath $ReleaseNote
 $assetRelative = 'docs/assets/release-visual-highlights-labeled.png'
-$releaseRemote = if ($Mode -eq 'Private') { 'origin' } else { 'public' }
-$releaseRepository = Get-GitHubRepository $releaseRemote
-$releaseVisualUrl = if ($releaseRepository) { "https://github.com/$releaseRepository/raw/refs/heads/main/$assetRelative" } else { "../assets/release-visual-highlights-labeled.png" }
-$planRelative = "docs/release-visual-plans/v$Version.json"
-$readmeAuditRelative = "docs/release-readme-audits/v$Version.json"
+$planRelative = "docs/release-visual-plans/$($series.prefix)v$Version.json"
+$readmeAuditRelative = "docs/release-readme-audits/$($series.prefix)v$Version.json"
+# The release note can be nested; README links are rooted at the repository.
+$noteUri = [Uri]::new([IO.Path]::GetFullPath($releaseNotePath))
+$auditUri = [Uri]::new([IO.Path]::GetFullPath((Join-Path $root $readmeAuditRelative)))
+$noteAuditHref = $noteUri.MakeRelativeUri($auditUri).ToString()
 $generated = New-Object System.Collections.Generic.List[string]
 
 # Every release uses the installed GitHub README/Profile presentation workflow.
@@ -269,25 +229,6 @@ foreach ($readme in @('README.md','README.en.md')) {
 
 if (Test-Path -LiteralPath $releaseNotePath) {
     $note = Get-Content -LiteralPath $releaseNotePath -Raw -Encoding UTF8
-    <#
-    $noteBlock = @(
-        '## What’s new / 本次更新',
-        '',
-        '### English',
-        '',
-    ) + @($highlights.English | ForEach-Object { "- $_" }) + @(
-        '',
-        '### 中文',
-        ''
-    ) + @($highlights.Chinese | ForEach-Object { "- $_" }) + @(
-        '',
-        '## Verification / 验证',
-        '',
-        '- Full repository validation, global-interface validation, and release metadata checks passed.',
-        '- 已通过完整仓库验证、全局接口验证与发布元数据检查。',
-        "- Presentation review: [$readmeAuditRelative]($readmeAuditRelative)."
-    )
-    #>
     $noteBlock = @(
         ("## What's new / {0}" -f (ConvertFrom-Utf8Base64 '5pys5qyh5pu05paw')),
         '',
@@ -303,7 +244,7 @@ if (Test-Path -LiteralPath $releaseNotePath) {
         '',
         '- Full repository validation, global-interface validation, and release metadata checks passed.',
         ("- {0}" -f (ConvertFrom-Utf8Base64 '5bey6YCa6L+H5a6M5pW05LuT5bqT6aqM6K+B44CB5YWo5bGA5o6l5Y+j6aqM6K+B5LiO5Y+R5biD5YWD5pWw5o2u5qOA5p+l44CC')),
-        "- Presentation review: [$readmeAuditRelative]($readmeAuditRelative)."
+        "- Presentation review: [$readmeAuditRelative]($noteAuditHref)."
     )
     $updatedNote = Set-ManagedBlock -Content $note -Name 'release-readme-visual-refresh' -Lines $noteBlock
     if ($Apply) { [IO.File]::WriteAllText($releaseNotePath, $updatedNote.TrimEnd(), [Text.UTF8Encoding]::new($false)) }

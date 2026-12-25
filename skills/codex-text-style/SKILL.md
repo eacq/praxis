@@ -1,90 +1,80 @@
 ---
 name: codex-text-style
-description: Revise Chinese, English, or bilingual academic prose, translations, captions, reviewer responses, and source-grounded manuscripts.
+description: "Academic prose revision in Chinese and English. Use when prose needs polishing (去 AI 味、去过度防御), a translation or caption needs checking, or a reviewer response must stay sourced."
+license: Internal repository terms; see README.md.
+metadata:
+  owner: "codex-text-style"
+  capability_kind: "owner-skill"
+  invocation_class: "model-invoked"
+  version: "2"
+  entry: "skills/codex-text-style/SKILL.md"
+  verification: "scripts/validate.ps1"
 ---
 
 # Academic Text Style
 
-Treat style work as expression-level editing, not research generation or factual review. Read [references/academic-style-contract.md](references/academic-style-contract.md) before an unfamiliar genre, venue, or delivery mode. Read [references/academic-workflow-contract.md](references/academic-workflow-contract.md) when the request spans source reading, evidence, writing, code, or figure work.
+Treat style work as expression-level editing, not research generation or factual
+review. This owner does not own source gathering, substantive research changes,
+document assembly, or locked-document layout repair.
 
-For an existing manuscript, thesis, abstract, or conclusion, read
-`references/manuscript-revision-pipeline.md`. It defines the whole-to-local
-revision order, protected-text boundary, citation/field-safe handling, and the
-handoff to exact Word layout. Do not create a separate paper-polishing skill
-when this owner already covers the expression-level work.
+## Route here when
 
-## Establish the Target
+- Chinese, English, or bilingual academic prose needs polishing without a meaning change.
+- Text needs a natural voice and removal of formulaic or model-like phrasing while its supported meaning is preserved.
+- A translation, caption, abstract, reviewer response, or source-grounded manuscript must be checked.
+- The user asks for a manuscript diagnosis or style profile.
+- A locked DOCX still needs its text and layout coordination made consistent.
 
-Identify the language, discipline, genre, target venue or institution, requested operation, and desired intervention level. Use an author-supplied passage or venue guidance as the style baseline; do not infer a named journal style from its reputation.
+## Inputs and outputs
 
-Choose one mode:
+Inputs: author text, manuscript, or vault; target language, discipline, genre,
+and venue or institution; requested operation and intervention level; evidence
+sources; and an author-supplied style baseline.
 
-- **Diagnose**: report issues and meaning risks without rewriting. Use this by default for whole manuscripts, ambiguous requests, or text with material claim risk.
-- **Minimal revision**: improve clarity, cohesion, precision, concision, and academic register while preserving the author's voice.
-- **Profile**: record an explicit reusable style brief before drafting or a larger revision.
+Outputs follow the request. Return edited prose for polishing, findings for a review, or a style profile when requested. Keep any material author query outside the manuscript.
 
-Ask only for information that materially affects the result. State a bounded default when it is missing: neutral, discipline-appropriate academic prose with minimal intervention.
+## Steps
 
-## Academic Research Workflow Submodule
+1. Establish the target: language, discipline, genre, venue or institution, requested operation, and desired intervention level. Use an author-supplied passage or venue guidance as the style baseline; never infer a named journal style from its reputation. Completion: the target is recorded before editing.
+2. Use Diagnose for a requested review, Minimal revision for a requested edit (including a whole manuscript), and Profile for a reusable style brief. An author's request to repair formulaic or defensive prose calls for an edit. Use adjacent paragraphs to find repetition; respect any narrower instruction about wording, order, or scope.
+3. Read [references/academic-style-contract.md](references/academic-style-contract.md) before an unfamiliar genre, venue, or delivery mode, [references/academic-workflow-contract.md](references/academic-workflow-contract.md) when the request spans source reading, evidence, writing, code, or figure work, and [references/manuscript-revision-pipeline.md](references/manuscript-revision-pipeline.md) for an existing manuscript, thesis, abstract, or conclusion. Completion: the relevant contract is consulted before revising.
+4. For academic source work, start a project-local research manifest: `.\scripts\New-AcademicResearchManifest.ps1 -ProjectRoot <project-root> -Mode PaperRead -Goal '<research question>' -Source <paper-or-repository-path>`. Choose `PaperRead`, `EvidenceSynthesis`, `ManuscriptDraft`, `ResearchCode`, or `FigurePlan`, and record source locators and evidence status before downstream work. The manifest is metadata only: never include source text, private data, credentials, or unsupported claims. Completion: the manifest exists and every pending evidence item is listed.
+5. Separate observations, interpretations, and proposed claims. Preserve locators such as page, section, figure, table, equation, file, function, or commit, and mark missing access, extraction uncertainty, unsupported claims, and unverified citations as pending rather than inferring them. Completion: no pending item was silently resolved.
+6. Apply the revision and delivery rules below. Completion: protected content is unchanged and the delivery shape is complete.
+7. Route adjacent work: paper or PDF source triage and evidence collection to `codex-information-gathering`; citation existence, bibliographic fields, and claim support to the available literature-search or reference-verification workflow; substantive argument, data, methods, or result interpretation to the author for confirmation; locked-template DOCX layout and rendered page flow to `codex-exact-word-layout`; document creation or tracked changes to the document workflow; research-code explanation and changes to `codex-information-gathering` and `codex-task-execution`; evidence-based figures to `codex-image-workflow` or Mermaid. Completion: each adjacent need has exactly one owning route.
+8. Imported local compatibility modes under `subskills/imported-codex-home/` retain this owner's protected-claim and source-grounding boundary. Completion: the boundary is retained when a compatibility mode is used.
 
-Use this submodule when academic work crosses paper/PDF/LaTeX reading, evidence synthesis, manuscript drafting, research-code analysis, or figure planning. Start with a project-local research manifest:
+## Revision and delivery rules
 
-```powershell
-.\scripts\New-AcademicResearchManifest.ps1 `
-  -ProjectRoot <project-root> `
-  -Mode PaperRead `
-  -Goal '<research question>' `
-  -Source <paper-or-repository-path>
-```
+- Preserve meaning: do not silently change factual claims, numerical values, effect directions, causal strength, uncertainty, citations, technical terms, formulas, or LaTeX, Markdown, and Word structural markup. Flag an ambiguity, overclaim, unsupported inference, terminology conflict, or missing evidence instead of filling it in.
+- Test each qualifier by removing it and rereading the claim. Restore any condition that changes who or what was measured, the comparison, or the strength of inference. Cut a repeated qualifier or an answer to an objection the text gives readers no reason to raise. Preserve established terminology.
+- Revise whole-to-local: argument and section diagnosis first, then paragraph logic, then local expression, then render-driven layout compaction only when a locked DOCX requires it. Keep citation-bearing, field-bearing, and equation-bearing paragraphs structurally intact unless the relevant run-level markup is explicitly preserved and checked.
+- Chinese prose: prioritize precise terminology, natural scholarly syntax, and restrained formulaic connectors. English prose: prioritize explicit subjects and relations, controlled sentence length, discipline-appropriate hedging, and a consistent US or UK convention. Translation: preserve epistemic strength and technical meaning before pursuing idiomatic fluency.
+- Read once as the target academic audience and remove mechanical transitions, vague actors, inflated novelty, and unsupported generalizations.
+- Describe observable template-like wording instead of claiming that text is "AI-generated": generic praise, vague actors, stacked abstract nouns, formulaic transitions, symmetrical lists without a logical relation, inflated novelty, or unsupported broad value claims. Replace only when the source context supports a more concrete subject, relation, mechanism, condition, or evidence pointer.
+- Delivery: return the revised passage or edited file. Add a brief note when an editorial decision affects the author's use of it. For text-only requests, return only the text. For diagnosis, give the location, issue, severity, and a specific correction.
 
-Choose `PaperRead`, `EvidenceSynthesis`, `ManuscriptDraft`, `ResearchCode`, or `FigurePlan`. Record source locators and evidence status before downstream work. The manifest is metadata only; never include source text, private data, credentials, or unsupported claims.
+[Shared responsibilities and authority](../codex-self-evolution/subskills/collaborative-operating-model/SKILL.md#roles-and-authority).
 
-Separate observations, interpretations, and proposed claims. Preserve locators such as page, section, figure, table, equation, file, function, or commit. Mark missing access, extraction uncertainty, unsupported claims, and unverified citations as pending rather than inferring them.
+## Context pointers
 
-These modes are implemented as headless compositions of the global modules. No interactive UI is required to use them: invoke the routed skills directly and retain the manifest as the control artifact.
+- `references/academic-style-contract.md` — scope, style profile, revision gates, output shapes, and evidence basis.
+- `references/academic-workflow-contract.md` — intake, mode contracts, headless capability matrix, evidence status, and boundaries.
+- `references/manuscript-revision-pipeline.md` — whole-to-local order, protected content, DOCX-safe revision, and delivery.
+- `scripts/New-AcademicResearchManifest.ps1` — project-local research manifest for source-grounded work.
+- `subskills/imported-codex-home/` — imported compatibility modes under this owner's claim and source boundary.
+- Handoff in: `codex-task-execution` passes a text delivery brief.
+- Handoff out: `codex-image-workflow` receives a visual handoff brief and `codex-task-execution` receives the constraint-preserving revision.
 
-## Preserve Meaning
+## Stop conditions and authority
 
-Do not silently change factual claims, numerical values, effect directions, causal strength, uncertainty, citations, technical terms, formulas, or LaTeX/Markdown/Word structural markup. Flag an ambiguity, overclaim, unsupported inference, terminology conflict, or missing evidence instead of filling it in.
+- When an ambiguity would change the science, preserve the affected wording, revise the rest, and raise the specific point with the author if needed. Citation verification applies when it is part of the task.
+- Never silently change protected content, invent evidence, or resolve a pending source question by inference.
+- Never claim venue compliance without current primary guidance and never label text as "AI-generated" from style alone.
+- Substantive argument, data, methods, and result changes remain the author's authority; locked layout and document assembly remain with their owners.
 
-Keep the claim-evidence relationship calibrated. Hedge only when the evidence is limited; do not make defensible findings sound weaker merely to sound academic. Preserve established terminology and define a changed term only when the user approves it.
+## Verification
 
-## Perform the Revision
+Compare the original and edited passages for claim fidelity, then read the revision in context for unnecessary repetition. Check the requested output shape. For source-grounded research, verify the research manifest and pending evidence. Repository-wide validation uses `scripts/validate.ps1`.
 
-1. Read the requested scope and its immediate argument context before changing a sentence.
-2. Build a compact style profile: audience, genre, language convention, evidence posture, preferred voice, and constraints.
-3. Revise the smallest surface that achieves the requested outcome. Improve paragraph logic before substituting synonyms.
-4. Check terminology, abbreviations, tense, reference pointers, citation keys, numbers, formulas, and markup against the original.
-5. Read once as the target academic audience: remove mechanical transitions, vague actors, inflated novelty, and unsupported generalizations.
-
-For whole-manuscript revision, work in this order: argument/section diagnosis,
-paragraph logic, local expression, then render-driven layout compaction only
-when a locked DOCX requires it. Keep citation-bearing, field-bearing, and
-equation-bearing paragraphs structurally intact unless the relevant run-level
-markup is explicitly preserved and checked.
-
-For Chinese prose, prioritize precise terminology, natural scholarly syntax, and restrained use of formulaic connectors. For English prose, prioritize explicit subjects and relations, controlled sentence length, discipline-appropriate hedging, and consistent US or UK convention. For translation, preserve epistemic strength and technical meaning before pursuing idiomatic fluency.
-
-Describe observable template-like wording rather than claiming that text is
-"AI-generated": generic praise, vague actors, stacked abstract nouns,
-formulaic transitions, symmetrical lists without a logical relation, inflated
-novelty, or unsupported broad value claims. Replace only when the source
-context supports a more concrete subject, relation, mechanism, condition, or
-evidence pointer.
-
-## Deliver a Verifiable Result
-
-For a direct revision, return the revised passage and a short change summary. Separately list any unresolved meaning or evidence risks. For diagnosis, prioritize blockers and show location, original concern, severity, and a bounded recommendation.
-
-Do not claim a text meets a venue's requirements without checking its current primary guidance. Do not label wording as "AI-generated" from style alone; describe observable textual features instead.
-
-## Route Adjacent Work
-
-- Route paper/PDF source triage and evidence collection to `codex-information-gathering`; use an installed reader or PDF skill only as an optional format-specific enhancement.
-- Route citation existence, bibliographic fields, and claim support to the available literature-search or reference-verification workflow.
-- Route substantive argument, data, methods, or result interpretation changes to the author for confirmation.
-- Route locked-template DOCX layout and rendered page-flow work to `codex-exact-word-layout`.
-- Route document creation or tracked changes to the document workflow, keeping this skill responsible only for text style.
-- Route research-code explanation and changes to `codex-information-gathering` and `codex-task-execution`; route evidence-based figures to `codex-image-workflow` or Mermaid.
-
-Imported local compatibility modes live under `subskills/imported-codex-home/`; retain this owner's protected-claim and source-grounding boundary when using them.
+For a journal, thesis, review response, proposal or polishing request choose one matching method. Keep author facts and citation evidence in scope. [Find one mode](../codex-skill-packaging/references/subskill-contract.md#find-one-mode).

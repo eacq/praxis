@@ -4,7 +4,8 @@ param(
   [string]$Format = "png",
   [string]$Region,
   [switch]$ActiveWindow,
-  [int]$WindowHandle
+  [int]$WindowHandle,
+  [switch]$DryRun
 )
 
 Set-StrictMode -Version Latest
@@ -42,14 +43,14 @@ function Resolve-OutputPath {
     if ((Test-Path $full) -and (Get-Item $full).PSIsContainer) {
       $full = Join-Path $full (New-DefaultFilename "")
     } elseif (($expanded.EndsWith("\") -or $expanded.EndsWith("/")) -and -not (Test-Path $full)) {
-      New-Item -ItemType Directory -Path $full -Force | Out-Null
+      if (-not $DryRun) { New-Item -ItemType Directory -Path $full -Force | Out-Null }
       $full = Join-Path $full (New-DefaultFilename "")
     } elseif ([System.IO.Path]::GetExtension($full) -eq "") {
       $full = "$full.$Format"
     }
     $parent = Split-Path -Parent $full
     if ($parent) {
-      New-Item -ItemType Directory -Path $parent -Force | Out-Null
+      if (-not $DryRun) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
     }
     return $full
   }
@@ -92,8 +93,23 @@ if ($ActiveWindow -and $WindowHandle) {
   throw "Choose either -ActiveWindow or -WindowHandle"
 }
 
+if ($Format -notin @('png','jpg','jpeg','bmp')) { throw "Unsupported format: $Format" }
 $regionValues = Parse-Region
 $outputPath = Resolve-OutputPath
+
+if ($DryRun) {
+  [ordered]@{
+    mode = "dry-run"
+    output = $outputPath
+    format = $Format.ToLowerInvariant()
+    region = $Region
+    active_window = [bool]$ActiveWindow
+    window_handle = $WindowHandle
+    file_written = $false
+    native_capture_started = $false
+  } | ConvertTo-Json -Depth 4
+  exit 0
+}
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing

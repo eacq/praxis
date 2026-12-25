@@ -21,9 +21,9 @@ mpl.rcParams.update({
 })
 
 def save_pub_py(fig, filename, dpi=600):
-    fig.savefig(f"{filename}.svg", bbox_inches="tight")
-    fig.savefig(f"{filename}.pdf", bbox_inches="tight")
-    fig.savefig(f"{filename}.tiff", dpi=dpi, bbox_inches="tight")
+    fig.savefig(f"{filename}.svg")
+    fig.savefig(f"{filename}.pdf")
+    fig.savefig(f"{filename}.tiff", dpi=dpi)
 ```
 
 Use `text.usetex = True` only when LaTeX is installed and math-rich labels are required.
@@ -35,3 +35,5 @@ Use `text.usetex = True` only when LaTeX is installed and math-rich labels are r
 - `references/chart-types.md` — radar, 3D sphere, fill_between, scatter patterns.
 - `references/tutorials.md` — end-to-end walkthroughs for bars, trends, heatmaps.
 - `references/demos.md` — bundled figures4papers Python scripts and output previews.
+
+For exact-size final exports, retain the configured physical canvas and check the exported dimensions. Use tight cropping only for a separate preview.

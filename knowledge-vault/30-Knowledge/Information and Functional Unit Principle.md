@@ -6,6 +6,7 @@ source: user-guidance-information-functional-units-2026-07-21
 verified: true
 learning_audience: codex
 codex_learning: Model the Global Experience Agent as a bidirectionally linked graph of information units and functional units. Keep each unit minimal and owner-scoped, but require the whole graph to cover authority, memory, MCP evidence, collaboration, learning, execution, validation, and evolution.
+owner: codex-architecture-iteration
 ---
 
 # Information and Functional Unit Principle
@@ -99,6 +100,10 @@ When optimizing the Global Experience Agent, ask:
 5. What validation and invalidation condition prevent it from becoming stale
    ceremony?
 
+6. Does the review cover the mechanism's complete trigger, phase, state,
+   isolation, direction, consumer, and authority space, or only every row that
+   happened to be enumerated?
+
 Run the architecture owner's unit topology review before broad restructuring.
 It turns these questions into a project-local audit of information units,
 functional units, bidirectional-link health, and top-level owner disposition.
@@ -106,11 +111,47 @@ The audit is evidence for review; it does not by itself authorize moving files,
 renaming owners, installing tools, publishing, or deleting compatibility
 surfaces.
 
+Unit inventory completeness and mechanism scope completeness are separate.
+Before a deep review claims completion, `Review Scope Coverage` must prove each
+required scope with producer, consumer, and validator evidence in both
+top-down and bottom-up directions. Removing one required scope must make the
+review fail even when every remaining row has a terminal disposition.
+
 Name clarity is part of the unit contract. When a naming-only change improves
 the collaboration among the user, the model, and the local Agent
 without changing the unit's trigger, owner, artifacts, maintained knowledge, or
 safety boundary, rename it through the migration policy instead of preserving a
 confusing name for stability.
+
+## Terminology Admission Rule
+
+Every future Global Experience Agent addition or material change is provisional
+until it passes terminology admission. This includes learning, installation
+integration, experience capture, generated Skills or scripts, Agent
+registration, information and functional units, workflows, knowledge,
+configuration, policy, and presentation surfaces.
+
+Admission has three required stages:
+
+1. A pre-write terminology plan identifies the candidate machine identifier,
+   canonical term, canonical expression, unit class, and likely owner.
+2. A post-write review derives meaning from actual behavior, contracts,
+   validators, strict information links, timing state, and authority boundaries.
+3. A pre-admission validator links every normalized row to its source, checks
+   the governed content-hash baseline, and rejects missing or unreviewed drift.
+
+Paths and filenames remain coordinates, never semantic proof. Passing this gate
+does not grant installation, credential, network, publication, destructive,
+Git, release, paid-provider, or production authority; those gates remain
+independent.
+
+Canonical terminology is stable only for the current evidence version. The
+terminology refinement controller recomputes definitions, usage, evidence
+signatures, versions, aliases, and invalidation conditions whenever current
+user meaning, actual functions, Agent relations, consumers, validators, or
+authoritative definitions change. Safe semantic refinement may be automatic;
+machine identifiers, owners, topology, authority, and side effects remain under
+their independent gates.
 
 ## Functional Owner Links
 

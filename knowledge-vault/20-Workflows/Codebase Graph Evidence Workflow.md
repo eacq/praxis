@@ -16,12 +16,16 @@ This workflow connects [[Codebase Memory MCP]], [[Experience and Knowledge Archi
 ## Flow
 
 1. At project entry, confirm the repository root and current Git head.
-2. If `codebase-memory-mcp` tools are exposed, run `index_repository` in fast
-   mode with a stable project name before broad file reading. For the canonical
-   Global Experience Agent repository, use only `F-codex` for `F:\codex`; do
-   not leave C-drive, WindowsApps, external reference, network-learning, or
-   duplicate alias indexes in the global cache. If the MCP tool is unavailable
-   in the current task, record the gap and fall back to local file evidence.
+2. When the task needs structural evidence or explicitly requests a refresh,
+   run the callable `index_repository` tool in fast mode before broad file
+   reading. Ordinary local diagnostics use targeted local evidence.
+   For the canonical
+   Global Experience Agent repository, use `F-codex` for `F:\codex` as the
+   required default. Other graphs may coexist only when registered by
+   `agent-codebase-memory-policy.json`, selected for the task, and root-bound.
+   Reject C-drive auto-discovery, aliases, unregistered projects, and wildcard
+   cross-project queries. If the MCP tool is unavailable in the current task,
+   record the gap and fall back to local file evidence.
 3. Read `get_graph_schema` and `get_architecture` to understand coverage,
    indexed labels, edge types, hotspots, and exclusions.
 4. Use `search_code` for policy text, documentation wording, symbols, and
@@ -67,5 +71,41 @@ them again.
 
 Startup preflight is current when invoking `index_repository` in fast mode for
 `F:\codex` as `F-codex` returns status `indexed`, the graph UI reports
-`F-codex` healthy, and `scripts/Test-CodebaseMemoryProjectScope.ps1` proves the
-global cache contains exactly one project: `F-codex` rooted at `F:/codex`.
+`F-codex` healthy, and `scripts/Test-CodebaseMemoryProjectScope.ps1` proves that
+the required default is present and every active cached project is registered
+and bound to its declared root. Optional registered projects may be inactive.
+The same root cannot appear under a second name, including a dated audit name.
+The refusal identifies the conflicting registered project. Confirm consumers
+and the recovery path before any authorized archival action. Recheck the full
+inventory afterward. A filtered sample is only a regression fixture.
+
+Use `F-codex` for repository evidence and `F-codex-gea-current-arch` for
+the current Agent. Resolve `agent/40-runtime/Invoke-GlobalExperienceAgent.ps1`
+from `config/global-experience-agent-registry.json`, `root_agent.entrypoint`.
+`F-codex-gea-memory-lab` is a temporary experiment. `F-codex-gea-runtime-archive`
+is read-only history, and `F-codex-gea-runtime` is retired. Consumer and
+worktree roots follow the same strict registry checks. The scope validator
+can check `-SelectedProject` with `-Purpose Inspect`, `Refresh` or `Runtime`
+without starting anything. Lab results require explicit promotion and
+independent acceptance.
+
+Codebase Memory is also an optimization plane inside the experience/memory
+management lifecycle. It contributes relationship and provenance evidence at
+capture and review, indexes hash-bound projections after authoritative commit,
+supports hybrid retrieval, proposes consolidation from overlap or contradiction,
+traces memory influence during evaluation, and routes verified evolution
+proposals. It never accepts, writes, merges, supersedes, deletes, or promotes an
+authoritative memory directly; those actions remain with the Experience Service
+and their owner, privacy, authority, validation, and rollback gates.
+
+For project delivery, an Agent authority decision precedes MCP retrieval. Once
+project, consumer, subject/SID, purpose, memory/tool capability, and expiry are
+bound, expose only the minimal authorized and relevant relationship-aware subset
+to the project with authoritative IDs/hashes, provenance, freshness, coverage,
+exclusions, and lease evidence; never dump all graph matches. If MCP is
+unavailable, use the slower authoritative local path and mark it
+relationship-degraded. On scoped forget/revoke/expire, suppress the target from
+that scope's delivery, cache, materialized context, and fallback while retaining
+underlying graph paths by default. Delete relationships and information or
+functional units only after a global terminal disposition proves no consumers,
+retention duty, rollback/audit need, or future iteration/optimization value.

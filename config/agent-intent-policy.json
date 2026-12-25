@@ -51,6 +51,203 @@
                              "out_of_domain_below":  0.4,
                              "reasoning_checkpoint":  0.55
                          },
+    "terminology":  {
+                        "source":  "docs/SKILL-TERMINOLOGY.md",
+                        "required_fields":  [
+                                                "surface_form",
+                                                "canonical_term",
+                                                "scope",
+                                                "evidence"
+                                            ],
+                        "normalization_rule":  "preserve user wording, map only supported synonyms, and expose unresolved ambiguity",
+                        "ambiguity_rule":  "LLM, AI, model, provider, and provide remain context-dependent until the route or usage context disambiguates them",
+                        "aliases":  [
+                                        {
+                                            "canonical_term":  "Model Provider",
+                                            "surface_forms":  [
+                                                                  "provider",
+                                                                  "provide",
+                                                                  "供应商",
+                                                                  "服务商",
+                                                                  "模型提供方",
+                                                                  "厂商"
+                                                              ],
+                                            "scope":  "provider/routing/usage source",
+                                            "ambiguity":  "do not infer a model identifier from a provider label"
+                                        },
+                                        {
+                                            "canonical_term":  "Model",
+                                            "surface_forms":  [
+                                                                  "model",
+                                                                  "模型",
+                                                                  "型号"
+                                                              ],
+                                            "scope":  "inference model identifier",
+                                            "ambiguity":  "do not infer a provider from a model label"
+                                        },
+                                        {
+                                            "canonical_term":  "Context-dependent Model Term",
+                                            "surface_forms":  [
+                                                                  "llm",
+                                                                  "大模型",
+                                                                  "ai",
+                                                                  "人工智能"
+                                                              ],
+                                            "scope":  "ambiguous model/provider/combination phrase",
+                                            "ambiguity":  "ask when provider/model separation changes routing or accounting"
+                                        },
+                                        {
+                                            "canonical_term":  "Functional Unit",
+                                            "surface_forms":  [
+                                                                  "功能元",
+                                                                  "functional unit"
+                                                              ],
+                                            "scope":  "executable/observable behavior",
+                                            "ambiguity":  "do not reduce to a filesystem path"
+                                        },
+                                        {
+                                            "canonical_term":  "Information Unit",
+                                            "surface_forms":  [
+                                                                  "信息元",
+                                                                  "information unit"
+                                                              ],
+                                            "scope":  "meaning/evidence/constraint record",
+                                            "ambiguity":  "do not treat the record as executable behavior"
+                                        },
+                                        {
+                                            "canonical_term":  "Recommended Expression",
+                                            "surface_forms":  [
+                                                                  "推荐表达",
+                                                                  "推荐提问",
+                                                                  "正确的术语输入",
+                                                                  "如何用正确的术语输入",
+                                                                  "recommended expression",
+                                                                  "recommended request"
+                                                              ],
+                                            "scope":  "reusable request wording delivered when explicitly requested",
+                                            "ambiguity":  "do not treat a recommended expression as a clarification question or as evidence that the user\u0027s original wording was wrong"
+                                        }
+                                    ],
+                        "strict_distinction_groups":  [
+                                                          "Model Provider vs Model",
+                                                          "Information Unit vs Functional Unit",
+                                                          "Routing vs Execution",
+                                                          "Capability Plan vs Authority Gate",
+                                                          "Verification Evidence vs Graph Evidence",
+                                                          "Cache Hit vs Cache Miss",
+                                                          "Retrospective Review vs Repair",
+                                                          "Recommended Expression vs Intent Clarification Grill-me"
+                                                      ],
+                        "external_evidence":  {
+                                                  "allowed_source_types":  [
+                                                                               "official standard or protocol",
+                                                                               "official provider/model documentation",
+                                                                               "peer-reviewed paper or academic database",
+                                                                               "professional dictionary or terminology database",
+                                                                               "current local contract and executable evidence"
+                                                                           ],
+                                                  "required_metadata":  [
+                                                                            "source_type",
+                                                                            "locator",
+                                                                            "published_or_updated",
+                                                                            "scope",
+                                                                            "canonical_term",
+                                                                            "evidence_status",
+                                                                            "invalidation_condition"
+                                                                        ],
+                                                  "precedence":  "current user meaning \u003e local architecture and executable evidence \u003e applicable official source \u003e peer-reviewed or dictionary source \u003e unverified session or search summary",
+                                                  "classifier_behavior":  "deterministic intent classification does not fetch external sources; owner-routed information gathering may verify them when terminology changes routing, accounting, or acceptance"
+                                              }
+                    },
+    "grill_me":  {
+                     "enabled":  true,
+                     "name":  "Intent Clarification Grill-me",
+                     "max_questions":  3,
+                     "side_effect":  "none",
+                     "trigger":  {
+                                     "when":  [
+                                                  "L3 fallback for an implementation-like request",
+                                                  "confidence below execute_with_review",
+                                                  "unresolved provider/model or target/acceptance ambiguity"
+                                              ],
+                                     "not_when":  [
+                                                      "explicit operation or owner is already sufficient",
+                                                      "local evidence answers the missing field",
+                                                      "the request is read-only and the route is unambiguous"
+                                                  ]
+                                 },
+                     "question_order":  [
+                                            "goal-result",
+                                            "target-and-terms",
+                                            "constraints-and-acceptance"
+                                        ],
+                     "question_contract":  {
+                                               "required_fields":  [
+                                                                       "id",
+                                                                       "purpose",
+                                                                       "question",
+                                                                       "answer_format",
+                                                                       "example_answer",
+                                                                       "required"
+                                                                   ],
+                                               "answer_rule":  "ask only what can change routing, artifact, acceptance, or authority",
+                                               "style":  "short, direct, user-language-first, one question per field",
+                                               "implementation_prompt":  "请按‘目标结果 / 作用对象 / 约束与验收’回答；如涉及 provider 和 model，请分别填写 provider=…、model=…"
+                                           },
+                     "templates":  [
+                                       {
+                                           "id":  "goal-result",
+                                           "purpose":  "确定用户真正想实现的可观察结果",
+                                           "question":  "你希望功能最终完成什么可观察结果？",
+                                           "answer_format":  "一句话结果 + 主要使用者",
+                                           "example_answer":  "让经验 Agent 在复盘时自动生成术语映射和三问以内的澄清提问",
+                                           "required":  true
+                                       },
+                                       {
+                                           "id":  "target-and-terms",
+                                           "purpose":  "确定作用对象以及 provider/model 等术语的准确含义",
+                                           "question":  "功能作用于哪个对象或功能元？你说的 provider、model 或 LLM 分别指什么？",
+                                           "answer_format":  "对象路径或功能名；provider=…；model=…；LLM=provider/model/组合/不确定",
+                                           "example_answer":  "对象=意图识别功能元；provider=host-managed；model=codex；LLM=组合",
+                                           "required":  false
+                                       },
+                                       {
+                                           "id":  "constraints-and-acceptance",
+                                           "purpose":  "确定不可变约束、验收标准与是否需要授权闸门",
+                                           "question":  "有哪些必须保留的约束，以及用什么结果判断已经完成？",
+                                           "answer_format":  "约束清单 + 1 至 3 条可验证验收标准",
+                                           "example_answer":  "不改变权限闸门；低置信请求输出 grill_me；Test-AgentIntentRecognition 通过",
+                                           "required":  false
+                                       }
+                                   ]
+                 },
+    "final_response_guidance": {
+        "enabled": true,
+        "name": "Recommended Expression",
+        "display_label": "推荐表达",
+        "required_in_every_ordinary_final_response": false,
+        "request_patterns": [
+            "(?:^|[。！？.!?]\\s*)(?:请)?(?:给我|给出|提供|写(?:出)?|起草|拟|生成)(?:一[条段份句个]|一套)?\\s*(?:可(?:直接)?复用的?提示词|规范(?:化)?表述|交接(?:措辞|用语|文案)|推荐表达)",
+            "(?:^|[。！？.!?]\\s*)如何用正确的术语输入",
+            "(?:^|[.!?]\\s*)(?:please\\s+)?(?:write|draft|give(?:\\s+me)?|provide|suggest|create)\\s+(?:(?:a|the|one|some)\\s+)?(?:reusable prompt|standardi[sz]ed wording|handoff (?:wording|language)|recommended (?:expression|request))\\b"
+        ],
+        "exact_output_patterns": [
+            "(?:只|仅)(?:需)?(?:用|输出|返回|回复|给出)\\s*(?:纯\\s*)?(?:json\\b|固定模板|逐字|原文|下列(?:字面量|文本))",
+            "(?:逐字|原样)(?:输出|返回|回复|复述)|(?:严格|只|仅)按(?:照)?(?:以下|下面|给定的?)?(?:固定)?模板",
+            "\\b(?:return|output|reply(?:\\s+with)?)\\s+(?:only\\s+|exactly\\s+)(?:raw\\s+)?(?:json\\b|(?:the\\s+)?(?:fixed\\s+)?template\\b|[\"“]|the\\s+(?:literal|text)\\b)",
+            "\\b(?:verbatim|raw json only|json only)\\b"
+        ],
+        "exact_output_exception": "Honor the requested output shape. Include requested wording within it when applicable.",
+        "purpose": "Signal an explicit request for reusable wording so the host can deliver the requested text directly.",
+        "render_contract": {
+            "required_fields": [
+                "surface_form",
+                "canonical_terms"
+            ],
+            "placement": "requested deliverable"
+        },
+        "relationship_to_grill_me": "Clarify only consequential unresolved ambiguity using the existing clarification contract."
+    },
     "l0_rules":  [
                      {
                          "id":  "slash-help",
@@ -76,8 +273,8 @@
                      {
                          "id":  "slash-review",
                          "pattern":  "^/(review|审查|复核)$",
-                         "operation":  "ClassifyIntent",
-                         "intent":  "trigger-deliberation-review",
+                         "operation":  "ReviewAgent",
+                         "intent":  "review-agent",
                          "confidence":  1
                      }
                  ],
@@ -111,7 +308,12 @@
                                           "完整迭代",
                                           "全局迭代",
                                           "完成全局迭代",
-                                          "完整验证"
+                                          "完整验证",
+                                          "进行一次迭代",
+                                          "一次迭代",
+                                          "修复完后进行一次迭代",
+                                          "检查并修复后进行迭代",
+                                          "检查前面提到的问题是否全被修复了，等修复完后进行一次迭代"
                                       ],
                        "keywords":  [
                                         "iteration",
@@ -239,6 +441,27 @@
                                         "结构",
                                         "架构",
                                         "重构"
+                                    ]
+                   },
+                   {
+                       "intent":  "request-agent-relation-evolution",
+                       "operation":  "RequestStructureChange",
+                       "threshold":  0.72,
+                       "utterances":  [
+                                          "agent relation evolution",
+                                          "optimize agent and child agent relationships",
+                                          "share similar errors across agents",
+                                          "shared information and functional units across agents",
+                                          "请帮我优化agent与子agent的关系，确保一些信息元与功能元是共通的，比如说错误反馈机制可以把相似的错误从agent与子agent共享，但同时确保一些基础规则，如子agent模板、从属关系、不同的协作模式等；这个关系不是定死的，同样可以自动演化。"
+                                      ],
+                       "keywords":  [
+                                        "agent",
+                                        "subagent",
+                                        "relationship",
+                                        "affiliation",
+                                        "shared",
+                                        "collaboration mode",
+                                        "evolution"
                                     ]
                    }
                ],

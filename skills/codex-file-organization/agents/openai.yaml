@@ -1,4 +1,4 @@
 interface:
   display_name: "File Organization"
   short_description: "Plan safe, privacy-aware file organization."
-  default_prompt: "Organize this project with a preview-first, privacy-safe file plan."
+  default_prompt: "Create a privacy-aware organization preview for this project; do not move or rename files."

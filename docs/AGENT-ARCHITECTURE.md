@@ -71,7 +71,8 @@ Every runtime response exposes `exit.type`, `exit.status`, `exit.audience`, `exi
 
 ## Required protocols
 
-- Project entry loads authority files, starts the `F-codex` graph UI, and refreshes graph evidence when the MCP tool is callable.
+- Apply the loaded light-entry rule to self-contained questions and single-repository read-only diagnosis without prior state. Use the durable harness for continuity, recovery and required project sessions. Inspect registered paths and current files for bounded skill audits. Use the MCP preflight for structural evidence or explicit refresh.
+- Compare [verified outcomes and context use](CONTEXT-EFFICIENCY.md) separately from automatic resource closeout. An [incomplete package](SKILL-DEPENDENCIES.md) can still have a discoverable entry.
 - Agent loop follows intake, orient, select, act, observe, and settle.
 - Applied `Run` persists the local session, immutable turn snapshot, selected resources, gate decision, operation lifecycle, tool result, pending-write settlement, and save point.
 - Runtime-like changes update future snapshots only; they do not rewrite in-flight proof evidence.
@@ -92,6 +93,8 @@ Every runtime response exposes `exit.type`, `exit.status`, `exit.audience`, `exi
 ## 中文
 
 全局经验系统现在被定义为一个可执行、可恢复、可继续的本地 Agent。它不是把 Skill 目录换个名字，也不是新增一个并行的记忆服务或外部运行时。`codex-self-evolution` 是根 harness；`agent/40-runtime/Invoke-GlobalExperienceAgent.ps1` 是唯一规范入口，支持 `Inspect`、`Verify`、`Run`、`Continue`、`Resume` 和 `Abort`。
+
+普通问答和无需历史的单仓只读诊断可直接遵循已加载的入口规则。接续与恢复使用持久入口。限定目录检查先核对注册表和现行文件，跨模块结构证据或明确刷新请求才走图谱预检。按需比较见[上下文效率](CONTEXT-EFFICIENCY.md)，导入分支另查[缺件表](SKILL-DEPENDENCIES.md)。
 
 `Run StartWork` 用来创建持久工作并检索相关记录；`Continue` 允许另一个已授权调用者或兼容模型宿主从空闲保存点继续；`Resume` 重建工作、记录、下一步、调用者/模型历史和子 Agent 状态；`RouteOwner` 只解析 23 个 specialist Agent 的归属与交接，不执行带门禁的副作用；子 Agent 的委托、完成、汇合和取消都必须有边界、隔离写入面、验收标准和合并验证。
 

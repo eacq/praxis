@@ -30,7 +30,13 @@ Never save resources by skipping required verification, security controls,
 evidence, rollback readiness, or redaction. This subskill selects work; it does
 not authorize external services, provider changes, monitoring, or agents.
 
+For matched context trials only, use `compare_context.py --help` or the [comparison examples](../../../../docs/CONTEXT-EFFICIENCY.md). Count failed attempts and retries. Check lost cases before cost per verified outcome.
+
+For attempts with linked acceptance, use [version 2 task costs](references/task-costs.md). Keep wall time, external wait, retries and corrections separate. Require comparable results in both run orders.
+
 ## Speed as a constrained optimization metric
+
+For repeated calls, check [maintained workflow scripts](../../../../docs/WORKFLOW-REUSE.md). A compact receipt keeps the complete evidence available locally. Group independent local queries in one read. Run `measure_batch.py` with the same inputs in both orders and unpack every answer before crediting a speedup. Use provider records for token counts and leave them unknown when unavailable.
 
 Treat speed as a first-class metric only under a fixed quality floor. The
 primary measure is `time_to_decidable_next_action`; elapsed turn time, model
@@ -77,6 +83,22 @@ read-only or local-reversible changes with a measured baseline, equivalent
 verification, and rollback; all other changes remain candidates or require
 their existing explicit authority.
 
+Use `Invoke-ComprehensiveResourceLedger.ps1` to join the existing timing ledger
+with provider-primary token usage, optional model metadata, process-memory
+snapshots, and file-storage snapshots. The ledger must distinguish measured,
+partial, and not-measured values, and must record cache-hit and cache-miss
+input tokens separately. It must never infer tokens from text or time, and it must not apply
+cleanup, model switching, installation, deletion, publication, or production
+optimization automatically. Use `Test-ComprehensiveResourceLedger.ps1` for the
+deterministic contract check before using the ledger as an optimization input.
+When Codex Desktop rollout telemetry is available, use
+`Get-CodexRolloutTokenUsage.ps1`: it reads only `session_meta`, `turn_context`,
+and `token_count` fields, attributes cumulative counter deltas to the active
+Provider/Model, removes duplicate counter events, and derives cache-miss input
+as total input minus cached input. It never retains prompts, responses, raw
+session content, or credentials. Explicit `-TokenUsagePath` remains the
+precedence path for another Provider's redacted usage export.
+
 ## Adaptive concise communication
 
 Use the installed `caveman` skill as a presentation-layer compression option,
@@ -100,3 +122,43 @@ depend on order, or any situation where compression would obscure scope or
 accountability. Do not rewrite durable memory, source documents, or skills
 merely to reduce tokens unless the user separately authorizes that edit and a
 before/after review proves no semantic loss.
+## Task closeout resource hint
+
+The canonical controller exposes `resource_usage` with the measurement status,
+rendered hint and paths to task-scoped JSON and Markdown. Use the hint directly.
+Read the detailed ledger when a decision requires its records or recommendations.
+Closeout writes the task records and latest snapshots under its output root.
+
+Run `Start-TaskTiming.ps1` at actual task acceptance with a unique TaskId. Pass
+that ID to reuse the recorded instant, or pass the host's real `-TaskStartedAt`.
+Direct hints can use an explicit timing record or a current pointer matched by
+`-TaskId`. Missing provenance leaves task wall clock `not-measured`. A
+controller invocation or an unrelated session cannot supply the task start.
+
+For task-scoped closeout, provide `-RolloutPath` only when the rollout is
+attributable to that task. Missing counters remain unmeasured. If total input
+is known but cached input is absent, preserve the total and mark the cache
+split unmeasured.
+
+An isolated `StateRoot` keeps the default controller receipt local. Explicit
+`ResourceOutputRoot` opts into closeout and stores its timing records there
+unless the caller supplies `TaskTimingRoot`. The isolated controller uses its
+own session evidence and skips shared timing-ledger, memory and storage scans.
+
+Honesty contract:
+- `measured` is reported only for provider-primary token counters and
+  caller-supplied timing; everything else stays `not-measured`.
+- Never infer tokens from text or time; never substitute an operation timer
+  for a missing task start.
+- The hint never retains prompts, responses, raw session content, or
+  credentials.
+- The user-facing report is Chinese and shows only `总时间` and
+  `最大耗时功能元`: total time follows the precedence task wall clock ->
+  agent session wall clock -> functional-unit ledger composite; the max unit
+  is the observed ledger unit with the largest composite duration among the
+  task's mapped units. The JSON keeps the timing layers (agent session,
+  controller, operation, task, host worked, client turn sum) for diagnosis;
+  layers are never summed together.
+- `Test-TaskResourceUsageHint.ps1` verifies the deterministic contract
+  (measured fixture totals, honest not-measured cases, Markdown rendering,
+  and the privacy boundary).

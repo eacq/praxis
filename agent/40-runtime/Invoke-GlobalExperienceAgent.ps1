@@ -5,6 +5,9 @@ param(
     [ValidateSet('Inspect', 'Verify', 'Run', 'Continue', 'Resume', 'Abort')]
     [string]$Mode = 'Verify',
     [string]$OutputPath,
+    [string]$TaskId,
+    [string]$TaskTimingRoot,
+    [string]$ResourceOutputRoot,
     [ValidateSet('Auto', 'ClassifyIntent', 'VerifyAgent', 'DescribeFilesystem', 'ResolveAgentPath', 'DescribeInterfaces', 'EvaluateAccess', 'RetrieveContext', 'StartWork', 'StoreMemory', 'SearchMemory', 'ConsolidateMemory', 'RenderMemorySnapshot', 'RouteOwner', 'DelegateSubagent', 'CompleteSubagent', 'JoinSubagent', 'CancelSubagent', 'CompleteIteration', 'CandidateReport', 'RequestStructureChange', 'ReviewAgent')]
     [string]$Operation = 'Auto',
     [string]$Owner,
@@ -50,14 +53,106 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
-if (-not $OutputPath) { $OutputPath = Join-Path $root '.codex\project\global-experience-agent-last-run.json' }
+$utf8Boundary = Join-Path $root 'scripts\Initialize-CodexUtf8Boundary.ps1'
+if (Test-Path -LiteralPath $utf8Boundary -PathType Leaf) { & $utf8Boundary }
+if (-not $OutputPath) {
+    $canonicalSessionPath = Join-Path $root '.codex\project\agent-sessions'
+    if ($StateRoot -and [IO.Path]::GetFullPath($StateRoot).TrimEnd('\', '/') -ne [IO.Path]::GetFullPath($canonicalSessionPath)) {
+        $OutputPath = Join-Path $StateRoot ('controller-' + [guid]::NewGuid().ToString('N') + '.json')
+    } else {
+        $OutputPath = Join-Path $root '.codex\project\global-experience-agent-last-run.json'
+    }
+}
+
+function Write-ControllerJson([string]$Path, [object]$Value) {
+    $parent = Split-Path -Parent $Path
+    if (-not (Test-Path -LiteralPath $parent -PathType Container)) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
+    [IO.File]::WriteAllText($Path, (($Value | ConvertTo-Json -Depth 30) + [Environment]::NewLine), [Text.UTF8Encoding]::new($false))
+}
 
 if ($Mode -in @('Run', 'Continue', 'Resume', 'Abort')) {
     $runtime = Join-Path $root 'agent\40-runtime\Invoke-GlobalExperienceAgentRuntime.ps1'
     if (-not (Test-Path -LiteralPath $runtime -PathType Leaf)) {
         throw 'Global experience agent runtime is missing.'
     }
-    & $runtime -RepositoryRoot $root -Mode $Mode -Goal $Goal -Operation $Operation -Owner $Owner -SessionId $SessionId -StateRoot $StateRoot -OutputPath $OutputPath -CallerId $CallerId -ModelProvider $ModelProvider -ModelId $ModelId -HostId $HostId -TaskStartedAt $TaskStartedAt -HostWorkedSeconds $HostWorkedSeconds -ClientTimingJson $ClientTimingJson -ExternalElapsedSeconds $ExternalElapsedSeconds -ScreenshotCaptureSeconds $ScreenshotCaptureSeconds -AgentId $AgentId -ChildId $ChildId -Query $Query -FilesystemId $FilesystemId -WriteSurface $WriteSurface -AcceptanceCriteria $AcceptanceCriteria -Verification $Verification -ResultSummary $ResultSummary -ResultEvidence $ResultEvidence -MergeDisposition $MergeDisposition -Steer $Steer -FollowUp $FollowUp -NextTurn $NextTurn -PendingWrite $PendingWrite -Interface $Interface -AuthorityScope $AuthorityScope -AuthorizationEvidence $AuthorizationEvidence -RequestedOperation $RequestedOperation -RequestedSurfaces $RequestedSurfaces -MemoryType $MemoryType -MemoryLayer $MemoryLayer -TtlDays $TtlDays -Priority $Priority -Authority $Authority -Apply:$Apply
+    $taskTimingPath = $null
+    $effectiveTaskStartedAt = $TaskStartedAt
+    $timingStartText = $null
+    $resourceRoot = if ($ResourceOutputRoot) { $ResourceOutputRoot } else { Join-Path $root '.codex\project\resource-management' }
+    $rootFull = [IO.Path]::GetFullPath($root).TrimEnd('\', '/')
+    if ($TaskTimingRoot) {
+        $timingRootFull = [IO.Path]::GetFullPath($TaskTimingRoot).TrimEnd('\', '/')
+        if (-not $timingRootFull.StartsWith($rootFull + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'TaskTimingRoot must be inside RepositoryRoot.' }
+    }
+    $canonicalStateRoot = [IO.Path]::GetFullPath((Join-Path $root '.codex\project\agent-sessions')).TrimEnd('\', '/')
+    $requestedStateRoot = if ($StateRoot) { [IO.Path]::GetFullPath($StateRoot).TrimEnd('\', '/') } else { $canonicalStateRoot }
+    $syntheticSession = [bool]($StateRoot -and $requestedStateRoot -ne $canonicalStateRoot)
+    $resourceCloseoutEnabled = [bool]($Apply -and (-not $syntheticSession -or $ResourceOutputRoot))
+    $hasExplicitTaskId = [bool]$TaskId
+    if ($resourceCloseoutEnabled) {
+        if (-not $TaskId) { $TaskId = 'codex-task-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ') + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8) }
+        $timingScript = Join-Path $root 'skills\codex-self-evolution\subskills\resource-economy\Start-TaskTiming.ps1'
+        $timingRoot = if ($TaskTimingRoot) { $TaskTimingRoot } elseif ($syntheticSession) {
+            Join-Path $resourceRoot 'task-timing'
+        } else { Join-Path $root '.codex\project\runtime-evidence\task-timing' }
+        $timingArgs = @{ ProjectRoot=$root; TaskId=$TaskId; TimingDir=$timingRoot; CurrentPointerPath=(Join-Path $timingRoot 'current.json') }
+        if ($TaskStartedAt -ne [datetime]::MinValue) {
+            $timingArgs['TaskStartedAt'] = $TaskStartedAt
+        } else {
+            $timingArgs['NoWrite'] = $true
+        }
+        if ($hasExplicitTaskId -or $TaskStartedAt -ne [datetime]::MinValue) {
+            $timingRecord = & $timingScript @timingArgs | ConvertFrom-Json
+            if ($timingRecord.status -in @('started', 'already-started')) {
+                $taskTimingPath = [string]$timingRecord.path
+                $timingStartText = [string]$timingRecord.task_started_at
+                $effectiveTaskStartedAt = ([datetime]$timingRecord.task_started_at).ToUniversalTime()
+            }
+        }
+    }
+    # Pass an invariant round-trip string across the child-process boundary. Passing a
+    # DateTime object here can serialize as local wall time and then be converted to UTC
+    # a second time by the runtime, producing an eight-hour error on this host.
+    # The runtime parameter is a DateTime (not DateTimeOffset). Include the host
+    # offset so PowerShell cannot discard the UTC meaning during parameter binding.
+    # The runtime still normalizes the value to UTC before calculating durations.
+    if ($taskTimingPath -and (Test-Path -LiteralPath $taskTimingPath -PathType Leaf)) {
+        $timingRaw = [IO.File]::ReadAllText($taskTimingPath, [Text.UTF8Encoding]::new($false))
+        $timingMatch = [regex]::Match($timingRaw, '"task_started_at"\s*:\s*"([^"]+)"')
+        $runtimeTaskStartedAtText = if ($timingMatch.Success) { $timingMatch.Groups[1].Value } else { $timingStartText }
+    } elseif ($timingStartText) {
+        $runtimeTaskStartedAtText = $timingStartText
+    } elseif ($effectiveTaskStartedAt -ne [datetime]::MinValue) {
+        ([DateTimeOffset]$effectiveTaskStartedAt.ToUniversalTime()).ToString('o')
+    } else {
+        ''
+    }
+    $runtimeText = (& $runtime -RepositoryRoot $root -Mode $Mode -Goal $Goal -Operation $Operation -Owner $Owner -SessionId $SessionId -StateRoot $StateRoot -OutputPath $OutputPath -CallerId $CallerId -ModelProvider $ModelProvider -ModelId $ModelId -HostId $HostId -TaskStartedAt $effectiveTaskStartedAt -TaskStartedAtText $runtimeTaskStartedAtText -HostWorkedSeconds $HostWorkedSeconds -ClientTimingJson $ClientTimingJson -ExternalElapsedSeconds $ExternalElapsedSeconds -ScreenshotCaptureSeconds $ScreenshotCaptureSeconds -AgentId $AgentId -ChildId $ChildId -Query $Query -FilesystemId $FilesystemId -WriteSurface $WriteSurface -AcceptanceCriteria $AcceptanceCriteria -Verification $Verification -ResultSummary $ResultSummary -ResultEvidence $ResultEvidence -MergeDisposition $MergeDisposition -Steer $Steer -FollowUp $FollowUp -NextTurn $NextTurn -PendingWrite $PendingWrite -Interface $Interface -AuthorityScope $AuthorityScope -AuthorizationEvidence $AuthorizationEvidence -RequestedOperation $RequestedOperation -RequestedSurfaces $RequestedSurfaces -MemoryType $MemoryType -MemoryLayer $MemoryLayer -TtlDays $TtlDays -Priority $Priority -Authority $Authority -Apply:$Apply | Out-String).Trim()
+    if (-not $Apply) { $runtimeText; return }
+    $runtimeResult = $runtimeText | ConvertFrom-Json
+    if ($resourceCloseoutEnabled) {
+        $closeoutScript = Join-Path $root 'skills\codex-self-evolution\subskills\resource-economy\Invoke-TaskResourceCloseout.ps1'
+        try {
+            $closeoutCompletedAt = [DateTime]::UtcNow
+            $closeoutArgs = @{ ProjectRoot=$root; TaskId=$TaskId; TaskTimingPath=$taskTimingPath; TaskStartedAt=$effectiveTaskStartedAt; TaskCompletedAt=$closeoutCompletedAt; OutputRoot=$resourceRoot; Apply=$true }
+            if ($runtimeResult.session_id) {
+                $closeoutArgs['AgentStatePath'] = Join-Path $requestedStateRoot "$($runtimeResult.session_id)/state.json"
+            }
+            if ($syntheticSession) {
+                $closeoutArgs['Isolated'] = $true
+                $closeoutArgs['SkipStorageSampling'] = $true
+                $closeoutArgs['SkipProcessSampling'] = $true
+            }
+            $resourceUsage = & $closeoutScript @closeoutArgs | ConvertFrom-Json
+        } catch {
+            $resourceUsage = [ordered]@{ status='failed'; task_id=$TaskId; error=$_.Exception.Message; next_authority_boundary='resource-economy owner' }
+        }
+    } else {
+        $resourceUsage = [ordered]@{ status='not-applicable'; reason='synthetic or isolated Agent fixture; automatic resource closeout is reserved for the canonical task session'; task_id=$null; next_authority_boundary='canonical task entry or explicit ResourceOutputRoot' }
+    }
+    $runtimeResult | Add-Member -Force -NotePropertyName resource_usage -NotePropertyValue $resourceUsage
+    Write-ControllerJson -Path $OutputPath -Value $runtimeResult
+    $runtimeResult | ConvertTo-Json -Depth 30
     return
 }
 
@@ -177,7 +272,7 @@ $events.Add((New-AgentEvent 'act' 'tool_gate_requested' 'specialist owner' 'pref
 })))
 
 $checks = New-Object System.Collections.Generic.List[object]
-if ($Mode -eq 'Verify') {
+if ($Mode -in @('Inspect', 'Verify')) {
     $topologyJson = & (Join-Path $root 'scripts\Test-AgentSystemTopology.ps1') -RepositoryRoot $root
     $topology = $topologyJson | ConvertFrom-Json
     $checks.Add([pscustomobject]@{ name = 'agent-system-topology'; status = $topology.status; detail = $topology })
@@ -193,10 +288,14 @@ if ($Mode -eq 'Verify') {
     $interfacePolicyJson = & (Join-Path $root 'scripts\Test-AgentInterfacePolicy.ps1') -RepositoryRoot $root
     $interfacePolicyCheck = $interfacePolicyJson | ConvertFrom-Json
     $checks.Add([pscustomobject]@{ name = 'agent-interface-policy'; status = $interfacePolicyCheck.status; detail = $interfacePolicyCheck })
+
+    $filesystemJson = & (Join-Path $root 'agent\80-maintenance\Test-AgentFilesystem.ps1') -RepositoryRoot $root
+    $filesystemCheck = $filesystemJson | ConvertFrom-Json
+    $checks.Add([pscustomobject]@{ name = 'agent-filesystem'; status = $filesystemCheck.status; detail = $filesystemCheck })
 }
 $failedChecks = @($checks | Where-Object { $_.status -ne 'passed' })
 if ($failedChecks.Count -gt 0) {
-    throw "Global experience agent verification failed: $((@($failedChecks) | ForEach-Object name) -join ', ')"
+    throw "Global experience agent $Mode checks failed: $((@($failedChecks) | ForEach-Object name) -join ', ')"
 }
 $events.Add((New-AgentEvent 'observe' 'tool_result_recorded' 'verification owner' 'verified' ([ordered]@{
     checks = @($checks.ToArray())

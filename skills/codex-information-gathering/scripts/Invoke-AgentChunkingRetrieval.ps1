@@ -12,7 +12,8 @@ param(
     [int]$TopK = 5,
     [double]$Temperature = 1.0,
     [double]$RefusalThreshold = 0.35,
-    [string]$OutputPath
+    [string]$OutputPath,
+    [string]$VerifySource
 )
 
 $ErrorActionPreference = 'Stop'
@@ -49,7 +50,11 @@ if ($InputPath) { $arguments += @('--input', (Resolve-Path -LiteralPath $InputPa
 if ($ChunksPath) { $arguments += @('--chunks', (Resolve-Path -LiteralPath $ChunksPath).Path) }
 if ($QueriesPath) { $arguments += @('--queries', (Resolve-Path -LiteralPath $QueriesPath).Path) }
 if ($Query) { $arguments += @('--query', $Query) }
+if ($VerifySource) { $arguments += @('--verify-source', (Resolve-Path -LiteralPath $VerifySource).Path) }
 if ($OutputPath) { $arguments += @('--output', $OutputPath) }
 
-$env:PYTHONUTF8 = '1'
-& $python @arguments
+$previousUtf8 = $env:PYTHONUTF8
+try {
+    $env:PYTHONUTF8 = '1'
+    & $python @arguments
+} finally { $env:PYTHONUTF8 = $previousUtf8 }

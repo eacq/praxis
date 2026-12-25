@@ -1,4 +1,4 @@
 interface:
-  display_name: "Codex Project Optimization"
-  short_description: "Improve projects using their logs evidence and history"
-  default_prompt: "Use $codex-project-optimization to handle this task with verified reusable practices."
+  display_name: "Codex Project Lifecycle"
+  short_description: "Initialize and reconcile project lifecycle records"
+  default_prompt: "Use $codex-project-optimization to initialize or reconcile this project lifecycle and flag pending events."

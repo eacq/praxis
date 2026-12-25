@@ -3,46 +3,6 @@
   "audience": "codex",
   "entries": [
     {
-      "id": "Agent Chunking Retrieval System",
-      "name": "Agent Chunking Retrieval System",
-      "path": "30-Knowledge\\Agent Chunking Retrieval System.md",
-      "summary": "Use the Agent chunking-retrieval policy after document parsing and before durable memory or knowledge use; start with a local L1 recursive BM25-lite baseline, measure recall/MRR, calibrate rerank confidence, apply refusal thresholds, and route external rerankers, RAPTOR, GraphRAG, embedding, or ontology paths through owner gates.",
-      "source": "LesterYu0/feynman-build-workshop episodes 04 chunking-retrieval and 05 rerank-calibration",
-      "verified": false
-    },
-    {
-      "id": "Agent Document Parse Pipeline",
-      "name": "Agent Document Parse Pipeline",
-      "path": "30-Knowledge\\Agent Document Parse Pipeline.md",
-      "summary": "Route Agent document intake through codex-office-cli's seven-layer Document/Chunk parse pipeline; require parser strategy and content, structure, performance, and robustness validation before storing parsed content in Agent memory or knowledge.",
-      "source": "LesterYu0/feynman-build-workshop episode 03 doc-parse-pipeline",
-      "verified": false
-    },
-    {
-      "id": "Agent Loop System",
-      "name": "Agent Loop System",
-      "path": "30-Knowledge\\Agent Loop System.md",
-      "summary": "Treat feynman-build-workshop episode 06 as the Global Experience Agent control-plane contract: bounded Plan-Act-Observe-Reflect-Settle loop, explicit error observations, context budget, multi-condition termination, tracing, and owner-gated tool execution.",
-      "source": "LesterYu0/feynman-build-workshop episode 06 agent-loop",
-      "verified": false
-    },
-    {
-      "id": "Agent Skill Invocation Governance",
-      "name": "Agent Skill Invocation Governance",
-      "path": "30-Knowledge\\Agent Skill Invocation Governance.md",
-      "summary": "Treat mattpocock/skills as a method source for predictable skill invocation: separate human-only orchestration from model-reachable discipline, keep model-visible descriptions trigger-focused, use checkable completion criteria, and bind implementation work to red-capable loops, tracer-bullet slices, and two-axis review.",
-      "source": "mattpocock/skills",
-      "verified": false
-    },
-    {
-      "id": "Minimal Agent Architecture Template",
-      "name": "Minimal Agent Architecture Template",
-      "path": "30-Knowledge\\Minimal Agent Architecture Template.md",
-      "summary": "Use config/minimal-agent-template.json plus New-MinimalAgentPlan.ps1 to design bounded child Agents from the Global Experience Agent without adding a second controller or expanding authority.",
-      "source": null,
-      "verified": false
-    },
-    {
       "id": "agency-agents-specialist-design-method",
       "name": "Agency Agents Specialist Design Method",
       "path": "30-Knowledge\\Agency Agents Specialist Design Method.md",
@@ -59,6 +19,30 @@
       "verified": true
     },
     {
+      "id": "concept-agent-chunking-retrieval-system",
+      "name": "Agent Chunking Retrieval System",
+      "path": "30-Knowledge\\Agent Chunking Retrieval System.md",
+      "summary": "Use the Agent chunking-retrieval policy after document parsing and before durable memory or knowledge use; start with a local L1 recursive BM25-lite baseline, measure recall/MRR, calibrate rerank confidence, apply refusal thresholds, and route external rerankers, RAPTOR, GraphRAG, embedding, or ontology paths through owner gates.",
+      "source": "LesterYu0/feynman-build-workshop episodes 04 chunking-retrieval and 05 rerank-calibration",
+      "verified": true
+    },
+    {
+      "id": "concept-agent-document-parse-pipeline",
+      "name": "Agent Document Parse Pipeline",
+      "path": "30-Knowledge\\Agent Document Parse Pipeline.md",
+      "summary": "Route Agent document intake through codex-office-cli's seven-layer Document/Chunk parse pipeline; require parser strategy and content, structure, performance, and robustness validation before storing parsed content in Agent memory or knowledge.",
+      "source": "LesterYu0/feynman-build-workshop episode 03 doc-parse-pipeline",
+      "verified": true
+    },
+    {
+      "id": "concept-agent-loop-system",
+      "name": "Agent Loop System",
+      "path": "30-Knowledge\\Agent Loop System.md",
+      "summary": "Treat feynman-build-workshop episode 06 as the Global Experience Agent control-plane contract: bounded Plan-Act-Observe-Reflect-Settle loop, explicit error observations, context budget, multi-condition termination, tracing, and owner-gated tool execution.",
+      "source": "LesterYu0/feynman-build-workshop episode 06 agent-loop",
+      "verified": true
+    },
+    {
       "id": "concept-agent-memory-system",
       "name": "Agent Memory System",
       "path": "30-Knowledge\\Agent Memory System.md",
@@ -67,11 +51,32 @@
       "verified": true
     },
     {
+      "id": "concept-agent-relationship-evolution",
+      "name": "Agent Relationship Evolution",
+      "path": "30-Knowledge\\Agent Relationship Evolution.md",
+      "summary": "Use the Agent Relationship Graph and a current Agent Relation Snapshot to share redacted evidence and owner-routed functions across root, specialist, concept, and child Agents without transferring ownership or expanding authority.",
+      "source": [
+        "config/agent-relation-evolution-policy.json",
+        "config/global-experience-agent-registry.json",
+        "agent/40-runtime/Get-AgentRelationSnapshot.ps1",
+        "agent/80-maintenance/Sync-AgentRelationEvolution.ps1"
+      ],
+      "verified": true
+    },
+    {
       "id": "concept-agent-skill-evolution-optimization",
       "name": "Agent Skill Evolution Optimization",
       "path": "30-Knowledge\\Agent Skill Evolution Optimization.md",
       "summary": "Evolve one owner-internal skill candidate at a time through harvest, mine, compose, propose, score, gate, validate, adopt-or-revert, and consolidate; use book lenses as guarded review models rather than automatic authority.",
       "source": "user-provided private book shelf plus darwin-skill and SkillOpt method sources",
+      "verified": true
+    },
+    {
+      "id": "concept-agent-skill-invocation-governance",
+      "name": "Agent Skill Invocation Governance",
+      "path": "30-Knowledge\\Agent Skill Invocation Governance.md",
+      "summary": "Treat mattpocock/skills as a method source for predictable skill invocation: separate human-only orchestration from model-reachable discipline, keep model-visible descriptions trigger-focused, use checkable completion criteria, and bind implementation work to red-capable loops, tracer-bullet slices, and two-axis review.",
+      "source": "mattpocock/skills",
       "verified": true
     },
     {
@@ -99,6 +104,56 @@
       "verified": true
     },
     {
+      "id": "concept-deepseek-harness-minimal-mode",
+      "name": "DeepSeek Harness Minimal Mode",
+      "path": "30-Knowledge\\DeepSeek Harness Minimal Mode.md",
+      "summary": "Extract DeepSeek Harness minimal-preset principles (smallest always-on surface, everything-as-plugin, on-demand composition, tool-schema minimization) and synthesize them with the existing Global Experience Agent mechanisms (minimal-agent-template, four-layer ClassifyIntent funnel, resource-economy, RouteOwner lazy resolution, registry-first on-demand Codebase Memory); do not copy the two-tool preset verbatim.",
+      "source": [
+        ".codex/project/plans/gea-minimal-mode-optimization-20260815.md",
+        "config/gea-minimal-mode-contract.json",
+        "config/minimal-agent-template.json",
+        "config/agent-intent-policy.json",
+        "config/agent-codebase-memory-policy.json",
+        "config/agent-structural-optimization-policy.json",
+        "skills/codex-self-evolution/subskills/resource-economy/SKILL.md",
+        "https://github.com/deepseek-ai/deepseek-harness"
+      ],
+      "verified": true
+    },
+    {
+      "id": "concept-deepseek-harness-modes-synthesis",
+      "name": "DeepSeek Harness Modes Synthesis",
+      "path": "30-Knowledge\\DeepSeek Harness Modes Synthesis.md",
+      "summary": "Synthesize the DeepSeek Harness Standard, PTC, and Creator presets with existing Global Experience Agent mechanisms: Standard as an explicit full-specialist-graph escalation, PTC as a bounded typed-operation composition, and Creator as runtime inspection plus in-memory sandbox experiments gated by architecture and terminology admission; do not copy the presets verbatim.",
+      "source": [
+        ".codex/project/plans/gea-minimal-mode-optimization-20260815.md",
+        "config/gea-standard-mode-contract.json",
+        "config/gea-composed-operation-contract.json",
+        "config/gea-runtime-composition-contract.json",
+        "agent/40-runtime/Get-AgentHarnessState.ps1",
+        "agent/40-runtime/Invoke-GlobalExperienceAgent.ps1",
+        "skills/codex-workflow-design/scripts/New-ScriptAutomationCandidate.ps1",
+        "skills/codex-experience-capture/scripts/New-MinimalAgentPlan.ps1",
+        "skills/codex-architecture-iteration/scripts/Invoke-AgentTerminologyAdmissionGate.ps1",
+        "skills/codex-experience-capture/subskills/skill-evolution-optimization/SKILL.md",
+        "https://github.com/deepseek-ai/deepseek-harness"
+      ],
+      "verified": true
+    },
+    {
+      "id": "concept-deepseek-schema-fix-proxy",
+      "name": "DeepSeek Schema-Fix Proxy",
+      "path": "30-Knowledge\\DeepSeek Schema-Fix Proxy.md",
+      "summary": "Use the model-aware schema-fix proxy when providers reject function tool schemas lacking root type:object; recognize provider and model, select a routing rule, apply that rule's patches, forward upstream, and never log the bearer token.",
+      "source": [
+        "skills/codex-credential-management/subskills/provider-transport-proxy/SKILL.md",
+        "skills/codex-credential-management/subskills/provider-transport-proxy/references/provider-transport-proxy-reference.md",
+        "skills/codex-credential-management/subskills/provider-transport-proxy/scripts/deepseek_schema_proxy.py",
+        "skills/codex-credential-management/subskills/provider-transport-proxy/scripts/routing.json"
+      ],
+      "verified": true
+    },
+    {
       "id": "concept-experience-error-feedback",
       "name": "Experience System Error Feedback",
       "path": "30-Knowledge\\Experience System Error Feedback.md",
@@ -118,16 +173,30 @@
       "id": "concept-experience-knowledge-subskill-refinement",
       "name": "Experience Knowledge Subskill Refinement",
       "path": "30-Knowledge\\Experience Knowledge Subskill Refinement.md",
-      "summary": "Refine the experience and knowledge system by keeping parent skills as routing surfaces and moving long verified mode contracts into owner-internal subskills when ownership and safety boundaries do not change.",
+      "summary": "Keep acceptance, feedback, workflow evidence and knowledge publication distinct. Classify one work item once and retain its evidence across handoffs.",
       "source": "codex-experience-knowledge-refinement-2026-07-18",
+      "verified": true
+    },
+    {
+      "id": "concept-github-readme-presentation-network-learning",
+      "name": "GitHub README Presentation Network Learning",
+      "path": "30-Knowledge\\GitHub README Presentation Network Learning.md",
+      "summary": "Use source-grounded README audit, whole-document, and asset-only routes with preview and publication evidence under the existing task-execution owner; treat imported presentation methods as bounded internal workflows, not autonomous runtimes.",
+      "source": "oil-oil-beautify-github-readme and rzashakeri-beautify-github-profile",
       "verified": true
     },
     {
       "id": "concept-global-experience-system",
       "name": "Global Experience System",
       "path": "30-Knowledge\\Global Experience System.md",
-      "summary": "Treat the global experience system as the executable Global Experience Agent. Experience capture, knowledge, memory, error feedback, MCP graph evidence, Git, release, and owner routing are registered Agent capabilities or gates under one root harness, not parallel entrypoints.",
-      "source": "codex-global-experience-agent-refinement-2026-07-22",
+      "summary": "Start from the task and acceptance evidence. Open only the responsible workflow, keep one current decision per source and preserve recovery, authority and the user’s right to override.",
+      "source": [
+        "codex-global-experience-agent-refinement-2026-07-22",
+        "config/agent-system.json",
+        "config/agent-iteration-contract.json",
+        "config/candidate-processing-policy.json",
+        "skills/codex-self-evolution/SKILL.md"
+      ],
       "verified": true
     },
     {
@@ -163,11 +232,27 @@
       "verified": true
     },
     {
+      "id": "concept-local-experience-iteration-reconciliation",
+      "name": "Local Experience Reconciliation",
+      "path": "30-Knowledge\\Local Experience Iteration Workflow.md",
+      "summary": "Separate project candidates, historical records, derived data and verified lessons. One title, session or mirror alone cannot justify promotion.",
+      "source": "codex-experience-capture-local-experience-iteration",
+      "verified": true
+    },
+    {
       "id": "concept-locked-template-docx-package-invariants",
       "name": "Locked Template DOCX Package Invariants",
       "path": "30-Knowledge\\Locked Template DOCX Package Invariants.md",
       "summary": "For a locked-template DOCX, snapshot critical package parts and media, patch the smallest known surface, compare intentional XML changes semantically, and accept only after both hard structural checks and rendered-page review pass.",
       "source": "codex-exact-word-layout;verified locked-template Word repairs",
+      "verified": true
+    },
+    {
+      "id": "concept-loopx-control-plane",
+      "name": "LoopX Control Plane",
+      "path": "30-Knowledge\\LoopX Control Plane.md",
+      "summary": "Use LoopX as an optional bounded control-plane method under the existing Global Experience Agent; preserve one global controller, explicit owner leases, restartable turns, quotas, and save-point recovery without installing a second runtime controller.",
+      "source": "loopx-upstream-20260806",
       "verified": true
     },
     {
@@ -187,10 +272,25 @@
       "verified": false
     },
     {
+      "id": "concept-minimal-agent-architecture-template",
+      "name": "Minimal Agent Architecture Template",
+      "path": "30-Knowledge\\Minimal Agent Architecture Template.md",
+      "summary": "Use config/minimal-agent-template.json plus New-MinimalAgentPlan.ps1 to design bounded child Agents from the Global Experience Agent without adding a second controller or expanding authority.",
+      "source": [
+        "config/minimal-agent-template.json",
+        "skills/codex-experience-capture/scripts/New-MinimalAgentPlan.ps1",
+        "config/agent-structural-optimization-policy.json",
+        "config/agent-relation-evolution-policy.json",
+        "config/global-experience-agent-registry.json",
+        "agent/20-agents/children/template/agent.json"
+      ],
+      "verified": true
+    },
+    {
       "id": "concept-mother-skill-refinement",
       "name": "Mother Skill Refinement",
       "path": "30-Knowledge\\Mother Skill Refinement.md",
-      "summary": "Refine a broad mother skill by keeping its parent SKILL.md as the discovery and routing surface while moving long gates, recovery flows, release commands, and specialized mode contracts into owner-internal subskills.",
+      "summary": "For a long controller, separate running a complete iteration from authorizing publication. Verify each route and recovery condition independently.",
       "source": "codex-parent-skill-refinement-2026-07-18",
       "verified": true
     },
@@ -235,10 +335,18 @@
       "verified": true
     },
     {
+      "id": "concept-reverse-skill-collaboration-control-plane",
+      "name": "Reverse Skill Collaboration Control Plane",
+      "path": "30-Knowledge\\Reverse Skill Collaboration Control Plane.md",
+      "summary": "Adapt reverse-skill collaboration discipline as bounded role, evidence-chain, timeline, recovery, and supply-chain review practices without granting network authority or installing an external runtime.",
+      "source": "https://github.com/zhaoxuya520/reverse-skill",
+      "verified": true
+    },
+    {
       "id": "concept-subskill-packaging-boundary",
       "name": "Subskill Packaging Boundary",
       "path": "30-Knowledge\\Subskill Packaging Boundary.md",
-      "summary": "Use subskill-style packaging inside an existing owner when a capability needs its own contract or tests but does not justify a new top-level skill; promote it only after independent evidence shows a separate owner boundary.",
+      "summary": "Use the existing parent when the task, maintained evidence and authority are shared. Keep one procedure per mode. See the packaging contract for promotion and compatibility tests.",
       "source": "codex-skill-packaging-iteration-2026-07-18",
       "verified": true
     },
@@ -379,6 +487,14 @@
       "verified": true
     },
     {
+      "id": "workflow-career-planning-agent",
+      "name": "Career Planning Agent Workflow",
+      "path": "30-Knowledge\\Career Planning Agent Workflow.md",
+      "summary": "Route career-planning work through the bounded career child Agent under the current Global Experience Agent, preserving source privacy, demand-specific evidence, validation, and parent return boundaries.",
+      "source": "santifer/career-ops",
+      "verified": true
+    },
+    {
       "id": "workflow-codebase-graph-evidence",
       "name": "Codebase Graph Evidence Workflow",
       "path": "20-Workflows\\Codebase Graph Evidence Workflow.md",
@@ -406,8 +522,12 @@
       "id": "workflow-global-iteration-candidate-report",
       "name": "Global Iteration Candidate Report",
       "path": "30-Knowledge\\Global Iteration Candidate Report.md",
-      "summary": "After a completed global iteration, generate an advisory candidate report so the user can make explicit promotion, test, retirement, or external-authority decisions.",
-      "source": "local-global-experience-system-refinement-2026-07-18",
+      "summary": "Use one evidence assessment across candidate views. Apply current local authorization once, preserve originals and require separate authority for formal promotion.",
+      "source": [
+        "local-global-experience-system-refinement-2026-07-18",
+        "config/candidate-processing-policy.json",
+        "skills/codex-experience-capture/scripts/Get-WorkflowCandidateEvidence.ps1"
+      ],
       "verified": true
     },
     {
@@ -432,6 +552,22 @@
       "path": "20-Workflows\\Mind Map Knowledge Workflow.md",
       "summary": "Keep Markdown and typed links canonical; use MindMaster, Mermaid, and exported images only as reproducible derived views.",
       "source": "user-request-2026-07-14",
+      "verified": true
+    },
+    {
+      "id": "workflow-nature-scientific-figure",
+      "name": "Nature Scientific Figure Workflow",
+      "path": "30-Knowledge\\Nature Scientific Figure Workflow.md",
+      "summary": "Route scientific-figure work through claim-first panel logic, evidence traceability, source integrity, deterministic export, and figure QA inside the existing image-workflow owner rather than creating a new top-level runtime.",
+      "source": "Yuan1z0825/nature-skills nature-figure",
+      "verified": true
+    },
+    {
+      "id": "workflow-ppt-master-deck-factory",
+      "name": "PPT Master Deck Factory Workflow",
+      "path": "30-Knowledge\\PPT Master Deck Factory Workflow.md",
+      "summary": "Route presentation requests through the existing Office owner and PPT child-agent contract; preserve source evidence, template choice, visual QA, parent-child delegation, and publication gates without installing an upstream runtime.",
+      "source": "hugohe3/ppt-master",
       "verified": true
     },
     {

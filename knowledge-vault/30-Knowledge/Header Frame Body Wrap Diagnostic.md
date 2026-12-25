@@ -1,6 +1,7 @@
 ---
 id: concept-header-frame-body-wrap-diagnostic
 type: concept
+status: guarded
 
 promotion_authority: user-candidate-processing-20260718
 promotion_status: guarded
@@ -8,6 +9,7 @@ source: XLW1 verified error-feedback repair 2026-07-16;codex-exact-word-layout
 verified: false
 learning_audience: codex
 codex_learning: When a locked-template DOCX has a persistent staircase-shaped page-top body exclusion, inspect empty wrapping frames in the active header parts before changing body indentation; treat any repair coordinate as project-local until independently reproduced.
+owner: codex-exact-word-layout
 ---
 
 # Header Frame Body Wrap Diagnostic

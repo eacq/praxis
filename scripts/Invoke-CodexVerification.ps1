@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$RepositoryRoot = (Get-Location).Path,
     [ValidateSet('Auto','Fast','Balanced','Full')]
@@ -14,6 +14,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
+& (Join-Path $root 'scripts\Initialize-CodexUtf8Boundary.ps1')
 . (Join-Path $root 'scripts\CodexTimingFunctions.ps1')
 $controllerStartedAt = [DateTime]::UtcNow
 $resourcePolicy = Get-Content -LiteralPath (Join-Path $root 'config\loopx-resource-policy.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -53,38 +54,51 @@ if ($Mode -eq 'Auto') {
 Invoke-TimedCheck 'codebase-memory-ui-preflight' {
     $starter = Join-Path $root 'scripts\Start-CodebaseMemoryGraphUi.ps1'
     if (-not (Test-Path -LiteralPath $starter)) { throw 'Codebase Memory graph UI starter is missing.' }
-    & $starter -RepositoryRoot $root -ProjectName 'F-codex' -Port 9749 | ConvertFrom-Json | Out-Null
+    # An isolated validation checkout shares the original runtime. Never index a fixture as F-codex.
+    $graphRoot = if ($env:CODEX_VALIDATION_RUNTIME_ROOT) {
+        (Resolve-Path -LiteralPath $env:CODEX_VALIDATION_RUNTIME_ROOT).Path
+    } else { $root }
+    $graphPolicy = Get-Content -LiteralPath (Join-Path $root 'config/agent-codebase-memory-policy.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $null = & (Join-Path $root 'scripts/Get-CodebaseMemoryProjectBinding.ps1') -Policy $graphPolicy -Name 'F-codex' -Purpose Refresh -IndexRoot $graphRoot
+    & $starter -RepositoryRoot $graphRoot -IndexRoot $graphRoot -ProjectName 'F-codex' -Port 9749 | ConvertFrom-Json | Out-Null
 }
 
 if ($effectiveMode -in @('Fast','Balanced')) {
     if ($paths.Count -eq 0) { throw 'Fast verification requires changed paths or a non-clean worktree.' }
+    Invoke-TimedCheck 'changed-path-encoding-preflight' {
+        & (Join-Path $root 'scripts\Test-RepositoryTextEncoding.ps1') -RepositoryRoot $root -ChangedPath $paths -RecordErrorFeedback | Out-Null
+    }
+    . (Join-Path $root 'scripts/Assert-CodexSourceSyntax.ps1')
     Invoke-TimedCheck 'changed-script-syntax' {
+        $pythonPaths = [Collections.Generic.List[string]]::new()
         foreach ($relative in $paths) {
             $fullPath = [IO.Path]::GetFullPath((Join-Path $root $relative))
             if (-not $fullPath.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $fullPath -PathType Leaf)) { continue }
-            switch -Regex ($relative) {
-                '\.ps1$' {
-                    $tokens = $null; $errors = $null
-                    [void][System.Management.Automation.Language.Parser]::ParseFile($fullPath, [ref]$tokens, [ref]$errors)
-                    if ($errors) { throw "PowerShell syntax errors in ${relative}: $($errors | Out-String)" }
-                }
-                '\.mjs$' {
-                    & node --check $fullPath
-                    if ($LASTEXITCODE -ne 0) { throw "Node syntax errors in $relative." }
-                }
-                '\.json$' { Get-Content -LiteralPath $fullPath -Raw -Encoding UTF8 | ConvertFrom-Json | Out-Null }
+            if ($relative -like '*.py') { $pythonPaths.Add($relative); continue }
+            Assert-CodexSourceSyntax $fullPath $relative
+        }
+        $compiled = Get-CodexPythonSourceReview $root $pythonPaths.ToArray()
+        foreach ($relative in $pythonPaths) {
+            $item = $compiled[$relative]
+            if ($item.syntax.status -ne 'passed') {
+                throw "Python syntax errors in $relative. $($item.syntax.errors | ConvertTo-Json -Compress)"
             }
         }
     }
     if ($effectiveMode -eq 'Balanced') {
         Invoke-TimedCheck 'balanced-encoding-and-interface-checks' {
-            & (Join-Path $root 'scripts\Test-RepositoryTextEncoding.ps1') -RepositoryRoot $root | Out-Null
+            & (Join-Path $root 'scripts\Test-RepositoryTextEncoding.ps1') -RepositoryRoot $root -RecordErrorFeedback | Out-Null
             if ($LASTEXITCODE -ne 0) { throw 'Balanced encoding check failed.' }
-            & (Join-Path $root 'scripts\validate-global-install.ps1') | Out-Null
-            if ($LASTEXITCODE -ne 0) { throw 'Balanced global interface validation failed.' }
+            $isolationRoot = if ($env:CODEX_VALIDATION_RUNTIME_ROOT) { [IO.Path]::GetFullPath($env:CODEX_VALIDATION_RUNTIME_ROOT).TrimEnd('\') } else { '' }
+            $currentRoot = [IO.Path]::GetFullPath($root).TrimEnd('\')
+            $isIsolatedSandbox = ($isolationRoot -ne '' -and $isolationRoot -ne $currentRoot)
+            if (-not $isIsolatedSandbox) {
+                & (Join-Path $root 'scripts\validate-global-install.ps1') | Out-Host | Out-Null
+                if ($LASTEXITCODE -ne 0) { throw 'Balanced global interface validation failed.' }
+            }
         }
         Invoke-TimedCheck 'diff-whitespace-check' {
-            & git -C $root diff --check
+            & git -C $root -c core.whitespace=cr-at-eol diff --check -- . ':(exclude)skills/**/imported-codex-home/**'
             if ($LASTEXITCODE -ne 0) { throw 'Git whitespace check failed.' }
         }
     }
@@ -96,15 +110,15 @@ if ($effectiveMode -in @('Fast','Balanced')) {
     }
 } else {
     Invoke-TimedCheck 'repository-validation' {
-        & (Join-Path $root 'scripts\validate.ps1')
+        & (Join-Path $root 'scripts\validate.ps1') | Out-Host
         if ($LASTEXITCODE -ne 0) { throw 'Repository validation failed.' }
     }
     Invoke-TimedCheck 'global-interface-validation' {
-        & (Join-Path $root 'scripts\validate-global-install.ps1')
+        & (Join-Path $root 'scripts\validate-global-install.ps1') | Out-Host
         if ($LASTEXITCODE -ne 0) { throw 'Global interface validation failed.' }
     }
     Invoke-TimedCheck 'diff-whitespace-check' {
-        & git -C $root diff --check
+        & git -C $root -c core.whitespace=cr-at-eol diff --check -- . ':(exclude)skills/**/imported-codex-home/**'
         if ($LASTEXITCODE -ne 0) { throw 'Git whitespace check failed.' }
     }
 }

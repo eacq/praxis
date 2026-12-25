@@ -8,7 +8,14 @@ For small or carefully-styled diagrams, keep hand-placing — auto-layout trades
 
 ## Dependency
 
-Requires Graphviz `dot` on PATH:
+Requires Graphviz `dot` on the conversion process PATH. On Windows with
+the managed project, run the image-workflow resolver
+`scripts/Resolve-DrawioRuntime.ps1 -RequireGraphviz` first. If it returns a managed
+Graphviz executable, use its directory for this conversion process only; do
+not change the global PATH. If no local runtime resolves, hand-place the
+diagram or obtain approval before installing Graphviz.
+
+Standalone dependency examples (only when an install is approved):
 
 ```bash
 # macOS

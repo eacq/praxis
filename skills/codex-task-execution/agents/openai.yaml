@@ -1,4 +1,4 @@
 interface:
   display_name: "Codex Task Execution"
   short_description: "Execute scoped tasks through proportional verification"
-  default_prompt: "Use $codex-task-execution to handle this task with verified reusable practices."
+  default_prompt: "Use $codex-task-execution for the scoped change, run the smallest check that proves it, and report anything not verified."

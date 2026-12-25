@@ -34,9 +34,20 @@ Codex Knowledge System
 			-> Integrated Experience Feedback Loop
 			-> Knowledge System Module
 			-> Verified Experience Promotion
+		DeepSeek Harness Minimal Mode [Codex]
+			-> DeepSeek Schema-Fix Proxy
+			-> Global Experience System
+			-> LoopX Control Plane
+			-> Minimal Agent Architecture Template
+		DeepSeek Harness Modes Synthesis [Codex]
+			-> DeepSeek Harness Minimal Mode
+			-> Global Experience System
+			-> LoopX Control Plane
+			-> Minimal Agent Architecture Template
 		Experience Knowledge Subskill Refinement [Codex]
 			-> Experience and Knowledge Architecture
 			-> Global Experience System
+			-> Global Iteration Candidate Report
 			-> Integrated Experience Feedback Loop
 			-> Knowledge System Module
 			-> Subskill Packaging Boundary
@@ -52,18 +63,22 @@ Codex Knowledge System
 			-> Learning Audience Boundary
 			-> Mind Map Knowledge Workflow
 			-> Verified Experience Promotion
+		GitHub README Presentation Network Learning [Codex]
 		Global Experience System [Codex]
 			-> Agent Intent Recognition System
 			-> Agent Loop System
 			-> Agent Memory System
+			-> Agent Relationship Evolution
 			-> Experience Knowledge Subskill Refinement
 			-> Experience System Error Feedback
 			-> Experience and Knowledge Architecture
 			-> Global Iteration Candidate Report
 			-> Information and Functional Unit Principle
 			-> Local Experience Iteration Workflow
+			-> Local Experience Reconciliation
 			-> Minimal Agent Architecture Template
 			-> Pi Agent Harness Network Learning
+			-> Subskill Packaging Boundary
 			-> Top-Level Owner Governance
 			-> Visual Format Selection
 		Header Frame Body Wrap Diagnostic [Codex]
@@ -87,11 +102,18 @@ Codex Knowledge System
 			-> Knowledge System Module
 			-> Pi Agent Harness Network Learning
 			-> Verified Experience Promotion
+		Local Experience Reconciliation [Codex]
+			-> Agent Memory System
+			-> Global Experience System
+			-> Local Experience Iteration Workflow
+			-> Project Knowledge Boundary
+			-> Verified Experience Promotion
 		Locked Template DOCX Package Invariants [Codex]
 			-> Exact Word Layout Module
 			-> Exact Word Layout Workflow
 			-> Header Frame Body Wrap Diagnostic
 			-> Verified Experience Promotion
+		LoopX Control Plane [Codex]
 		Matt Pocock Skills Method System Relearning [Codex]
 			-> Codebase Graph Evidence Workflow
 			-> Experience System Error Feedback
@@ -139,11 +161,16 @@ Codex Knowledge System
 			-> Literature Discovery Workflow
 			-> Scientific Figure Workflow
 			-> Zotero Reference Workflow
+		Reverse Skill Collaboration Control Plane [Codex]
 		Subskill Packaging Boundary [Codex]
+			-> Experience Knowledge Subskill Refinement
 			-> Experience and Knowledge Architecture
 			-> Knowledge System Module
+			-> Mother Skill Refinement
+			-> Top-Level Owner Governance
 			-> Verified Experience Promotion
 		Verified Experience Promotion
+			-> Global Iteration Candidate Report
 			-> Knowledge System Module
 			-> Project Knowledge Boundary
 		XLW1 JME Formatting Guardrails [Codex]
@@ -163,6 +190,9 @@ Codex Knowledge System
 			-> XLW1 API Conversation Evidence
 			-> XLW1 Manuscript Knowledge Map
 			-> XLW1 Manuscript Refinement Workflow
+	functional-unit
+		DeepSeek Schema-Fix Proxy [Codex]
+			-> Provider Capability Boundary
 	index
 		Home
 			-> Academic Writing and Citation Workflow
@@ -192,17 +222,25 @@ Codex Knowledge System
 			-> Knowledge System Module
 	information-unit
 		Agent Chunking Retrieval System [Codex]
+		Agent Collaboration Workspace
 		Agent Document Parse Pipeline [Codex]
 		Agent Loop System [Codex]
+		Agent Relationship Evolution [Codex]
+			-> Agent Skill Evolution Optimization
+			-> Experience System Error Feedback
+			-> Global Experience System
+			-> Minimal Agent Architecture Template
 		Agent Skill Invocation Governance [Codex]
 			-> Agent Loop System
 			-> Global Experience System
 			-> Information and Functional Unit Principle
 			-> Learning Governance
+			-> Subskill Packaging Boundary
 		Cherry Studio Capability Routing and Durable Workflow Learning [Codex]
 		Minimal Agent Architecture Template [Codex]
 			-> Agent Loop System
 			-> Agent Memory System
+			-> Agent Relationship Evolution
 			-> Agent Skill Invocation Governance
 			-> Global Experience System
 	knowledge
@@ -259,18 +297,6 @@ Codex Knowledge System
 		Figure Optimization Subskill [Codex]
 			-> Image Workflow Module
 			-> Scientific Figure Workflow
-	untyped
-		Career Planning Agent Workflow
-		GitHub README Presentation Network Learning
-		Global Experience System
-		Knowledge System Module
-		Knowledge System Module
-		Learning Audience Boundary
-		Local Experience Iteration Workflow
-		LoopX Control Plane
-		Nature Scientific Figure Workflow
-		PPT Master Deck Factory Workflow
-		Reverse Skill Collaboration Control Plane
 	workflow
 		2026-08-06 全书架重新学习记录 [Codex]
 			-> Agent Memory System
@@ -289,6 +315,7 @@ Codex Knowledge System
 			-> Paper Reading and Evidence Workflow
 			-> Scientific Figure Workflow
 			-> Zotero Reference Workflow
+		Career Planning Agent Workflow [Codex]
 		Codebase Graph Evidence Workflow [Codex]
 			-> Codebase Memory MCP
 			-> Experience and Knowledge Architecture
@@ -325,11 +352,15 @@ Codex Knowledge System
 		Local Experience Iteration Workflow [Codex]
 			-> Experience and Knowledge Architecture
 			-> Integrated Experience Feedback Loop
+			-> Local Experience Reconciliation
+			-> Verified Experience Promotion
 		Mind Map Knowledge Workflow [Codex]
 			-> Image Hosting and Cleanup Workflow
 			-> Image Workflow Module
 			-> Knowledge System Module
 			-> Verified Experience Promotion
+		Nature Scientific Figure Workflow [Codex]
+		PPT Master Deck Factory Workflow [Codex]
 		Paper Reading and Evidence Workflow [User Anki]
 			-> Academic Writing and Citation Workflow
 			-> Scientific Figure Workflow

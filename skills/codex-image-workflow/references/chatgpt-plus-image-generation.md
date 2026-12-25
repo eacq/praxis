@@ -11,14 +11,19 @@ This workflow uses the user's existing OpenAI/ChatGPT login through a visible br
 
 ## Project workflow
 
-1. Decide whether a generated image materially improves the project or knowledge note.
-2. Render the prompt from direct text, a prompt file, or a template:
-   `scripts/New-ChatGPTImageRequest.ps1 -ProjectRoot <root> -PromptFile <file> -Purpose <purpose> -Destination <path>`.
-3. For reusable requirements, prefer `-Template <name> -Set key=value` using the files under `prompt-templates/`.
-4. The script writes `.codex/images/chatgpt-plus/<timestamp>/request.json`, `prompt.md`, and `codex-handoff.md`.
-5. Generate the image through the host image tool, visible ChatGPT session, or `-InvokeCodexCli` when the local Codex CLI is executable and already authenticated. If login, plan, CLI, or tool access fails, stop and ask the user to refresh the available login path.
-6. Save the downloaded or generated image under the project or knowledge-vault image workspace, then record provenance: prompt file, generation date, account mode `chatgpt-plus-visible-session` or `host-openai-login`, and any manual edits.
-7. If the image should be embedded broadly, pass it through the normal image workflow: verify, optionally host, rewrite links, and retain migration manifests.
+1. Delegate every image generation or image-edit request to
+   `visual-design-agent` with the sanitized visual brief, source boundary,
+   requested format, output location, acceptance criteria, and authority.
+   The parent must not call the request script or image backend directly.
+2. The delegated child decides whether a generated image materially improves
+   the project or knowledge note and records the design brief and route plan.
+3. The delegated child renders the prompt from direct text, a prompt file, or a template:
+   `scripts/New-ChatGPTImageRequest.ps1 -DelegatedBy visual-design-agent -ProjectRoot <root> -PromptFile <file> -Purpose <purpose> -Destination <path>`.
+4. For reusable requirements, prefer `-Template <name> -Set key=value` using the files under `prompt-templates/`.
+5. Before any handoff, the request script rejects credential-like prompt content, user-profile paths, authenticated URLs, and destinations outside `ProjectRoot`. The delegated child records a millisecond-plus-unique-ID request directory under `.codex/images/chatgpt-plus/`, with `request.json` written as `requested` before any optional CLI handoff.
+6. Generate the image through the host image tool, visible ChatGPT session, or `-InvokeCodexCli` when the local Codex CLI is executable and already authenticated. If login, plan, CLI, or tool access fails, stop and ask the parent to surface the typed authority boundary.
+7. The delegated child saves the downloaded or generated image under the project or knowledge-vault image workspace, visually inspects the actual result, then runs `scripts/Complete-ImageGenerationRequest.ps1 -RequestFile <request.json> -OutputImage <image> -QaVerdict accepted|rejected -QaMethod <method> -QaSummary <summary> -QaChecks <checks> -Apply`. The completion gate verifies the file, format, dimensions, SHA-256, and required visual checks, then writes `completion.json`, `visual-qa.json`, and `provenance.md` and updates the request status.
+8. If the image should be embedded broadly, pass it through the normal image workflow: verify, optionally host, rewrite links, and retain migration manifests.
 
 ## Safety rules
 
@@ -27,6 +32,7 @@ This workflow uses the user's existing OpenAI/ChatGPT login through a visible br
 - Do not promise stable batch generation, API limits, or reproducible seeds through the ChatGPT web UI.
 - If the request requires unattended batch generation, use the official OpenAI API route instead of the Plus web route.
 - Prompt templates are allowed in Git; rendered project prompts are allowed only when they contain no private source text, secrets, or account identifiers.
+- The handoff contains only a project-relative output location and `prompt.md` label; absolute local artifact paths remain local request metadata and are not sent to the visible session.
 
 ## Sources checked 2026-07-15
 

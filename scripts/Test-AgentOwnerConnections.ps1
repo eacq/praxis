@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$RepositoryRoot = 'F:\codex'
 )
@@ -21,7 +21,7 @@ $network = Get-Content -LiteralPath $networkPath -Raw -Encoding UTF8 | ConvertFr
 $diagram = Get-Content -LiteralPath $diagramPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $registry = Get-Content -LiteralPath $registryPath -Raw -Encoding UTF8 | ConvertFrom-Json
 
-if ($network.schema_version -ne 1 -or $network.model -ne 'global-experience-agent-owner-network') {
+if ($network.schema_version -ne 2 -or $network.model -ne 'global-experience-agent-owner-network') {
     throw 'Agent owner connection model is not recognized.'
 }
 if ($manifest.owner_network.source -ne 'config/agent-owner-connections.json' -or $manifest.owner_network.runtime_operation -ne 'RouteOwner') {

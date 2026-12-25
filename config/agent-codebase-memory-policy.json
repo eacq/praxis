@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "status": "active",
   "model": "agent-codebase-memory-policy",
   "owner": "codex-information-gathering",
@@ -11,6 +11,108 @@
     "default_mode": "fast",
     "persistence": true,
     "role": "structural evidence index for the Global Experience Agent"
+  },
+  "project_registry": {
+    "model": "managed-project-set",
+    "current_agent_project": "F-codex-gea-current-arch",
+    "unregistered_project_policy": "reject",
+    "required_project_names": [
+      "F-codex"
+    ],
+    "projects": [
+      {
+        "name": "F-codex",
+        "repo_path": "F:\\codex",
+        "root_normalized": "F:/codex",
+        "role": "canonical-architecture-evidence",
+        "lifecycle": "durable",
+        "activation": "always",
+        "automatic_refresh": true
+      },
+      {
+        "name": "F-codex-gea-memory-lab",
+        "repo_path": "F:\\codex\\projects\\gea-memory-reconstruction-lab",
+        "root_normalized": "F:/codex/projects/gea-memory-reconstruction-lab",
+        "role": "memory-reconstruction-experiment",
+        "lifecycle": "temporary",
+        "activation": "task-routed-on-demand",
+        "automatic_refresh": false,
+        "expires_after_days": 30,
+        "renewal_requires": "explicit user authorization"
+      },
+      {
+        "name": "F-codex-gea-runtime-archive",
+        "repo_path": "F:\\codex\\projects\\global-experience-agent-runtime-archive",
+        "root_normalized": "F:/codex/projects/global-experience-agent-runtime-archive",
+        "role": "archived-optimized-agent-runtime-reference",
+        "lifecycle": "archived-reference",
+        "activation": "reference-only",
+        "automatic_refresh": false,
+        "promotion_status": "archived"
+      }
+    ],
+    "external_projects": [
+      {
+        "name": "consumer-sample-a",
+        "repo_path": "F:\\examples\\consumer-sample-a",
+        "root_normalized": "F:/examples/consumer-sample-a",
+        "role": "consumer-project",
+        "lifecycle": "consumer",
+        "activation": "task-routed-on-demand",
+        "automatic_refresh": false,
+        "authority": "consumer"
+      },
+      {
+        "name": "consumer-sample-b",
+        "repo_path": "F:\\examples\\consumer-sample-b",
+        "root_normalized": "F:/examples/consumer-sample-b",
+        "role": "consumer-project",
+        "lifecycle": "consumer",
+        "activation": "task-routed-on-demand",
+        "automatic_refresh": false,
+        "authority": "consumer"
+      },
+      {
+        "name": "F-codex-gea-current-arch",
+        "repo_path": "F:\\codex\\agent",
+        "root_normalized": "F:/codex/agent",
+        "role": "current-experience-agent-architecture-and-scripts",
+        "lifecycle": "durable",
+        "activation": "always",
+        "automatic_refresh": false,
+        "authority": "experience-agent"
+      },
+      {
+        "name": "reference-sample-a",
+        "repo_path": "F:\\examples\\reference-sample-a",
+        "root_normalized": "F:/examples/reference-sample-a",
+        "role": "external-worktree-index",
+        "lifecycle": "external-reference",
+        "activation": "task-routed-on-demand",
+        "automatic_refresh": false,
+        "authority": "external-reference"
+      },
+      {
+        "name": "consumer-sample-current",
+        "repo_path": "F:\\examples\\consumer-sample-current",
+        "root_normalized": "F:/examples/consumer-sample-current",
+        "role": "consumer-project",
+        "lifecycle": "consumer",
+        "activation": "task-routed-on-demand",
+        "automatic_refresh": false,
+        "authority": "consumer"
+      },
+      {
+        "name": "reference-sample-identity",
+        "repo_path": "F:\\examples\\reference-sample-identity",
+        "root_normalized": "F:/examples/reference-sample-identity",
+        "role": "external-worktree-index",
+        "lifecycle": "external-reference",
+        "activation": "reference-only",
+        "automatic_refresh": false,
+        "authority": "external-reference"
+      }
+    ]
   },
   "automatic_indexing": {
     "enabled": true,
@@ -24,12 +126,13 @@
     ],
     "automatic_exclusions": [
       "C:\\Program Files\\WindowsApps",
-      "C:\\Users\\12484\\.codex",
-      "C:\\Users\\12484\\.agents",
+      "%USERPROFILE%\\.codex",
+      "%USERPROFILE%\\.agents",
       "C:\\",
       "all external and system roots"
     ],
-    "explicit_c_drive_rule": "Only inspect or index a narrowly named C-drive path when the current task states why host implementation evidence is necessary; use a temporary task-scoped project name, record the path and expiry, and delete the derived project before returning to the single-project F-codex gate."
+    "explicit_c_drive_rule": "Only inspect or index a narrowly named C-drive path when the current task states why host implementation evidence is necessary; use a temporary task-scoped project name, record the path and expiry, and delete that derived project at task closeout. C-drive automatic discovery remains prohibited.",
+    "entry_trigger": "structural-evidence-or-explicit-refresh"
   },
   "callable_discovery": {
     "registry_first": true,
@@ -109,30 +212,288 @@
   "agent_use_lifecycle": [
     {
       "phase": "entry_refresh",
-      "action": "refresh F-codex with index_repository when callable",
-      "record": ["project", "status", "mode", "nodes", "edges", "excluded_count", "artifact_present"]
+      "action": "when structural evidence is needed or a refresh is explicitly requested, refresh F-codex with index_repository when callable",
+      "record": [
+        "project",
+        "status",
+        "mode",
+        "nodes",
+        "edges",
+        "excluded_count",
+        "artifact_present"
+      ]
     },
     {
       "phase": "coverage_inspection",
       "action": "read schema and architecture for structure, labels, edges, clusters, hotspots, and visible exclusions",
-      "record": ["node_labels", "edge_types", "coverage_limits"]
+      "record": [
+        "node_labels",
+        "edge_types",
+        "coverage_limits"
+      ]
     },
     {
       "phase": "route_evidence",
       "action": "select the smallest owner and file surface using graph evidence",
-      "record": ["candidate_owner", "candidate_files", "graph_queries"]
+      "record": [
+        "candidate_owner",
+        "candidate_files",
+        "graph_queries"
+      ]
     },
     {
       "phase": "source_verify",
       "action": "open cited source files before behavior, owner, absence, or mutation claims",
-      "record": ["source_files", "line_or_section_evidence", "verification_result"]
+      "record": [
+        "source_files",
+        "line_or_section_evidence",
+        "verification_result"
+      ]
     },
     {
       "phase": "save_point_record",
       "action": "write graph coverage and source verification into the Agent save point or final evidence",
-      "record": ["freshness", "coverage_limits", "verified_claims", "residual_risk"]
+      "record": [
+        "freshness",
+        "coverage_limits",
+        "verified_claims",
+        "residual_risk"
+      ]
     }
   ],
+  "project_selection": {
+    "default": "F-codex",
+    "rule": "select exactly one registered project for ordinary graph operations; cross-project analysis requires an explicit source project, target project, purpose, and current task authority",
+    "cross_project_wildcard_allowed": false,
+    "same_root_aliases_allowed": false,
+    "record": [
+      "selected_project",
+      "registered_role",
+      "root",
+      "freshness",
+      "coverage_limits"
+    ]
+  },
+  "experience_memory_mcp_integration": {
+    "model": "mcp-assisted-experience-memory-optimization-plane",
+    "purpose": "integrate Codebase Memory MCP into the modules and stages that manage experience and memory so graph evidence improves the whole mechanism rather than serving only as a terminal runtime index",
+    "authority": "read-derived optimization plane; Experience Service remains the authoritative writer",
+    "stages": [
+      {
+        "stage": "capture",
+        "mcp_role": "relate a sanitized discussion or task outcome to existing experience, source, owner, and project context",
+        "output": "traceable experience candidate with duplicate and applicability hints"
+      },
+      {
+        "stage": "review",
+        "mcp_role": "surface provenance paths, contradictions, superseded units, privacy boundaries, and cross-project leakage risks",
+        "output": "review evidence only; no automatic acceptance"
+      },
+      {
+        "stage": "commit_projection",
+        "mcp_role": "index an eligible projection after authoritative Experience Service commit",
+        "output": "hash-bound graph projection linked to the accepted memory unit"
+      },
+      {
+        "stage": "retrieval",
+        "mcp_role": "provide relationship-aware candidates, clusters, and paths for hybrid retrieval",
+        "output": "ranked evidence candidates with freshness and coverage limits"
+      },
+      {
+        "stage": "consolidation",
+        "mcp_role": "identify overlap, contradiction, fragmentation, stale dependencies, and possible merge or supersession sets",
+        "output": "consolidation proposal for owner review"
+      },
+      {
+        "stage": "evaluation",
+        "mcp_role": "trace which memories influenced outcomes and compare retrieval usefulness, precision, omissions, and regressions",
+        "output": "evaluation evidence and error-feedback candidates"
+      },
+      {
+        "stage": "evolution",
+        "mcp_role": "route verified optimization proposals back to the lab or accepted runtime change process",
+        "output": "versioned proposal subject to terminology, validation, migration, rollback, and user authority gates"
+      }
+    ],
+    "required_controls": [
+      "sanitized indexable projections rather than raw private transcripts",
+      "stable links from graph nodes to authoritative memory IDs and hashes",
+      "project, subject, SID, privacy, sharing, and authority filters before retrieval",
+      "freshness and graph coverage recorded on every optimization claim",
+      "source or authoritative-state verification before absence, deletion, merge, or supersession",
+      "no MCP direct write to authoritative memory, writer epoch, acceptance state, or promotion state"
+    ],
+    "authorized_project_delivery": {
+      "mode": "direct-after-agent-authority",
+      "rule": "after the Experience Agent authorizes a project to use named memory or tool capabilities, expose the scoped MCP retrieval result directly to that project as its fast relationship-aware context",
+      "preconditions": [
+        "project and consumer identity are bound",
+        "allowed memory and tool capability scope is explicit",
+        "subject, SID, privacy, sharing, purpose, and authority filters pass",
+        "lease or request expiry is still valid"
+      ],
+      "result_contract": [
+        "authorized memory or tool descriptor",
+        "authoritative IDs and content hashes",
+        "relationship paths and relevance evidence",
+        "source provenance and applicable scope",
+        "freshness, graph coverage, and exclusions",
+        "lease or request binding and expiry"
+      ],
+      "result_selection": "return only the minimal authorized and relevant subset that fits the task context budget; never dump every graph match to the project or user",
+      "selection_factors": [
+        "explicit memory and tool capability scope",
+        "project, consumer, subject, SID, purpose, and lease filters",
+        "relevance threshold and relationship strength",
+        "freshness and supersession status",
+        "context token or item budget",
+        "diversity and contradiction coverage"
+      ],
+      "fallback": "when MCP is unavailable or stale, use the authoritative local query path and mark retrieval as slower and relationship-degraded rather than silently widening scope",
+      "forbidden": [
+        "letting MCP grant access that the Agent did not authorize",
+        "returning graph nodes outside the authorized project, subject, SID, memory, tool, purpose, or lease scope",
+        "exposing raw writer databases, credentials, private transcripts, or hidden tool secrets",
+        "treating MCP speed or relevance as proof of authority or correctness"
+      ]
+    },
+    "forgetting_and_revocation": {
+      "authority": "Experience Agent or Experience Service decision under the current subject, project, purpose, and retention policy",
+      "decision_types": [
+        "forget",
+        "revoke",
+        "expire",
+        "supersede",
+        "privacy-withdrawal"
+      ],
+      "immediate_effect": "remove the affected memory from the eligible result set for the governed task, project, consumer, subject, SID, purpose, or lease scope; underlying graph paths may remain for other authorized scopes",
+      "required_actions": [
+        "apply an exposure-suppression filter to matching retrieval and delivery",
+        "invalidate matching task-scoped result caches and materialized context",
+        "prevent authoritative local-query fallback from bypassing the same exposure filter",
+        "record decision provenance, scope, epoch, timestamp, and affected projection hashes",
+        "verify the affected memory is absent from the scoped delivered result",
+        "preserve independently authorized visibility in another project, subject, SID, purpose, or lease"
+      ],
+      "graph_and_physical_cleanup": "do not delete or deactivate graph paths by default; modify graph state or physical storage only when the decision explicitly requires global revocation, privacy deletion, expiry cleanup, or supersession under retention, audit, rollback, and legal policy",
+      "cross_scope_rule": "a scoped forget or revoke must not remove or hide independently authorized memory in another project, subject, SID, or purpose",
+      "re_enable": "requires a new explicit authority decision or a new task/lease scope that independently permits exposure; graph presence alone cannot reactivate delivery"
+    },
+    "global_terminal_deletion": {
+      "disposition": "globally-useless-no-future-optimization-value",
+      "scope": "information units, functional units, and their graph relationships",
+      "authority": "explicit global-control disposition after owner and independent review; scoped forget decisions are insufficient",
+      "required_proof": [
+        "no active or declared consumer, owner dependency, compatibility alias, workflow, or runtime reference",
+        "top-down and bottom-up graph impact analysis across every registered project",
+        "no retained value for future learning, retrieval, evaluation, rollback, audit, migration, or optimization",
+        "no privacy, legal, retention, provenance, or incident-evidence duty requires preservation",
+        "replacement or supersession is complete where the function or information remains necessary",
+        "versioned backup or explicit irreversible-discard disposition and rollback evidence are recorded",
+        "stable deprecation window and negative reference fixtures pass"
+      ],
+      "ordered_actions": [
+        "freeze new consumers and record terminal disposition",
+        "remove or deactivate incoming and outgoing exposure relationships",
+        "remove the governed functional or information unit from authoritative source",
+        "refresh affected Codebase Memory projects and compatibility projections",
+        "verify zero active references, no orphaned owner or workflow, and non-regression",
+        "record tombstone, reason, evidence hashes, decision authority, and supersession target if any"
+      ],
+      "rule": "deletion is permitted only when the unit and its relationships are globally confirmed useless and unable to contribute to future iteration or optimization; uncertainty resolves to retain, deprecate, or quarantine rather than delete"
+    },
+    "discussion_derived_experience_mechanism": "retain the discuss-summarize-review-accept-project-index-retrieve-improve loop even when internal schemas, storage, and ranking are redesigned"
+  },
+  "temporary_transformation_channel": {
+    "id": "gea-memory-reconstruction-channel",
+    "project": "F-codex-gea-memory-lab",
+    "status": "authorized-temporary",
+    "purpose": "reconstruct and evaluate the Global Experience Agent memory system without forcing candidate designs to conform to the current memory schema or internal Agent composition",
+    "relaxed_rules": [
+      "candidate memory schemas and storage layouts may be incompatible with the current Agent memory contract",
+      "candidate internal APIs, retrieval/ranking methods, consolidation rules, and owner composition may diverge inside the lab",
+      "candidate identifiers and terminology may remain project-local until promotion review",
+      "disposable generated artifacts may be replaced or removed only inside the lab root after exact-path verification",
+      "alternate local Codebase Memory indexes and test fixtures may be created on demand for the lab"
+    ],
+    "current_system_connector": {
+      "mode": "read-only-sanitized-snapshot",
+      "direct_write_to_current_agent_memory": false,
+      "raw_prompt_or_session_export": false,
+      "credentials_allowed": false
+    },
+    "non_waivable_rules": [
+      "all writes stay inside the declared lab root or its local derived MCP cache",
+      "no credential access, external publication, production registration, Git publication, or unscoped deletion",
+      "no direct mutation of the current Global Experience Agent runtime, registry, or memory database",
+      "no automatic promotion from the lab project to the optimized-agent runtime project",
+      "privacy, SID isolation, source provenance, rollback evidence, and typed authority decisions remain required"
+    ],
+    "exit": "expires 30 days after activation unless renewed; closeout requires export-or-discard disposition and removal of any unregistered derived project"
+  },
+  "optimized_agent_runtime_project": {
+    "project": "F-codex-gea-runtime",
+    "promotion_status": "archived",
+    "reference_project": "F-codex-gea-runtime-archive",
+    "purpose": "Preserve the historical promotion contract. Resolve the active entrypoint from global-experience-agent-registry.json root_agent.entrypoint and use project_registry.current_agent_project for its graph.",
+    "ingress": "promotion package only",
+    "activation_requires": [
+      "memory reconstruction acceptance",
+      "migration and rollback evidence",
+      "terminology admission",
+      "independent privacy and non-regression validation",
+      "explicit user promotion authorization"
+    ],
+    "lab_data_is_authoritative": false,
+    "codebase_memory_use": {
+      "status": "required-after-promotion",
+      "purpose": "index eligible optimized-Agent memory artifacts and runtime structure so retrieval and graph evidence can drive later memory optimization",
+      "refresh": "after accepted memory or evolution checkpoints and before graph-backed optimization review",
+      "indexable_surfaces": [
+        "accepted memory units and summaries",
+        "sanitized feedback and evaluation records",
+        "memory provenance and evolution records",
+        "runtime source, schemas, policies, and compatibility projections"
+      ],
+      "excluded_surfaces": [
+        "credentials and secret-bearing configuration",
+        "raw private prompts or session transcripts",
+        "real SID-bearing exports",
+        "mutable writer databases or journal files"
+      ],
+      "graph_authority": "derived retrieval and optimization evidence, not the sole memory truth or writer",
+      "writeback": "optimization proposals return through Experience Service owner, authority, validation, and writer gates"
+    },
+    "discussion_derived_experience": {
+      "status": "retained",
+      "pipeline": [
+        "discussion or task outcome",
+        "sanitized experience candidate",
+        "provenance and applicability boundaries",
+        "independent review and acceptance",
+        "Experience Service write",
+        "indexable projection in the optimized runtime project",
+        "Codebase Memory retrieval and optimization feedback"
+      ],
+      "raw_transcript_as_memory": false,
+      "required_properties": [
+        "source provenance",
+        "scope and applicability",
+        "privacy disposition",
+        "verification status",
+        "correction or supersession path"
+      ],
+      "rule": "the reconstruction may change internal schemas, ranking, and storage but must preserve discussion-derived experience capture, review, traceability, correction, and reuse"
+    },
+    "automatic_refresh": false
+  },
+  "transformation_recording": {
+    "project": "F-codex-gea-memory-lab",
+    "record_optimization_changes": true,
+    "record_errors": true,
+    "independent_from_legacy_experience_agent": true,
+    "rule": "During optimization, use Codebase Memory MCP to record transformation changes and errors in the lab/transformation log, independently from the legacy Experience Agent memory. Do not write these transformation records into the old Experience Agent."
+  },
   "authority_boundary": {
     "human": "may request graph-backed orientation and reports through registered Agent operations",
     "llm": "may use graph evidence for routing and source targeting under current task authority",
@@ -143,16 +504,31 @@
       "treating graph misses as absence proof without source verification",
       "using graph evidence to bypass owner tool gates",
       "committing MCP databases or machine-specific MCP configuration",
-      "indexing external reference repositories into the global cache for single-project validation",
+      "creating or retaining an unregistered Codebase Memory project",
+      "using cross-project wildcard queries without explicit review",
       "automatically indexing Codex installation, Codex home, Agent home, or other C-drive system paths"
     ]
   },
   "source_verification_rule": "graph output routes attention; current source files and tests remain final proof",
-  "single_project_validation": {
+  "managed_project_validation": {
     "script": "scripts/Test-CodebaseMemoryProjectScope.ps1",
-    "required_project_count": 1,
-    "required_project_name": "F-codex",
-    "required_root": "F:/codex"
+    "required_project_names": [
+      "F-codex"
+    ],
+    "allowed_project_names": [
+      "F-codex",
+      "F-codex-gea-memory-lab",
+      "F-codex-gea-runtime-archive",
+      "consumer-sample-a",
+      "consumer-sample-b",
+      "F-codex-gea-current-arch",
+      "reference-sample-a",
+      "consumer-sample-current",
+      "reference-sample-identity"
+    ],
+    "optional_projects_may_be_absent": true,
+    "reject_unregistered_projects": true,
+    "verify_registered_root_binding": true
   },
   "agent_state_surface": {
     "reader": "agent/40-runtime/Get-AgentHarnessState.ps1",

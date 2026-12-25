@@ -5,19 +5,25 @@ status: active
 source: codex-skill-packaging-iteration-2026-07-18
 verified: true
 learning_audience: codex
-codex_learning: Use subskill-style packaging inside an existing owner when a capability needs its own contract or tests but does not justify a new top-level skill; promote it only after independent evidence shows a separate owner boundary.
+codex_learning: Use the existing parent when the task, maintained evidence and authority are shared. Keep one procedure per mode. See the packaging contract for promotion and compatibility tests.
+updated: 2026-12-25
+owner: codex-skill-packaging
 ---
 
 # Subskill Packaging Boundary
 
-Subskill-style packaging keeps the global skill list small while preserving
-real capability boundaries. The parent skill remains the discovery interface;
-the subskill owns an internal mode contract, scripts, examples, and tests.
+Start with the work that should be possible. A short distinction belongs in
+the owner entry. A reusable decision belongs in a linked reference. A
+deterministic transformation belongs in a tested script. Give an internal mode
+its own contract when its triggers, inputs, recovery or validation change
+independently. Keep the owner and the authority boundary visible.
 
-Use this pattern when a capability shares the parent's trigger, artifacts,
-maintained knowledge, and safety boundary but would make the parent `SKILL.md`
-too large. Use a top-level skill only when the capability needs independent
-discovery, validation ownership, or safety rules.
+The [packaging contract](../../skills/codex-skill-packaging/references/subskill-contract.md)
+owns the exact layout, promotion criteria and discovery checks. Revisit the
+choice when a separate caller, deliverable, maintained evidence or safety
+boundary appears. A new file or a second copy of one example is insufficient.
 
-This boundary connects [[Verified Experience Promotion]],
-[[Experience and Knowledge Architecture]], and [[Knowledge System Module]].
+- [[Mother Skill Refinement]] shows a controller and separate gates.
+- [[Experience Knowledge Subskill Refinement]] separates producing evidence from using it.
+- [[Verified Experience Promotion]] governs evidence. [[Top-Level Owner Governance]] governs owner changes.
+- [[Experience and Knowledge Architecture]] and [[Knowledge System Module]] describe the knowledge handoff.

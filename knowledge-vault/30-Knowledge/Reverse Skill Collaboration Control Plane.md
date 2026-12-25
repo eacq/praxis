@@ -1,9 +1,14 @@
 ---
+id: concept-reverse-skill-collaboration-control-plane
 title: Reverse Skill Collaboration Control Plane
+type: concept
 status: guarded-adaptation
 source: https://github.com/zhaoxuya520/reverse-skill
 reviewed_commit: d8bf34540cbc1aa34052e1b142576fc36a1f1437
 owner: codex-experience-capture
+verified: true
+learning_audience: codex
+codex_learning: Adapt reverse-skill collaboration discipline as bounded role, evidence-chain, timeline, recovery, and supply-chain review practices without granting network authority or installing an external runtime.
 ---
 
 # Reverse Skill 协作控制面

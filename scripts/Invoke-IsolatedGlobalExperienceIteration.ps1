@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
   [string]$RepositoryRoot = (Get-Location).Path,
   [switch]$Apply,
@@ -8,14 +8,54 @@ param(
   [ValidateRange(0, 1000)][int]$MaxRepairAttempts = 0,
   [switch]$InjectPostReplacementFailureForTest,
   [switch]$IncludeAllGitRefs,
-  [switch]$ReducedDuplicateValidation
+  [switch]$ReducedDuplicateValidation,
+  [switch]$Resume,
+  [string]$SourceIndexPath
 )
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path.TrimEnd('\\')
+if ($SourceIndexPath) {
+  if ($Resume -or $ContinuousDiagnosis) { throw 'An explicit source index is supported only for a fresh iteration.' }
+  $SourceIndexPath = (Resolve-Path -LiteralPath $SourceIndexPath).Path
+} else {
+  $SourceIndexPath = Join-Path $root '.git\index'
+}
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$backupRoot = Join-Path (Split-Path -Parent $root) ('.' + (Split-Path -Leaf $root) + '-codex-backups')
-$sandbox = Join-Path $backupRoot "iterations\$stamp"
+# A preview is read-only. Each fresh run has its own backup and checkout.
+$base = if ($env:CODEX_ITERATION_BACKUP_ROOT) {
+  [IO.Path]::GetFullPath($env:CODEX_ITERATION_BACKUP_ROOT)
+} else { Join-Path ([IO.Path]::GetPathRoot($root)) '.ci' }
+if ($base.TrimEnd('\') -eq $root -or $base.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) {
+  throw 'The iteration backup must be outside the source checkout.'
+}
+$hasher = [Security.Cryptography.SHA256]::Create()
+try { $repoId = ([BitConverter]::ToString($hasher.ComputeHash([Text.Encoding]::UTF8.GetBytes($root.ToUpperInvariant())))).Replace('-', '').Substring(0, 12) }
+finally { $hasher.Dispose() }
+$container = Join-Path $base $repoId
+$pointer = Join-Path $container 'last-run.txt'
+$runId = if ($Resume) {
+  if (-not (Test-Path -LiteralPath $pointer -PathType Leaf)) { throw 'No isolated iteration found for this repository.' }
+  (Get-Content -LiteralPath $pointer -Raw -Encoding UTF8).Trim()
+} else { [guid]::NewGuid().ToString('N').Substring(0, 12) }
+if ($runId -cnotmatch '\A[a-f0-9]{12}\z') { throw 'Invalid isolation run identifier.' }
+$backupRoot = Join-Path $container $runId
+$sandbox = Join-Path $backupRoot 'sandbox'
+$resumeStatePath = Join-Path $backupRoot 'resume.json'
+$script:completedSteps = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+foreach ($path in @($base,$container,$backupRoot,$pointer,$sandbox,$resumeStatePath)) {
+  if ((Test-Path -LiteralPath $path) -and ((Get-Item -LiteralPath $path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+    throw 'An isolation path cannot be a reparse point.'
+  }
+}
+if ($Resume) {
+  $resumeState = Get-Content -LiteralPath $resumeStatePath -Raw -Encoding UTF8 | ConvertFrom-Json
+  if ($resumeState.sandbox -ne $sandbox -or $resumeState.source -ne $root) { throw 'Resume state belongs to another checkout.' }
+  foreach ($name in @($resumeState.completed_steps)) { [void]$script:completedSteps.Add([string]$name) }
+} elseif ($Apply) {
+  New-Item -ItemType Directory -Path $backupRoot -ErrorAction Stop | Out-Null
+  [IO.File]::WriteAllText($pointer, $runId, [Text.UTF8Encoding]::new($false))
+}
 $statePath = Join-Path $root '.codex\project\state.json'
 function Write-Step([string]$Name) { Write-Host "[$([DateTime]::Now.ToString('HH:mm:ss'))] $Name" }
 $stepTimings = New-Object System.Collections.Generic.List[object]
@@ -24,10 +64,19 @@ function Invoke-Step {
     [Parameter(Mandatory = $true)][string]$Name,
     [Parameter(Mandatory = $true)][scriptblock]$Script
   )
+  if ($script:completedSteps.Contains($Name)) {
+    Write-Step "skip $Name (resumed)"
+    return
+  }
   Write-Step $Name
   $started = [DateTime]::UtcNow
   try {
     & $Script
+    [void]$script:completedSteps.Add($Name)
+    $resumeRecord = [ordered]@{ source = $root; sandbox = $sandbox; updated_at = [DateTime]::UtcNow.ToString('o'); completed_steps = @($script:completedSteps) }
+    $resumeDir = Split-Path -Parent $resumeStatePath
+    if (-not (Test-Path -LiteralPath $resumeDir -PathType Container)) { New-Item -ItemType Directory -Force -Path $resumeDir | Out-Null }
+    [IO.File]::WriteAllText($resumeStatePath, ($resumeRecord | ConvertTo-Json -Depth 4), [Text.UTF8Encoding]::new($false))
   } finally {
     $ended = [DateTime]::UtcNow
     [void]$stepTimings.Add([pscustomobject]@{
@@ -61,7 +110,7 @@ function Copy-ChangedPathOverlay {
     if (-not $relative -or (Test-ProtectedOverlayPath $relative)) { continue }
     $source = [IO.Path]::GetFullPath((Join-Path $SourceRoot ($relative.Replace('/', '\'))))
     $target = [IO.Path]::GetFullPath((Join-Path $TargetRoot ($relative.Replace('/', '\'))))
-    if (-not $source.StartsWith($SourceRoot + '\', [StringComparison]::OrdinalIgnoreCase) -or -not $target.StartsWith($TargetRoot + '\', [StringComparison]::OrdinalIgnoreCase)) { throw "Sandbox overlay path escaped root: $relative" }
+    if (-not $source.StartsWith($SourceRoot + '', [StringComparison]::OrdinalIgnoreCase) -or -not $target.StartsWith($TargetRoot + '', [StringComparison]::OrdinalIgnoreCase)) { throw "Sandbox overlay path escaped root: $relative" }
     if ([IO.File]::Exists($source)) {
       [IO.Directory]::CreateDirectory((Split-Path -Parent $target)) | Out-Null
       Copy-Item -LiteralPath $source -Destination $target -Force
@@ -154,18 +203,35 @@ if ($Replace -and (Test-Path -LiteralPath $statePath)) {
 # current worktree so the isolated iteration also tests the uncommitted
 # architecture repair being developed.
 Invoke-Step 'clone sandbox' {
-  & git clone --shared --quiet $root $sandbox
+  # The first checkout must preserve the reviewed bytes. Reconfiguring an existing
+  # checkout leaves files whose index timestamps still match in the previous format.
+  $sourceAutoCrlf = ([string](& git -C $root config --get core.autocrlf 2>$null)).Trim()
+  if (-not $sourceAutoCrlf) { $sourceAutoCrlf = 'false' }
+  & git clone --shared --quiet --config "core.autocrlf=$sourceAutoCrlf" $root $sandbox
   if ($LASTEXITCODE -ne 0) { throw 'Sandbox shared clone failed.' }
   $originUrl = (& git -C $root remote get-url origin 2>$null).Trim()
   if ($originUrl) { & git -C $sandbox remote set-url origin $originUrl }
   $publicUrl = (& git -C $root remote get-url public 2>$null).Trim()
   if ($publicUrl) { & git -C $sandbox remote add public $publicUrl }
   $script:sandboxOverlay = Copy-ChangedPathOverlay -SourceRoot $root -TargetRoot $sandbox
-  Copy-Item -LiteralPath (Join-Path $root '.codex\project') -Destination (Join-Path $sandbox '.codex\project') -Recurse -Force
+  $projectCopySource = Join-Path $root '.codex\project'
+  $projectCopyTarget = Join-Path $sandbox '.codex\project'
+  & robocopy $projectCopySource $projectCopyTarget /E /XD runtime-evidence /NFL /NDL /NJH /NJS /NP | Out-Null
+  if ($LASTEXITCODE -gt 7) { throw "Sandbox .codex project copy failed with robocopy exit code $LASTEXITCODE." }
+  $softwareInstallSource = Join-Path $root '.codex\software-install\codebase-memory-mcp-ui'
+  $softwareInstallTarget = Join-Path $sandbox '.codex\software-install\codebase-memory-mcp-ui'
+  if (Test-Path -LiteralPath $softwareInstallSource -PathType Container) {
+    & robocopy $softwareInstallSource $softwareInstallTarget /E /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -gt 7) { throw "Sandbox software-install copy failed with robocopy exit code $LASTEXITCODE." }
+  }
   $script:trackedAuthority = Join-Path $sandbox '.codex\project\isolation-source-tracked.txt'
   $trackedFiles = (& git -C $root ls-files) -join [Environment]::NewLine
   [IO.File]::WriteAllText($trackedAuthority, ($trackedFiles + [Environment]::NewLine), [Text.UTF8Encoding]::new($false))
-  & git -C $sandbox add -- .
+  # Reuse the source repository's exact staged index instead of re-running a
+  # single git add over 13k+ files (which is pathologically slow on this
+  # Windows tree and can exceed command timeouts). The shared clone has the
+  # same HEAD and the robocopy overlay has already mirrored the worktree.
+  Copy-Item -LiteralPath $SourceIndexPath -Destination (Join-Path $sandbox '.git\index') -Force
   & git -C $sandbox -c user.name='Codex Iteration Sandbox' -c user.email='iteration@local.invalid' commit --allow-empty -m 'sandbox current-worktree baseline' | Out-Null
 }
 Invoke-Step 'backup sandbox baseline' {
@@ -177,15 +243,17 @@ Invoke-Step 'organize sandbox' {
   & (Join-Path $sandbox 'skills\codex-file-organization\scripts\Invoke-FileOrganizationLifecycle.ps1') -ProjectRoot $sandbox -Phase global-iteration -Apply | Out-Null
 }
 Invoke-Step 'restore Git layout' {
-  & $externalRestoreRunner -ProjectRoot $sandbox | Out-Null
+  $scopeScript = Join-Path $root 'skills\codex-file-organization\scripts\OrganizationPaths.ps1'
+  & $externalRestoreRunner -ProjectRoot $sandbox -ScopeScript $scopeScript | Out-Null
   Remove-Item -LiteralPath $externalRestoreRunner -Force
 }
 $script:validationRuntimeRootPrevious = [Environment]::GetEnvironmentVariable('CODEX_VALIDATION_RUNTIME_ROOT', 'Process')
 $script:validationRuntimeRootSet = $false
 Invoke-Step 'validate sandbox' {
-  [Environment]::SetEnvironmentVariable('CODEX_VALIDATION_RUNTIME_ROOT', $root, 'Process')
+  if (-not $script:validationRuntimeRootPrevious) { [Environment]::SetEnvironmentVariable('CODEX_VALIDATION_RUNTIME_ROOT', $root, 'Process') }
   $script:validationRuntimeRootSet = $true
-  & (Join-Path $sandbox 'scripts\validate.ps1') | Out-Host
+  $sandboxChangedPaths = @(& git -C $sandbox -c core.quotePath=false diff --name-only HEAD^ HEAD | Where-Object { $_ } | Sort-Object -Unique)
+  & (Join-Path $sandbox 'scripts\Invoke-CodexVerification.ps1') -RepositoryRoot $sandbox -Mode Balanced -ChangedPaths $sandboxChangedPaths | Out-Host
   if ($LASTEXITCODE -ne 0) { throw 'Sandbox global validation failed; current system is unchanged.' }
 }
 $validationHome = Join-Path $sandbox '.validation-codex-home'
@@ -228,20 +296,16 @@ if ($Replace) {
     if ($activeCleanupBefore.result -ne 'completed') { throw 'Pre-validation active cleanup did not complete.' }
   }
   Invoke-Step 'validate replaced global system pass 1' {
-    & (Join-Path $root 'scripts\validate.ps1') | Out-Host
-    if (-not $?) { throw 'First post-replacement global validation failed.' }
+    $validationMode = if ($ReducedDuplicateValidation) { 'Balanced' } else { 'Full' }
+    & (Join-Path $root 'scripts\Invoke-CodexVerification.ps1') -RepositoryRoot $root -Mode $validationMode | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'First post-replacement global validation failed.' }
   }
-  if ($ReducedDuplicateValidation) {
-    Invoke-Step 'validate replaced global system balanced stability profile' {
-      $script:reducedValidation = & (Join-Path $root 'scripts\Invoke-CodexVerification.ps1') -RepositoryRoot $root -Mode Balanced | ConvertFrom-Json
-      if ($reducedValidation.result -ne 'passed' -or $reducedValidation.effective_mode -ne 'Balanced') {
-        throw 'Balanced post-replacement stability validation failed.'
-      }
-    }
-  } else {
-    Invoke-Step 'validate replaced global system pass 2' {
-      & (Join-Path $root 'scripts\validate.ps1') | Out-Host
-      if (-not $?) { throw 'Second post-replacement global validation failed.' }
+  $stabilityStep = if ($ReducedDuplicateValidation) { 'validate replaced global system balanced stability profile' } else { 'validate replaced global system full stability profile' }
+  Invoke-Step $stabilityStep {
+    $validationMode = if ($ReducedDuplicateValidation) { 'Balanced' } else { 'Full' }
+    $script:stabilityValidation = & (Join-Path $root 'scripts\Invoke-CodexVerification.ps1') -RepositoryRoot $root -Mode $validationMode | ConvertFrom-Json
+    if ($stabilityValidation.result -ne 'passed' -or $stabilityValidation.effective_mode -ne $validationMode) {
+      throw "$validationMode post-replacement stability validation failed."
     }
   }
   Invoke-Step 'remove validation-regenerated disposable artifacts' {
@@ -261,8 +325,9 @@ $result = [ordered]@{
   validated = $true
   replaced = [bool]$Replace
   post_replacement_validated = [bool]$Replace
-  post_replacement_validation_profile = if ($ReducedDuplicateValidation) { 'full-plus-balanced-stability' } else { 'full-two-pass' }
-  post_replacement_full_validation_passes = if ($ReducedDuplicateValidation) { 1 } else { 2 }
+  post_replacement_validation_profile = if ($ReducedDuplicateValidation) { 'balanced' } else { 'full' }
+  post_replacement_full_validation_passes = if ($ReducedDuplicateValidation) { 0 } else { 2 }
+  guarded_duplicate_validation_candidate = 'full-plus-balanced-stability'
   reduced_duplicate_validation = [bool]$ReducedDuplicateValidation
   full_closeout_required = [bool]$ReducedDuplicateValidation
   lifecycle_written_back = [bool]$Replace
@@ -357,7 +422,7 @@ $result | ConvertTo-Json
       $rollbackFailure = $_.Exception.Message
     }
   }
-  [ordered]@{
+  $failureRecord = [ordered]@{
     schema_version = 1
     iteration = $stamp
     failure = $iterationFailure

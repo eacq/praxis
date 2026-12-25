@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory)]
     [string]$ProjectRoot,
-    [switch]$InstallGitHook
+    [switch]$InstallGitHook,
+    [switch]$ApplyOrganization
 )
 
 $ErrorActionPreference = 'Stop'
@@ -22,6 +23,5 @@ if ($InstallGitHook) { $arguments += '--install-git-hook' }
 if ($PSCmdlet.ShouldProcess($root, 'Initialize Codex project lifecycle')) {
     & $python @pythonPrefix @arguments
     if ($LASTEXITCODE -ne 0) { throw 'Project initialization failed.' }
-    & $organizationLifecycle -ProjectRoot $root -Phase project-initialization -Apply
-    if ($LASTEXITCODE -ne 0) { throw 'Project file-organization lifecycle review failed.' }
+    & $organizationLifecycle -ProjectRoot $root -Phase project-initialization -WriteReview -Apply:$ApplyOrganization
 }

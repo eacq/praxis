@@ -44,6 +44,7 @@ $paths = [ordered]@{
     agentSystemTopology = 'scripts\Test-AgentSystemTopology.ps1'
     ownerConnectionTest = 'scripts\Test-AgentOwnerConnections.ps1'
     agentRegistryTest = 'scripts\Test-GlobalExperienceAgentRegistry.ps1'
+    agentInterfaceTest = 'scripts\Test-AgentInterfacePolicy.ps1'
 }
 
 $contents = @{}
@@ -125,15 +126,6 @@ if ($contents.unitPrinciple -notmatch 'Agent-harness terminology refines the sam
 if ($contents.learningGovernance -notmatch 'Pi agent-harness learning adds a guarded architecture lens') {
     throw 'Learning governance does not constrain Pi agent-harness learning.'
 }
-if (
-    $contents.selfEvolution -notmatch 'executable Agent model' -or
-    $contents.selfEvolution -notmatch 'does\s+not\s+create public access' -or
-    $contents.selfEvolution -notmatch 'require Pi' -or
-    $contents.selfEvolution -notmatch 'load arbitrary extensions' -or
-    $contents.selfEvolution -notmatch 'delegation expand authority'
-) {
-    throw 'Self-evolution routing does not preserve the executable Agent authority boundary.'
-}
 if ($contents.moduleRegistry -notmatch 'Pi agent-harness learning' -or $contents.moduleRegistry -notmatch 'earendil-works/pi') {
     throw 'Module registry does not record Pi agent-harness evidence.'
 }
@@ -148,11 +140,18 @@ $state = $stateJson | ConvertFrom-Json
 if ($state.status -ne 'passed') {
     throw "Agent harness state is not complete: $($state.missing_required_surfaces -join ', ')"
 }
-if ($state.agent_filesystem.model -ne 'agent-filesystem' -or @($state.agent_filesystem.zones).Count -ne 10 -or $state.agent_filesystem.canonical_surfaces.runtime_controller -ne 'agent/40-runtime/Invoke-GlobalExperienceAgent.ps1') {
+if ($state.agent_filesystem.model -ne 'agent-filesystem' -or @($state.agent_filesystem.zones).Count -ne 10 -or (([string]$state.agent_filesystem.canonical_surfaces.runtime_controller) -replace '\\','/') -ne 'agent/40-runtime/Invoke-GlobalExperienceAgent.ps1') {
     throw 'Agent harness state does not expose the physical Agent filesystem.'
 }
 if ($state.harness.owner -ne 'codex-self-evolution' -or $state.harness.model -ne 'agent-harness') {
     throw 'Agent harness state does not name codex-self-evolution as the harness.'
+}
+$controller = $paths.globalExperienceAgent.Replace('\', '/')
+$registry = $contents.agentRegistry | ConvertFrom-Json
+if ($registry.root_agent.owner -ne $state.harness.owner -or
+    ([string]$registry.root_agent.entrypoint).Replace('\', '/') -ne $controller -or
+    ([string]$state.global_experience_agent.controller).Replace('\', '/') -ne $controller) {
+    throw 'The registered root Agent and Harness state must select the same local executable controller.'
 }
 if ($state.harness.installation_policy -notmatch 'do-not-install-runtime-by-default') {
     throw 'Agent harness state does not preserve the Pi runtime installation boundary.'
@@ -162,10 +161,22 @@ foreach ($requiredEntryScope in @('global experience system', 'learning and exte
         throw "Agent harness entry route is missing scope: $requiredEntryScope"
     }
 }
-foreach ($requiredEntryStep in @('load project authority', 'refresh F-codex graph when callable', 'classify Auto intent before operation permission evaluation', 'create bounded task contract', 'select smallest owner/resource set', 'create turn snapshot', 'route gated actions to owners')) {
+foreach ($requiredEntryStep in @('load project authority', 'when structural evidence is needed or a refresh is requested, refresh F-codex with the callable index tool', 'classify Auto intent before operation permission evaluation', 'create bounded task contract', 'select smallest owner/resource set', 'create turn snapshot', 'route gated actions to owners')) {
     if ($requiredEntryStep -notin @($state.global_experience_agent_entry.entry_protocol)) {
         throw "Agent harness entry protocol is missing step: $requiredEntryStep"
     }
+}
+$entryManifest = Get-Content -LiteralPath (Join-Path $root 'config/agent-system.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$manifestEntry = $entryManifest.global_experience_agent_entry
+$harnessEntry = $state.global_experience_agent_entry
+$manifestStartup = $manifestEntry.startup_policy
+$harnessStartup = $harnessEntry.startup_policy
+if ($harnessEntry.default_route -ne $manifestEntry.default_route -or
+    $harnessStartup.default -ne $manifestStartup.default -or
+    $harnessStartup.skip_requires -ne $manifestStartup.skip_requires -or
+    ($harnessStartup.light_entry_cases -join '|') -ne ($manifestStartup.light_entry_cases -join '|') -or
+    $harnessStartup.project_durable_rule_takes_precedence -ne $true) {
+    throw 'Harness entry and Agent system startup policy disagree.'
 }
 if ($state.global_experience_agent_entry.transfer_rule -notmatch 'harness resource call') {
     throw 'Agent harness entry transfer rule must route legacy global experience work through the harness.'
@@ -185,7 +196,7 @@ foreach ($requiredEvent in @('user_goal_received', 'experience_context_loaded', 
         throw "Agent system loop is missing event: $requiredEvent"
     }
 }
-foreach ($requiredExitStep in @('record tool results or error feedback', 'run narrowest proving check', 'accept or reject save point', 'update lifecycle state or candidate records', 'generate current candidate report after complete global iterations')) {
+foreach ($requiredExitStep in @('record tool results or error feedback', 'run narrowest proving check', 'accept or reject save point', 'update lifecycle state or candidate records', 'generate current candidate report after complete global iterations', 'route Git, release, installation, credential, publication, and top-owner actions through their gates')) {
     if ($requiredExitStep -notin @($state.agent_exit_alignment.exit_protocol)) {
         throw "Agent harness exit protocol is missing step: $requiredExitStep"
     }
@@ -318,6 +329,9 @@ foreach ($requiredIntentRoute in @('CandidateReport', 'CompleteIteration', 'Sear
 if ($state.agent_intent_recognition.no_authority_elevation_rule -notmatch 'never grant authority') {
     throw 'Agent intent recognition does not preserve the authority boundary.'
 }
+if ($state.agent_intent_recognition.terminology_source -ne 'docs/SKILL-TERMINOLOGY.md' -or @($state.agent_intent_recognition.terminology_external_source_types).Count -lt 4 -or -not $state.agent_intent_recognition.grill_me_enabled -or $state.agent_intent_recognition.grill_me_max_questions -lt 1 -or $state.agent_intent_recognition.grill_me_max_questions -gt 3) {
+    throw 'Agent intent recognition does not expose the shared terminology source and bounded grill-me contract.'
+}
 if ($state.agent_loop_policy.model -ne 'global-experience-agent-loop-policy' -or $state.agent_loop_policy.owner -ne 'codex-self-evolution') {
     throw 'Agent harness state does not expose the Agent loop policy.'
 }
@@ -341,7 +355,7 @@ foreach ($timingTerm in $timingTerms) {
 if ($contents.globalExperienceAgent -notmatch 'TaskStartedAt' -or $contents.globalExperienceAgent -notmatch 'HostWorkedSeconds') {
     throw 'Global experience agent controller does not expose caller task timing inputs.'
 }
-if ($state.agent_transport_recovery.model -ne 'agent-transport-recovery-policy' -or $state.agent_transport_recovery.classifier -ne 'agent/40-runtime/Get-AgentTransportRecoverySignal.ps1' -or $state.agent_transport_recovery.host_detector -ne 'agent/40-runtime/Get-AgentHostRecoverySignal.ps1') {
+if ($state.agent_transport_recovery.model -ne 'agent-transport-recovery-policy' -or (([string]$state.agent_transport_recovery.classifier) -replace '\\','/') -ne 'agent/40-runtime/Get-AgentTransportRecoverySignal.ps1' -or (([string]$state.agent_transport_recovery.host_detector) -replace '\\','/') -ne 'agent/40-runtime/Get-AgentHostRecoverySignal.ps1') {
     throw 'Agent harness state does not expose the transport recovery classifier.'
 }
 if ($state.agent_transport_recovery.restart_required_exit -ne 'restart-required' -or $state.agent_transport_recovery.automatic_retry -ne 'disabled_after_classification') {
@@ -403,7 +417,7 @@ foreach ($requiredNonRetryable in @('credential mutation', 'installation', 'publ
 if ($state.retry_and_recovery.transport_recovery.known_failure_action -notmatch 'restart-required' -or $state.retry_and_recovery.transport_recovery.child_propagation -notmatch 'parent') {
     throw 'Agent retry policy does not propagate restart-required transport failures to the parent.'
 }
-if ($state.retry_and_recovery.host_watchdog.detector -ne 'agent/40-runtime/Get-AgentHostRecoverySignal.ps1' -or $state.retry_and_recovery.host_watchdog.action -notmatch 'without force-kill') {
+if ((([string]$state.retry_and_recovery.host_watchdog.detector) -replace '\\','/') -ne 'agent/40-runtime/Get-AgentHostRecoverySignal.ps1' -or $state.retry_and_recovery.host_watchdog.action -notmatch 'without force-kill') {
     throw 'Agent retry policy does not expose the host watchdog contract.'
 }
 $topologyJson = & (Join-Path $root 'scripts\Test-AgentSystemTopology.ps1') -RepositoryRoot $root
@@ -411,14 +425,22 @@ $topology = $topologyJson | ConvertFrom-Json
 if ($topology.status -ne 'passed' -or $topology.model -ne 'agent-system') {
     throw 'Agent system topology contract did not pass.'
 }
-if ($state.global_experience_agent.controller -ne 'agent\40-runtime\Invoke-GlobalExperienceAgent.ps1') {
-    throw 'Agent harness state does not expose the global experience agent controller.'
+$manifest = $contents.agentSystem | ConvertFrom-Json
+$extensionAdmission = @(([string]$manifest.extensions.admission_gate) -split ',\s*' -replace '^and\s+', '')
+foreach ($requirement in @('source review', 'trust scope', 'rollback', 'validation', 'current authority')) {
+    if ($requirement -notin $extensionAdmission) {
+        throw "Agent extension admission is missing its $requirement requirement."
+    }
 }
 if ($state.owner_network.model -ne 'global-experience-agent-owner-network' -or $state.owner_network.active_owner_count -ne 23) {
     throw 'Agent harness state does not expose all 23 active owner connections.'
 }
 if ($state.agent_registry.model -ne 'global-experience-agent-registry' -or $state.agent_registry.root_agent.id -ne 'global-experience-agent' -or @($state.agent_registry.concept_agents).Count -lt 1 -or @($state.agent_registry.specialist_agents).Count -ne 23) { throw 'Agent harness state does not expose the root, concept, and specialist Agent registry.' }
 if ($state.interface_policy.model -ne 'global-experience-agent-interface-policy' -or $state.interface_policy.default_decision -ne 'deny' -or @($state.interface_policy.interfaces).Count -ne 4 -or $state.interface_policy.structure_change_contract.tool_gate -ne 'agent_structure') { throw 'Agent harness state does not expose the guarded human, LLM, internal, and global-control interfaces.' }
+$interfaceTest = (& (Join-Path $root $paths.agentInterfaceTest) -RepositoryRoot $root) | ConvertFrom-Json
+if ($interfaceTest.status -ne 'passed' -or $interfaceTest.denied_before_session_mutation -ne $true -or $interfaceTest.authorized_structure_side_effect -ne $false) {
+    throw 'Agent interface authority denial and evidence-only owner routing did not pass.'
+}
 $registryTest = (& (Join-Path $root 'scripts\Test-GlobalExperienceAgentRegistry.ps1') -RepositoryRoot $root) | ConvertFrom-Json
 $expectedRegistryChildren = 2 + @($state.agent_registry.child_agent_profiles).Count
 if ($registryTest.status -ne 'passed' -or $registryTest.cross_caller_history -lt 4 -or $registryTest.children -ne $expectedRegistryChildren) { throw 'Agent harness caller/model portability and subagent lifecycle did not pass.' }

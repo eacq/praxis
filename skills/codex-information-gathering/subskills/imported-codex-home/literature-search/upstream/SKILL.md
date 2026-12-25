@@ -66,6 +66,8 @@ For complex, multi-faceted research questions. Gemini deep research mode synthes
 
 ### Step 3: Execute Search
 
+This checkout has no `scripts/search/` helpers. Use an authorized search tool available in the current session, record the actual sources, and flag missing coverage. The commands below require a complete matching installation.
+
 ```bash
 # Semantic Scholar — paper metadata, citations, author search
 # Free, no API key needed

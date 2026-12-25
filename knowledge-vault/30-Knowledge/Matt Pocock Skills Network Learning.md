@@ -1,6 +1,7 @@
 ---
 id: concept-matt-pocock-skills-network-learning
 type: concept
+status: guarded
 
 promotion_authority: user-candidate-processing-20260718
 promotion_status: guarded
@@ -8,6 +9,7 @@ source: https://github.com/mattpocock/skills;commit=9603c1cc8118d08bc1b3bf34cf71
 verified: false
 learning_audience: codex
 codex_learning: Matt Pocock skills reinforce skill economy through invocation load, information hierarchy, explicit completion criteria, repo-local setup documents, and feedback loops; external skills can be installed only after necessity, value, compatibility, and verification are established.
+owner: codex-learning
 ---
 
 # Matt Pocock Skills Network Learning

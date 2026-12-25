@@ -18,9 +18,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
+$series = & (Join-Path $PSScriptRoot 'Get-ExperienceVersionSeries.ps1') -RepositoryRoot $root
 $architectureRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..\..')).Path
 if (-not $ReleaseTitle) { $ReleaseTitle = $Tag }
-if (-not $ReleaseNote) { $ReleaseNote = "docs/release-notes/v$Version.md" }
+if (-not $ReleaseNote) { $ReleaseNote = "docs/release-notes/$($series.prefix)v$Version.md" }
+if ([IO.Path]::IsPathRooted($ReleaseNote) -or $ReleaseNote -match '(^|[\\/])\.\.([\\/]|$)') { throw 'Release note must be repository-relative.' }
 $releaseNotePath = Join-Path $root $ReleaseNote
 if (-not (Test-Path -LiteralPath $releaseNotePath -PathType Leaf)) { throw "Release note is missing: $ReleaseNote" }
 $currentVersion = (Get-Content -LiteralPath (Join-Path $root 'VERSION') -Raw -Encoding UTF8).Trim()
@@ -39,6 +41,7 @@ function Invoke-RepositoryGit([string[]]$Arguments) {
     $githubCommand = Join-Path $root 'skills\codex-git-operations\scripts\Invoke-GitHubNetworkCommand.ps1'
     $remoteUrl = ''
     $remoteIndex = [Array]::IndexOf($Arguments, 'push')
+    if ($remoteIndex -lt 0) { $remoteIndex = [Array]::IndexOf($Arguments, 'fetch') }
     if ($remoteIndex -ge 0 -and $Arguments.Count -gt ($remoteIndex + 1)) {
         $remoteUrl = (& git -C $root remote get-url $Arguments[$remoteIndex + 1] 2>$null).Trim()
     }
@@ -77,11 +80,22 @@ function Get-RemoteTagCommit([string]$Remote, [string]$TagName) {
 }
 
 if ($Apply) { & (Join-Path $PSScriptRoot 'Test-CodexGitRecoveryPreflight.ps1') -RepositoryRoot $root | Out-Null }
-$head = (& git -C $root rev-parse HEAD).Trim()
-$status = @(& git -C $root status --porcelain)
+$head = ([string](& git -C $root rev-parse HEAD)).Trim()
+if ($LASTEXITCODE -ne 0 -or -not $head) { throw 'Missing local HEAD.' }
+& git check-ref-format "refs/tags/$Tag"
+if ($LASTEXITCODE -ne 0 -or $Tag.StartsWith('-')) { throw 'Invalid release tag.' }
+$status = @(& git --no-optional-locks -C $root status --porcelain)
+if ($LASTEXITCODE -ne 0) { throw 'Local status unavailable.' }
 $nonLifecycleStatus = @($status | Where-Object { $_ -notmatch '^\s*M\s+\.codex/project/state\.json$' })
 if ($nonLifecycleStatus.Count -gt 0) { throw 'Release publication resume requires a clean worktree.' }
 
+if (-not $Apply) {
+    [ordered]@{
+        result='release-publication-plan'; mode=$Mode; version=$Version; tag=$Tag; commit=$head
+        applied=$false; remote_verification='not-run'; release_url=''; steps=@()
+    } | ConvertTo-Json -Depth 4
+    return
+}
 $privateRepository = Get-GitHubRepositoryName 'origin'
 $publicRepository = Get-GitHubRepositoryName 'public'
 if ($Mode -eq 'Public' -and -not $SkipRemoteIdentityCheck) {
@@ -104,7 +118,7 @@ if ($originMain -ne $head) {
 }
 
 if ($Mode -eq 'Public') {
-    & git -C $root fetch --quiet public main 2>$null | Out-Null
+    Invoke-RepositoryGit @('-C', $root, 'fetch', 'public', 'main', '--quiet') | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Could not fetch public/main.' }
     $publicMain = Get-RemoteRefCommit 'public' 'refs/heads/main'
     if ($publicMain -and $publicMain -ne $head) {
@@ -185,7 +199,7 @@ if ($Apply) {
         $state | Add-Member -NotePropertyName last_release_tag -NotePropertyValue $Tag -Force
         if ($releaseUrl) { $state | Add-Member -NotePropertyName last_release_url -NotePropertyValue $releaseUrl -Force }
         $state | Add-Member -NotePropertyName updated_at -NotePropertyValue (Get-Date).ToString('o') -Force
-        [IO.File]::WriteAllText($statePath, ($state | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
+        [IO.File]::WriteAllText($statePath, ($state | ConvertTo-Json -Depth 100), [Text.UTF8Encoding]::new($false))
     }
 }
 

@@ -105,6 +105,13 @@ maintained knowledge base, and safety boundary.
    state; stale named profiles fail closed instead of silently using an older
    contract. Domain knowledge and private/user-specific facts are never copied
    through this structural channel.
+   Also run `agent/80-maintenance/Sync-AgentRelationEvolution.ps1 -Apply` for
+   relationship changes. Planning and delegation generate a current Agent
+   Relation Snapshot with parent affiliation, redacted shared error references,
+   Shared Information Units, owner-routed Shared Functional Units, and the
+   smallest eligible Collaboration Mode. This derived graph may evolve from
+   current evidence, but it never changes canonical owners, parent affiliation,
+   authority, write surfaces, template minimums, or tool gates.
    Use `agent/40-runtime/Invoke-GlobalExperienceAgent.ps1 -Mode Run -Operation StartWork
    -Apply` to create durable work and retrieve relevant records. Use `Continue`
    with the same session ID from another authorized caller or compatible model

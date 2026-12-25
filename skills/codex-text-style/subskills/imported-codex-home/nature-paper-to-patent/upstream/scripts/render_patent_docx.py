@@ -241,7 +241,14 @@ def validate(data: dict) -> None:
     missing = [key for key in required if key not in data]
     if missing:
         raise ValueError(f"Missing required keys: {', '.join(missing)}")
-    numbers = [claim.get("number") for claim in data["claims"]]
+    claims = data["claims"]
+    if not isinstance(claims, list) or not claims:
+        raise ValueError("Expected a non-empty list of claims")
+    for claim in claims:
+        if (not isinstance(claim, dict) or type(claim.get("number")) is not int
+                or not isinstance(claim.get("text"), str) or not claim["text"].strip()):
+            raise ValueError("Each claim needs an integer number and non-empty text")
+    numbers = [claim["number"] for claim in claims]
     if numbers != list(range(1, len(numbers) + 1)):
         raise ValueError(f"Claim numbers must be consecutive integers starting at 1: {numbers}")
 
@@ -263,6 +270,8 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    if args.output.resolve() == args.draft.resolve() or (args.output.exists() and args.output.samefile(args.draft)):
+        raise SystemExit("Output must differ from the source draft")
     data = json.loads(args.draft.read_text(encoding="utf-8"))
     validate(data)
     document = Document()

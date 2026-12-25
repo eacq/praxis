@@ -1,0 +1,8 @@
+{
+  "name": "@f-codex/agent-collaboration-desktop",
+  "productName": "智能体协作工作台",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.js",
+  "description": "Global Experience Agent 协作工作台独立桌面端：与网络端口端共享同一前端核心、同一 web-service 后端与同一 GEA 投影/动作适配器。"
+}

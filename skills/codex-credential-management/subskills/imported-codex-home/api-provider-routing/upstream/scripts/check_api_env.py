@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 from dataclasses import dataclass
@@ -96,16 +97,25 @@ def selected_vars(args: Iterable[str]) -> tuple[EnvVar, ...]:
 
 
 def main(argv: list[str]) -> int:
-    items = selected_vars(argv[1:])
+    parser = argparse.ArgumentParser(description="List matching API variable names without their values.")
+    parser.add_argument("--process-only", action="store_true", help="skip Windows registry lookup")
+    parser.add_argument("filters", nargs="*")
+    args = parser.parse_args(argv[1:])
+    items = selected_vars(args.filters)
+    if not items:
+        parser.error("no matching environment variable names")
+    missing_required = []
     print("API environment status (values hidden)")
     print("=" * 78)
     for item in items:
-        status = "SET" if is_set(item.name) else "missing"
+        present = bool(os.environ.get(item.name)) if args.process_only else is_set(item.name)
+        if item.required and not present:
+            missing_required.append(item.name)
+        status = "SET" if present else "missing"
         marker = "required" if item.required else "optional"
         print(f"{item.name:28} {status:8} {marker:8} zchat={item.replaceable_by_zchat}")
         print(f"  skills: {item.skills}")
         print(f"  purpose: {item.purpose}")
-    missing_required = [item.name for item in ENV_VARS if item.required and not is_set(item.name)]
     if missing_required:
         print("\nMissing required-for-common-local-workflow variables:")
         for name in missing_required:

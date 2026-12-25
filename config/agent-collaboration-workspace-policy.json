@@ -1,0 +1,636 @@
+{
+  "schema_version": 4,
+  "status": "active",
+  "model": "agent-collaboration-workspace-policy",
+  "owner": "codex-self-evolution",
+  "architecture_owner": "codex-architecture-iteration",
+  "experience_owner": "codex-experience-capture",
+  "installation_owner": "codex-tool-installation",
+  "purpose": "Project the existing Global Experience Agent durable state into a stable, read-only collaboration workspace and discover non-secret runtime-source capabilities without creating a second controller or mutating provider state.",
+  "canonical_terms": {
+    "workspace": "Agent Collaboration Workspace",
+    "runtime_source_adapter": "Runtime Source Adapter",
+    "work_item": "Work Item",
+    "attempt": "Attempt",
+    "run_event": "Run Event",
+    "save_point": "Save Point",
+    "attention_item": "Attention Item",
+    "trigger": "Trigger",
+    "assignee": "Assignee",
+    "execution_log": "Execution Log",
+    "human_review": "Human Review",
+    "task_settings": "Work Item Settings",
+    "layout_preferences": "Workspace Layout Preferences",
+    "move_request": "Work Item Move Request",
+    "optimization_assessment": "Optimization Assessment"
+  },
+  "source_grounding": {
+    "multica": {
+      "repository": "https://github.com/multica-ai/multica",
+      "revision": "main",
+      "commit": "90eadd940a47b55d654a1496b04520ef69a1188c",
+      "latest_release_observed": "main@2026-08-11",
+      "license": "Multica License: Apache-2.0 text plus additional hosted-service, embedding, attribution, and branding conditions",
+      "local_source_reference": ".runtime/software/multica/releases/main-90eadd94"
+    },
+    "cc_switch": {
+      "repository": "https://github.com/farion1231/cc-switch",
+      "official_site": "https://ccswitch.io/zh/",
+      "version_observed": "v3.19.2",
+      "database_schema_observed": 16,
+      "local_profile": ".codex/project/runtime-source-profile.json"
+    },
+    "collaboration_landscape": {
+      "minimum_sources": 10,
+      "sources_reviewed": 14,
+      "classes": [
+        "AI-AI",
+        "human-AI",
+        "human-human",
+        "durable workflow",
+        "company management",
+        "project management",
+        "communication UI"
+      ]
+    }
+  },
+  "stable_projection": {
+    "truth_sources": [
+      "durable Agent state",
+      "append-only Agent events",
+      "current Agent Relation Snapshot",
+      "child state",
+      "resource ledger"
+    ],
+    "objects": [
+      "work_items",
+      "attempts",
+      "run_events",
+      "save_points",
+      "attention_items",
+      "team_relations",
+      "runtime_sources",
+      "resource_evidence",
+      "optimization_assessment"
+    ],
+    "work_item_statuses": [
+      "backlog",
+      "todo",
+      "in_progress",
+      "in_review",
+      "done",
+      "blocked",
+      "cancelled"
+    ],
+    "legacy_status_aliases": {
+      "ready": "todo",
+      "attention": "blocked",
+      "review": "in_review",
+      "completed": "done"
+    },
+    "attempt_statuses": [
+      "deferred",
+      "queued",
+      "dispatched",
+      "waiting_local_directory",
+      "running",
+      "completed",
+      "failed",
+      "cancelled"
+    ],
+    "completion_rule": "An Attempt completing proves only that one Agent turn settled. A Work Item becomes done only after its acceptance criteria and final accountable review are satisfied.",
+    "event_policy": "Copy only a typed allowlist of non-secret event fields; preserve unknown event types as type and timestamp without copying arbitrary payloads.",
+    "active_run_rule": "An active run keeps its creation-time immutable snapshot. Policy, skill, information-unit, functional-unit, provider, or adapter changes affect only a later run after validation and activation.",
+    "consistency_rule": "Events accelerate projection refresh; durable state and accepted save points remain the final calibration source.",
+    "maximum_timeline_events": 200,
+    "optimization_assessment_contract": "config/agent-optimization-assessment-contract.json"
+  },
+  "runtime_source_adapters": {
+    "contract": {
+      "stable_fields": [
+        "source_kind",
+        "capability_requirements",
+        "model_family_preference",
+        "tool_schema_requirements",
+        "context_requirement",
+        "cost_budget",
+        "latency_budget",
+        "fallback_policy",
+        "route_scope",
+        "authority_scope",
+        "credential_ref",
+        "compatibility_contract_version"
+      ],
+      "credential_rule": "credential_ref is an opaque reference only; credentials, headers, endpoints, payloads, auth caches, and provider configuration bodies never enter Agent state or the workspace projection.",
+      "selection_rule": "Autonomous selection produces a capability plan only. Execution, live provider switching, credentials, and global configuration writes retain their existing gates.",
+      "isolation_rule": "A CC Switch current provider is app-scoped, not child-session-scoped. Concurrent children must share the current route or use genuinely isolated profiles; no child may race a global provider switch.",
+      "fallback_rule": "When an adapter, schema, capability, isolation lease, or canary is inconclusive, retain native Codex routing and emit a degraded plan instead of guessing or editing the CC Switch database."
+    },
+    "codex_native": {
+      "probe": "executable and capability handshake",
+      "compatibility": "Probe current capabilities; do not infer permanent compatibility from a version range or parse raw natural-language task output."
+    },
+    "cc_switch": {
+      "mode": "read-only-capability-discovery",
+      "authority": "CC Switch owns provider, model, proxy, and live-configuration projections; the Global Experience Agent owns work, delegation, authority, and save points.",
+      "safe_reads": [
+        "installation version metadata",
+        "process presence",
+        "read-only SQLite schema version",
+        "table and column existence",
+        "non-secret aggregate counts",
+        "health endpoint when already active"
+      ],
+      "forbidden_reads": [
+        "settings_config",
+        "meta",
+        "payload",
+        "server_config",
+        "settings.value",
+        "endpoint URL",
+        "live backup body",
+        "prompt content",
+        "request log body",
+        "session ID",
+        "error body",
+        "auth files",
+        "SQL exports",
+        "database backups",
+        "log bodies"
+      ],
+      "forbidden_writes": [
+        "direct database update",
+        "live config mutation",
+        "credential copy",
+        "provider switch from the read-only projection",
+        "service start or stop"
+      ]
+    }
+  },
+  "interaction_model": {
+    "source_pattern": "Multica issue/task/squad/run separation and desktop interaction architecture adapted to, but governed by, the existing Global Experience Agent",
+    "triggers": [
+      "explicit user request",
+      "authorized Continue or Resume",
+      "leader delegation",
+      "child completion return",
+      "manual retry after repair"
+    ],
+    "leader_protocol": [
+      "read the durable Work Item and current accepted context",
+      "route to the smallest registered owner or bounded child Agent",
+      "record one typed delegation with acceptance criteria and a merge verifier",
+      "stop after dispatch instead of duplicating the child work",
+      "re-evaluate only after a child return, user steer, or lifecycle event",
+      "keep the root Work Item in progress until the overall acceptance criteria pass",
+      "leave final done disposition to the accountable verifier"
+    ],
+    "operation_mapping": {
+      "create_work_item": "StartWork",
+      "continue_work_item": "Continue",
+      "recover_work_item": "Resume",
+      "choose_assignee": "RouteOwner",
+      "dispatch_attempt": "DelegateSubagent",
+      "record_child_result": "CompleteSubagent",
+      "accept_child_result": "JoinSubagent",
+      "stop_child_attempt": "CancelSubagent",
+      "final_review": "CompleteIteration"
+    },
+    "authority_rule": "UI labels, role descriptions, prompts, and collaboration modes never grant authority. Every mutating operation continues through the existing Global Experience Agent interface and owner gates.",
+    "retry_rule": "Do not blindly retry authentication, quota, configuration, or model errors. Preserve the save point, repair the cause, then Resume or retry through the typed lifecycle.",
+    "dedup_rule": "Do not create another root controller or duplicate a queued or active child for the same bounded goal."
+  },
+  "ui": {
+    "mode": "standalone-web-desktop-fusion-with-native-overlay-compat",
+    "sections": [
+      "workspace sidebar",
+      "work board",
+      "work-item inspector",
+      "attention inbox",
+      "team and relations",
+      "runtime sources",
+      "resource evidence",
+      "execution log"
+    ],
+    "mutation_endpoints": true,
+    "interactive_controls": [
+      "same-column drag reorder is a local layout preference",
+      "cross-column drag creates a GEA-governed Work Item Move Request",
+      "context menu exposes typed workspace actions",
+      "Work Item Settings edit priority, labels, due date, and human review requirement",
+      "sidebar and inspector widths are bounded local layout preferences"
+    ],
+    "task_settings_schema": {
+      "stored_by": "workspace-action-adapter",
+      "truth_owner": "global-experience-agent-for-lifecycle; workspace-for-annotations",
+      "fields": [
+        "priority",
+        "labels",
+        "due_at",
+        "human_review_required"
+      ],
+      "write_rule": "validate schema, record audit command, refresh projection; never overwrite durable Agent state"
+    },
+    "codex_entry": "A version/hash/anchor-locked local Codex Runtime Overlay adds a built-in sidebar destination and direct React route at /agent-collaboration. A trusted-sender-only Electron IPC projection channel reads one fixed sanitized Global Experience Agent projection path; a separate fixed-enum action channel invokes the existing typed Agent action adapter without accepting paths or arbitrary arguments. MCP central view is a degraded fallback and the right-side Browser is never the normal entry.",
+    "visual_contract": "Use the current pinned Multica desktop UI as the primary visual and interaction reference: AppSidebar, workspace navigation, Issue/Work Item board, right-side Execution Log inspector, semantic design tokens, compact density, durable tab/view state, and selected-state behavior. Codex contributes only the outer host destination and must not replace the Multica interaction hierarchy.",
+    "raw_schema_dependency": false,
+    "fallback": "Unknown Codex version, official ASAR hash, renderer anchor, preload anchor, main-process anchor, overlay hash, or IPC manifest refuses the Overlay launch. The official package remains untouched; MCP central view is the first fallback and the browser file is explicit opt-in only."
+  },
+  "native_runtime_overlay": {
+    "status": "active",
+    "revision": "v1.87-native-26.1023-reanchor",
+    "supported_package": "OpenAI.Codex_26.1023.6123.0_x64__2p2nqsd0c76g0",
+    "supported_app_version": "26.1023.50603",
+    "source_asar_sha256": "773eaad4039291c80217d62c97711bb0e4b941fcf4429aaeeb3b04856c4e83ab",
+    "native_route": "/agent-collaboration",
+    "native_sidebar_id": "builtin:agent-collaboration",
+    "bridge": "trusted Electron preload/main IPC projection channel xnc:workspace plus bounded action channel xnc:workspace-action; fixed projection path; no HTTP listener",
+    "launcher": "scripts/Start-CodexNativeCollaborationOverlay.ps1",
+    "double_click_entry": "启动-Codex原生协作工作台.cmd",
+    "official_package_modified": false,
+    "unknown_version_behavior": "refuse",
+    "version_detection": "latest-installed-package",
+    "anchor_store": "config/codex-native-collaboration-overlay-anchors.json"
+  },
+  "standalone_surfaces": {
+    "fusion_rule": "One shared frontend core (agent/10-interfaces/codex-multica-shell/ui), one shared backend (agent/10-interfaces/codex-multica-shell/web-service.mjs), and one GEA projection/action adapter power the web port surface and the desktop EXE surface. Neither surface creates a second controller or writes durable state directly; the Codex native overlay remains a retained compatibility entry.",
+    "web_surface": {
+      "service": "agent/10-interfaces/codex-multica-shell/web-service.mjs",
+      "launcher": "scripts/Start-AgentCollaborationWeb.ps1",
+      "default_port": 9765,
+      "host": "127.0.0.1",
+      "localhost_only": true,
+      "token_auth": "64-hex session token, header X-Codex-Collaboration-Token or HttpOnly same-site cookie",
+      "endpoints": [
+        "/health",
+        "/api/workspace",
+        "/api/actions",
+        "/api/vault-file"
+      ],
+      "projection_read_only": true,
+      "mutation_endpoints": true
+    },
+    "desktop_surface": {
+      "app": "agent/10-interfaces/codex-collaboration-desktop",
+      "launcher": "scripts/Start-AgentCollaborationDesktop.ps1",
+      "packager": "scripts/New-AgentCollaborationDesktopPackage.ps1",
+      "product_exe": "agent/10-interfaces/codex-collaboration-desktop/dist/win-unpacked/Agent-Collaboration-Workbench.exe",
+      "runtime": "Electron runtime reused from the local DeepSeek Harness desktop reference checkout",
+      "embedding": "in-process embedded web-service; the window loads the same http://127.0.0.1:<port>/?token=... surface"
+    },
+    "unified_launcher": "scripts/Start-AgentCollaborationWorkbench.ps1",
+    "authority_boundary": "Standalone web and desktop surfaces are projection/action adapters only; they never bypass GEA owner, interface, terminology, credential, Git, release, or publication gates."
+  },
+  "dynamic_evolution": {
+    "lifecycle": [
+      "candidate",
+      "observed",
+      "verified",
+      "admitted",
+      "active",
+      "deprecated",
+      "retired"
+    ],
+    "automatic_changes_allowed": [
+      "refresh a read-only projection",
+      "refresh non-secret capability probes",
+      "preserve unknown fields at source boundaries",
+      "mark an adapter degraded",
+      "rank a compatible runtime-source plan"
+    ],
+    "automatic_changes_forbidden": [
+      "change canonical owner",
+      "change parent affiliation",
+      "expand authority",
+      "expand write surface",
+      "weaken a tool gate",
+      "rewrite an active snapshot",
+      "switch provider",
+      "read or copy credentials",
+      "install or start a service",
+      "publish",
+      "delete"
+    ],
+    "activation_gate": "Verified behavior plus terminology admission; material structure still requires RequestStructureChange and the architecture gate.",
+    "invalidation": [
+      "source commit or release changes",
+      "Codex capability handshake changes",
+      "CC Switch schema or ownership changes",
+      "projection leaks a forbidden field",
+      "active-run immutability fails",
+      "authority or write-surface expansion is observed"
+    ]
+  },
+  "experience_agent_integration": {
+    "truth_owner": "global-experience-agent",
+    "multica_role": "visual, frontend-architecture, collaboration-orchestration, and runtime-queue reference",
+    "content_sources": [
+      "durable Agent session",
+      "23 owner Agents",
+      "information units",
+      "functional units",
+      "child Agent lifecycle",
+      "accepted save points",
+      "terminology admission",
+      "resource evidence"
+    ],
+    "authority_precedence": "Global Experience Agent owner, authority, save-point, terminology, privacy, installation, credential, Git, release, and publication gates take precedence over analogous Multica roles or UI affordances.",
+    "single_controller_rule": "The Multica-derived shell and queue are adapters and projections only. They never create a second issue truth source, root controller, owner registry, or authority model.",
+    "write_activation_rule": "A Multica-style queue or UI action becomes executable only after it maps to an existing typed Global Experience Agent operation and passes its owner and acceptance gates; the UI never writes durable state directly."
+  },
+  "adopted_surfaces": [
+    "work goal separated from bounded attempts",
+    "persistent Work Item status separated from Attempt execution status",
+    "explicit trigger and assignee recorded for every delegated child",
+    "append-only run events and execution detail",
+    "leader-routed child delegation where the leader stops after dispatch and re-evaluates on return",
+    "attention inbox for blockers, user gates, and restart-required exits",
+    "provider-neutral runtime descriptors and capability probes",
+    "resource, health, retry, and recovery evidence",
+    "read-only board and timeline projection",
+    "schema-tolerant boundaries and compatibility fallback"
+  ],
+  "rejected_surfaces": [
+    "second Global Experience Agent or Multica control plane",
+    "new PostgreSQL truth source",
+    "default danger-full-access or automatic approval",
+    "unreviewed skill import",
+    "role descriptions or UI actions granting authority",
+    "Codex app-server experimental protocol as the default local path",
+    "direct CC Switch database writes",
+    "copied Multica UI or branding"
+  ],
+  "deferred_surfaces": [
+    "WebSocket service",
+    "automatic provider switching",
+    "public Multica deployment",
+    "background autopilot",
+    "workflow DAG editor",
+    "increased child concurrency without measured resource evidence"
+  ],
+  "verification": {
+    "runtime_source_snapshot": "agent/40-runtime/Get-AgentRuntimeSourceSnapshot.ps1",
+    "workspace_projection": "agent/40-runtime/Get-AgentCollaborationWorkspace.ps1",
+    "react_host_view": "agent/10-interfaces/codex-multica-shell/ui",
+    "static_view_fallback": "agent/80-maintenance/New-AgentCollaborationWorkspaceView.ps1",
+    "attempt_queue_slice": "agent/40-runtime/Invoke-AgentChildAttemptQueue.ps1",
+    "codex_host_shell_adapter": "agent/10-interfaces/codex-multica-shell",
+    "codex_entry_fallback": "plugins/agent-collaboration-workspace",
+    "launcher": "scripts/Start-CodexNativeCollaborationOverlay.ps1",
+    "tests": [
+      "scripts/Test-AgentRuntimeSourceAdapter.ps1",
+      "scripts/Test-AgentCollaborationWorkspace.ps1",
+      "scripts/Test-AgentChildAttemptQueue.ps1",
+      "scripts/Test-CodexNativeCollaborationOverlay.ps1",
+      "agent/10-interfaces/codex-native-collaboration-shell/test-overlay-builder.mjs",
+      "agent/10-interfaces/codex-multica-shell/test-server.mjs",
+      "agent/10-interfaces/codex-multica-shell/ui/src/core/workspace.test.ts",
+      "scripts/Test-AgentPlatformPlanManifest.ps1",
+      "scripts/Sync-AgentCollaborationPlatformPlan.ps1"
+    ],
+    "required_checks": [
+      "current source snapshot",
+      "missing source degradation",
+      "malformed source degradation",
+      "unknown-field tolerance",
+      "secret redaction",
+      "active snapshot immutability",
+      "Work Item and Attempt status separation",
+      "leader stop-after-dispatch contract",
+      "Multica-derived React shell with attribution",
+      "Global Experience Agent projection injection",
+      "durable queue CAS and lease semantics",
+      "read-only UI",
+      "Codex host capability probe",
+      "no authority expansion"
+    ],
+    "contract_tests": [
+      "scripts/Test-AgentDecisionRequest.ps1",
+      "scripts/Test-AgentResourceEvidence.ps1",
+      "scripts/Test-AgentOptimizationAssessmentV3.ps1",
+      "scripts/Test-AgentPlanningGraphV3.ps1",
+      "scripts/Test-AgentOwnerCapability.ps1"
+    ]
+  },
+  "contract_registry": [
+    {
+      "id": "agent-optimization-assessment",
+      "path": "config/agent-optimization-assessment-contract.json",
+      "schema_version": 3,
+      "owner": "codex-architecture-iteration"
+    },
+    {
+      "id": "agent-work-item-planning",
+      "path": "config/agent-work-item-planning-contract.json",
+      "schema_version": 3,
+      "owner": "codex-workflow-design"
+    },
+    {
+      "id": "agent-decision-request",
+      "path": "config/agent-decision-request-contract.json",
+      "schema_version": 2,
+      "owner": "codex-self-evolution"
+    },
+    {
+      "id": "agent-resource-evidence",
+      "path": "config/agent-resource-evidence-contract.json",
+      "schema_version": 1,
+      "owner": "codex-architecture-iteration"
+    },
+    {
+      "id": "agent-owner-capability",
+      "path": "config/agent-owner-capability-contract.json",
+      "schema_version": 1,
+      "owner": "codex-architecture-iteration"
+    }
+  ],
+  "extension_allowlist": {
+    "model": "agent-workspace-extension-allowlist",
+    "behavior_on_unregistered": "reject-with-explicit-error",
+    "kinds": [
+      {
+        "kind": "graph_provider",
+        "contract": "agent-work-item-planning"
+      },
+      {
+        "kind": "subgraph_provider",
+        "contract": "agent-work-item-planning"
+      },
+      {
+        "kind": "rerun_policy_provider",
+        "contract": "agent-work-item-planning"
+      },
+      {
+        "kind": "decision_request_kind",
+        "contract": "agent-decision-request"
+      },
+      {
+        "kind": "resource_evidence_kind",
+        "contract": "agent-resource-evidence"
+      },
+      {
+        "kind": "capability_descriptor_field",
+        "contract": "agent-owner-capability"
+      },
+      {
+        "kind": "assessment_descriptor",
+        "contract": "agent-optimization-assessment"
+      }
+    ]
+  },
+  "unregistered_contract_behavior": "reject-with-explicit-error",
+  "action_annotations": {
+    "model": "agent-workspace-action-annotations",
+    "confirmation_rule": "executing and destructive actions require an explicit user confirmation before dispatch",
+    "destructive_actions": [
+      "ArchiveWorkItem",
+      "Continue",
+      "Resume"
+    ],
+    "kinds": [
+      "read-only",
+      "mutating",
+      "executing"
+    ],
+    "actions": {
+      "Refresh": {
+        "kind": "read-only",
+        "confirmation": "none",
+        "reversible": true,
+        "durability": "none"
+      },
+      "InspectRecovery": {
+        "kind": "read-only",
+        "confirmation": "none",
+        "reversible": true,
+        "durability": "none"
+      },
+      "QueueList": {
+        "kind": "read-only",
+        "confirmation": "none",
+        "reversible": true,
+        "durability": "none"
+      },
+      "CreateWorkItem": {
+        "kind": "mutating",
+        "confirmation": "none",
+        "reversible": true,
+        "durability": "plan-store"
+      },
+      "ArchiveWorkItem": {
+        "kind": "mutating",
+        "confirmation": "explicit",
+        "reversible": true,
+        "durability": "plan-store",
+        "rollback_hint": "Work items can be restored from archived_work_items in the plan store; keep the archived id in the audit trail."
+      },
+      "PlanWorkItem": {
+        "kind": "mutating",
+        "confirmation": "none",
+        "reversible": true,
+        "durability": "plan-store"
+      },
+      "DecomposeWorkItem": {
+        "kind": "mutating",
+        "confirmation": "none",
+        "reversible": true,
+        "durability": "plan-store"
+      },
+      "MoveWorkItem": {
+        "kind": "mutating",
+        "confirmation": "none",
+        "reversible": true,
+        "durability": "plan-store"
+      },
+      "UpdateWorkItemSettings": {
+        "kind": "mutating",
+        "confirmation": "none",
+        "reversible": true,
+        "durability": "plan-store"
+      },
+      "AskWorkItem": {
+        "kind": "mutating",
+        "confirmation": "none",
+        "reversible": false,
+        "durability": "plan-store"
+      },
+      "SaveWorkItem": {
+        "kind": "mutating",
+        "confirmation": "none",
+        "reversible": true,
+        "durability": "plan-store"
+      },
+      "Continue": {
+        "kind": "executing",
+        "confirmation": "explicit",
+        "reversible": false,
+        "durability": "durable-state",
+        "rollback_hint": "A continue dispatch cannot be undone; the accepted save point and append-only audit rows bound the rollback."
+      },
+      "Resume": {
+        "kind": "executing",
+        "confirmation": "explicit",
+        "reversible": false,
+        "durability": "durable-state",
+        "rollback_hint": "A resume dispatch cannot be undone; recovery evidence rows and the session state pin the restart boundary."
+      },
+      "RouteOwner": {
+        "kind": "executing",
+        "confirmation": "none",
+        "reversible": true,
+        "durability": "durable-state"
+      },
+      "RepairError": {
+        "kind": "mutating",
+        "confirmation": "none",
+        "reversible": true,
+        "durability": "durable-state"
+      },
+      "RepairErrorCluster": {
+        "kind": "mutating",
+        "confirmation": "none",
+        "reversible": true,
+        "durability": "durable-state"
+      },
+      "DecisionRequestNew": {
+        "kind": "mutating",
+        "confirmation": "none",
+        "reversible": true,
+        "durability": "plan-store"
+      },
+      "DecisionRequestAnswer": {
+        "kind": "mutating",
+        "confirmation": "none",
+        "reversible": false,
+        "durability": "plan-store"
+      },
+      "DecisionRequestExpire": {
+        "kind": "mutating",
+        "confirmation": "none",
+        "reversible": false,
+        "durability": "plan-store"
+      },
+      "AnswerDecision": {
+        "kind": "mutating",
+        "confirmation": "explicit",
+        "reversible": false,
+        "durability": "decision-store",
+        "rollback_hint": "An answer cannot be withdrawn; record a follow-up decision request instead of editing the answered one."
+      },
+      "SetWorkItemPlan": {
+        "kind": "mutating",
+        "confirmation": "explicit",
+        "reversible": true,
+        "durability": "plan-store"
+      }
+    },
+    "action_count": 21,
+    "field_contract": [
+      "kind",
+      "confirmation",
+      "reversible",
+      "durability",
+      "rollback_hint(destructive only)"
+    ]
+  }
+}

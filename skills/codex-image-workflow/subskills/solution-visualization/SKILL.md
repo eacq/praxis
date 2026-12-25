@@ -26,11 +26,11 @@ Do not add a visual merely because a solution exists.
      Mermaid source in the answer so it remains reviewable and editable.
    - `svg`: exact geometry or a deterministic construction that needs crisp
      labels and scale-independent lines. Validate all labels and geometry.
-   - `png`: chart-like quantitative comparison or a dense visual whose labels
-     need lossless raster delivery. Inspect it at final display size.
-   - `generated-raster`: complex conceptual explanation only. Use the
-     `solution-explanation` prompt template and a sanitized summary; record
-     prompt provenance and inspect every factual label.
+   - `png` with action `render-lossless-chart-or-comparison`: a quantitative
+     visual requiring lossless delivery. Inspect it at final display size.
+   - `png` with action `request-sanitized-generated-raster`: a complex
+     conceptual explanation. Use the `solution-explanation` prompt template
+     and a sanitized summary; record provenance and inspect every factual label.
    - `none`: retain a concise written explanation.
 4. Put the visual immediately after the reasoning step it explains. Use Chinese
    labels matching the written solution, add a short caption, and make the

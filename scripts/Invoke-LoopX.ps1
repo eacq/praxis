@@ -73,5 +73,27 @@ if ($isArchitectureContext -and (-not $hasRegistry -or -not $hasRuntimeRoot)) {
     if (-not $hasRuntimeRoot) { $prefixArguments += @('--runtime-root', $defaultRuntimeRoot) }
     $effectiveArguments = @($prefixArguments + $effectiveArguments)
 }
+
+$defaultRuntimeRoot = Join-Path $repositoryRoot '.runtime\loopx-trajectory'
+$capabilityReuse = & (Join-Path $PSScriptRoot 'Resolve-LoopXVerifiedCapabilityReuse.ps1') `
+    -LoopXArguments $effectiveArguments `
+    -DefaultRuntimeRoot $defaultRuntimeRoot
+if ($capabilityReuse) {
+    $formatIndex = [Array]::IndexOf($effectiveArguments, '--format')
+    $jsonRequested = $formatIndex -ge 0 -and ($formatIndex + 1) -lt $effectiveArguments.Count -and $effectiveArguments[$formatIndex + 1] -eq 'json'
+    if (-not $jsonRequested) {
+        $jsonRequested = @($effectiveArguments | Where-Object { $_ -eq '--format=json' }).Count -gt 0
+    }
+    if ($jsonRequested) {
+        $capabilityReuse | ConvertTo-Json -Depth 8
+    } else {
+        "already_exists: true"
+        "todo_id: $($capabilityReuse.todo_id)"
+        "reused_verified_capability: true"
+        "target_capabilities: $(@($capabilityReuse.target_capabilities) -join ',')"
+    }
+    exit 0
+}
+
 & $python -c $entrypoint @effectiveArguments
 exit $LASTEXITCODE

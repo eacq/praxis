@@ -7,6 +7,11 @@ import argparse
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+
+SESSION_FIELDS = ("id", "title", "updated_at", "started_at", "cwd", "paths",
+                  "is_pinned", "desktop_description", "workspace_root")
 
 
 def read_json_lines(path: Path):
@@ -84,6 +89,14 @@ def read_desktop_state(codex_home: Path) -> dict:
     }
 
 
+def catalog_sources(codex_home: Path) -> dict[str, str]:
+    return {
+        "session_index": str(codex_home / "session_index.jsonl"),
+        "active_sessions": str(codex_home / "sessions"),
+        "archived_sessions": str(codex_home / "archived_sessions"),
+    }
+
+
 def build_catalog(codex_home: Path) -> dict:
     index = read_session_index(codex_home / "session_index.jsonl")
     desktop = read_desktop_state(codex_home)
@@ -128,11 +141,7 @@ def build_catalog(codex_home: Path) -> dict:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "privacy": "Metadata only. No prompts, responses, credentials, or tool payloads.",
         "provider_independent": True,
-        "sources": {
-            "session_index": str(codex_home / "session_index.jsonl"),
-            "active_sessions": str(codex_home / "sessions"),
-            "archived_sessions": str(codex_home / "archived_sessions"),
-        },
+        "sources": catalog_sources(codex_home),
         "session_count": len(sessions),
         "unreadable_session_files": unreadable,
         "desktop": {
@@ -147,7 +156,15 @@ def build_catalog(codex_home: Path) -> dict:
 
 def write_catalog(catalog: dict, output: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    handle = NamedTemporaryFile(mode="w", encoding="utf-8", dir=output.parent,
+                                prefix=f".{output.name}.", suffix=".tmp", delete=False)
+    temporary = Path(handle.name)
+    try:
+        with handle:
+            handle.write(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n")
+        temporary.replace(output)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def query_catalog(catalog: dict, query: str) -> list[dict]:
@@ -157,15 +174,35 @@ def query_catalog(catalog: dict, query: str) -> list[dict]:
     ]).casefold()]
 
 
+def query_snapshot(output: Path, codex_home: Path, query: str) -> list[dict]:
+    try:
+        catalog = json.loads(output.read_text(encoding="utf-8-sig"))
+        if catalog["schema_version"] != 1 or catalog["sources"] != catalog_sources(codex_home):
+            return []
+        matches = query_catalog(catalog, query)
+        return [{field: item[field] for field in SESSION_FIELDS} for item in matches]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--codex-home", type=Path, default=Path.home() / ".codex")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--refresh", action="store_true", help="write the catalog even without a query")
     parser.add_argument("--query", help="filter metadata records after rebuilding the catalog")
+    parser.add_argument("--cached", action="store_true",
+                        help="query the existing snapshot first; rebuild on a miss or invalid snapshot")
     args = parser.parse_args()
+    if args.cached and not args.query:
+        parser.error("--cached requires --query")
 
     output = args.output or args.codex_home / "conversation-history" / "catalog.json"
+    if args.cached and not args.refresh:
+        matches = query_snapshot(output, args.codex_home, args.query)
+        if matches:
+            print(json.dumps(matches, ensure_ascii=False, indent=2))
+            return 0
     catalog = build_catalog(args.codex_home)
     if args.refresh or args.query:
         write_catalog(catalog, output)

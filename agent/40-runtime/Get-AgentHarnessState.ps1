@@ -108,6 +108,10 @@ $agentIntentRecognition = [pscustomobject]@{
     layers = if ($intentPolicy) { @($intentPolicy.layers.id) } else { @() }
     routes = if ($intentPolicy) { @($intentPolicy.routes.operation) } else { @() }
     l2_status = if ($intentPolicy) { [string]$intentPolicy.safety.llm_adapter_status } else { $null }
+    terminology_source = if ($intentPolicy) { [string]$intentPolicy.terminology.source } else { $null }
+    terminology_external_source_types = if ($intentPolicy) { @($intentPolicy.terminology.external_evidence.allowed_source_types) } else { @() }
+    grill_me_enabled = if ($intentPolicy) { [bool]$intentPolicy.grill_me.enabled } else { $false }
+    grill_me_max_questions = if ($intentPolicy) { [int]$intentPolicy.grill_me.max_questions } else { 0 }
     event = 'intent_classified'
     no_authority_elevation_rule = 'intent labels never grant authority or bypass owner gates'
 }
@@ -211,6 +215,7 @@ $agentCodebaseMemory = [pscustomobject]@{
     entry_owner = if ($codebaseMemoryPolicy) { [string]$codebaseMemoryPolicy.entry_owner } else { 'codex-self-evolution' }
     policy = $codebaseMemoryPolicyPath
     canonical_project = if ($codebaseMemoryPolicy) { $codebaseMemoryPolicy.canonical_project } else { $null }
+    automatic_indexing = if ($codebaseMemoryPolicy) { $codebaseMemoryPolicy.automatic_indexing } else { $null }
     callable_discovery = if ($codebaseMemoryPolicy) { $codebaseMemoryPolicy.callable_discovery } else { $null }
     allowed_operations = if ($codebaseMemoryPolicy) { @($codebaseMemoryPolicy.allowed_operations) } else { @() }
     lifecycle = if ($codebaseMemoryPolicy) { @($codebaseMemoryPolicy.agent_use_lifecycle) } else { @() }
@@ -238,6 +243,11 @@ $structuralOptimizationPolicyPath = 'config/agent-structural-optimization-policy
 $structuralOptimizationPolicy = $null
 if (Test-Path -LiteralPath (Join-Path $root $structuralOptimizationPolicyPath) -PathType Leaf) {
     $structuralOptimizationPolicy = Get-Content -LiteralPath (Join-Path $root $structuralOptimizationPolicyPath) -Raw -Encoding UTF8 | ConvertFrom-Json
+}
+$relationEvolutionPolicyPath = 'config/agent-relation-evolution-policy.json'
+$relationEvolutionPolicy = $null
+if (Test-Path -LiteralPath (Join-Path $root $relationEvolutionPolicyPath) -PathType Leaf) {
+    $relationEvolutionPolicy = Get-Content -LiteralPath (Join-Path $root $relationEvolutionPolicyPath) -Raw -Encoding UTF8 | ConvertFrom-Json
 }
 
 $toolGates = @($agentSystemManifest.tool_gates | ForEach-Object {
@@ -276,10 +286,12 @@ $extensionSurfaces = @(
 )
 
 $agentEntry = [pscustomobject]@{
-    default_route = 'every Codex project entry starts or resumes Global Experience Agent durable work through agent/40-runtime/Invoke-GlobalExperienceAgent.ps1 after codex-self-evolution project entry unless the user explicitly authorizes a turn-level skip'
+    default_route = 'after codex-self-evolution project entry, use light entry for eligible tasks; otherwise start or resume Global Experience Agent durable work through agent/40-runtime/Invoke-GlobalExperienceAgent.ps1 unless explicitly skipped by the user'
     startup_policy = [pscustomobject]@{
         default = 'auto-start-or-resume'
-        skip_requires = 'explicit user authorization for this turn'
+        skip_requires = 'eligible light entry without prior state, or explicit user authorization for this turn'
+        light_entry_cases = @('self-contained ordinary Q&A', 'single-repository read-only diagnosis')
+        project_durable_rule_takes_precedence = $true
         startup_operations = @(
             'Run StartWork',
             'Resume',
@@ -295,7 +307,7 @@ $agentEntry = [pscustomobject]@{
         authority_boundary = 'automatic Agent startup records durable work and retrieves relevant records only; it does not authorize Git, release, installation, credential, publication, destructive cleanup, top-owner, or Agent-structure mutation'
     }
     applies_to = @(
-        'all Codex project entries by default unless explicit user-authorized skip',
+        'all Codex entries outside light entry or an explicit user-authorized skip',
         'global experience system',
         'experience capture',
         'learning and external method adoption',
@@ -307,7 +319,7 @@ $agentEntry = [pscustomobject]@{
     )
     entry_protocol = @(
         'load project authority',
-        'refresh F-codex graph when callable',
+        'when structural evidence is needed or a refresh is requested, refresh F-codex with the callable index tool',
         'retrieve relevant Agent memory when useful',
         'classify Auto intent before operation permission evaluation',
         'create bounded task contract',
@@ -771,6 +783,18 @@ $missing = @(
         required_optimizations = if ($structuralOptimizationPolicy) { @($structuralOptimizationPolicy.required_optimizations) } else { @() }
         synchronization_controller = if ($structuralOptimizationPolicy) { $structuralOptimizationPolicy.synchronization_controller } else { $null }
         runtime_snapshot_provider = if ($structuralOptimizationPolicy) { $structuralOptimizationPolicy.runtime_snapshot_provider } else { $null }
+    }
+    relation_evolution_policy = [pscustomobject]@{
+        source = $relationEvolutionPolicyPath
+        model = if ($relationEvolutionPolicy) { $relationEvolutionPolicy.model } else { $null }
+        layers = if ($relationEvolutionPolicy) { @($relationEvolutionPolicy.layers) } else { @() }
+        relation_types = if ($relationEvolutionPolicy) { @($relationEvolutionPolicy.relation_types) } else { @() }
+        shared_information_units = if ($relationEvolutionPolicy) { @($relationEvolutionPolicy.shared_information_units) } else { @() }
+        shared_functional_units = if ($relationEvolutionPolicy) { @($relationEvolutionPolicy.shared_functional_units) } else { @() }
+        collaboration_modes = if ($relationEvolutionPolicy) { @($relationEvolutionPolicy.collaboration_modes) } else { @() }
+        snapshot_provider = if ($relationEvolutionPolicy) { $relationEvolutionPolicy.verification.snapshot_provider } else { $null }
+        synchronization_controller = if ($relationEvolutionPolicy) { $relationEvolutionPolicy.verification.synchronization_controller } else { $null }
+        canonical_change_gate = if ($relationEvolutionPolicy) { $relationEvolutionPolicy.evolution.canonical_change_gate } else { $null }
     }
     global_experience_agent = [pscustomobject]@{
         controller = 'agent\40-runtime\Invoke-GlobalExperienceAgent.ps1'

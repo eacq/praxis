@@ -67,8 +67,7 @@ def get_slide_images(ppt_project_dir: str) -> List[str]:
 
     def slide_sort_key(path: str) -> Tuple[int, str]:
         filename = os.path.basename(path)
-        stem = os.path.splitext(filename)[0]
-        return (int(re.search(r"^slide_(\d+)", stem).group(1)), filename.lower())
+        return (int(slide_name_pattern.fullmatch(filename).group(1)), filename.lower())
 
     # 按页码排序，避免 slide_10 排在 slide_2 前面。
     # 同页码多文件时按文件名稳定排序。

@@ -106,7 +106,8 @@ def _api_target_label() -> str:
 
 def _is_atlascloud_base_url(base_url: str) -> bool:
     hostname = urlparse(base_url).hostname or ""
-    return "atlascloud.ai" in hostname.lower()
+    host = hostname.lower().rstrip(".")
+    return host == "atlascloud.ai" or host.endswith(".atlascloud.ai")
 
 
 def _preview_endpoint(kind: str) -> str:

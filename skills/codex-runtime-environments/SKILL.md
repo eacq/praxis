@@ -1,63 +1,48 @@
 ---
 name: codex-runtime-environments
-description: Create, select, reproduce, and audit project-local Python, PowerShell, CMD, dependency, and launcher environments.
+description: "Runtime environment: create, select, reproduce, and audit Python, PowerShell, CMD, dependency, and launcher setups. Use when an environment drifts, a script needs a reproducible interpreter, or dependencies need auditing."
+license: Internal repository terms; see README.md.
+metadata:
+  owner: "codex-runtime-environments"
+  capability_kind: "owner-skill"
+  invocation_class: "model-invoked"
+  version: "2"
+  entry: "skills/codex-runtime-environments/SKILL.md"
+  verification: "scripts/validate.ps1"
 ---
 
 # Codex Runtime Environments
 
-Keep the canonical base definition and usage ledger in `$ARCHITECTURE_ROOT\runtime-environments`; keep the physical base environment in the ignored `$ARCHITECTURE_ROOT\.runtime\envs\codex-foundation` (`base` is a Conda-reserved name). Each project owns `.codex/runtime`, including its environment, dependency declarations, lock snapshot, launchers, and evidence.
+Use for interpreter or launcher selection, environment drift, dependency management, encoding and task-scoped resource cleanup. Work from the project root, required imports, interpreter constraints and current authority. Paths starting `scripts/` below are relative to this skill unless marked repository.
 
-Use `$ARCHITECTURE_ROOT\scripts\Resolve-CodexRunRoot.ps1` for runtime scratch space: `.runtime\tmp` for disposable validation fixtures, `.runtime\work` for candidate clones or generated workspaces that may survive until review, and `.runtime\cache` for reusable local caches. Do not default to `%TEMP%`, `%LOCALAPPDATA%`, `$HOME\.cache`, or scattered project folders for Codex-managed runtime work unless an external tool forces that location and the exception is recorded.
+## Readiness and command results
 
-Use `scripts/Release-UsedTaskProcesses.ps1` to release task-scoped leftover
-processes after a bounded task: it matches a configured process name and scope
-pattern, filters by minimum age and a protected-process list (Codex app, Codebase
-Memory MCP, proxy, Adobe, MCP servers), and defaults to dry-run until `-Apply`.
-Run `scripts/Test-ReleaseUsedTaskProcesses.ps1` for the deterministic contract
-check.
+Run `scripts/Manage-CodexEnvironment.ps1 status -ProjectRoot <root>` before a runtime change. Stop on unreadable status. A status check does not initialize, install or clean up.
+Read the outcome for the requested environment or step first. Select the verified operation in the log, not a newer proposal or the entire output. Preserve the log location. Reuse unchanged evidence. Stop when the requested value is verified. Return a field value without its label when requested.
+On failure stop dependent work, fix the cause, safely replay the operation and check the affected path. Serialize changes to a shared lock, ledger or working state.
+- Resolve the project Python explicitly and probe declared imports with `python -s`. Normal user-site imports cannot prove readiness. Report missing dependencies through `codex-error-feedback`. Only safe read-only validation may fall back to another verified runtime. Do not label the original ready.
+- Set `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8` and `PYTHONNOUSERSITE=1` for the bounded child and restore the caller. Use strict UTF-8 without BOM for durable data, including JSON/JSONL. In Windows PowerShell 5.1 use .NET `UTF8Encoding(false)` and check bytes. Keep PowerShell source ASCII or UTF-8 with BOM for non-ASCII.
+- Before parsing or running changed PowerShell, run repository `scripts/Initialize-CodexUtf8Boundary.ps1` then `scripts/Test-RepositoryTextEncoding.ps1 -ChangedPath <paths> -RecordErrorFeedback` in one call. Fast and Balanced `scripts/Invoke-CodexVerification.ps1` perform encoding checks before syntax checks.
+- Check native exit codes immediately. For PowerShell scripts use exceptions and immediate `$?`. A stale or empty `$LASTEXITCODE` is inconclusive. For `rg` check literal paths first. Exit 1 means no matches and higher codes mean errors.
 
-Use `scripts/Invoke-ScriptResourceRelease.ps1` for script/resource control: it
-releases task-scoped leftover processes (via `Release-UsedTaskProcesses.ps1`),
-deletes disposable `.runtime\tmp` items older than a retention window, and
-reports stale `.runtime\work` workspaces as advisory candidates only (never
-deleted automatically). Defaults to dry-run until `-Apply`. The timing ledger
-from `scripts/Invoke-HistoricalTimingAnalysis.ps1 -Ledger` lists every
-functional unit (tool call) with duration and completion status, which drives
-script-control decisions. Run `scripts/Test-ScriptResourceRelease.ps1` for the
-deterministic contract check.
+## Only for environment changes
 
-Use `scripts/Invoke-DataLifecycleCleanup.ps1` at task-end boundaries for the
-full data lifecycle governed by `config/data-lifecycle-policy.json`: it reuses
-the tmp/workspace cleanup above, prunes old pre-iteration backup snapshots and
-old iteration logs to keep-latest windows, and always preserves durable
-sessions, memory, timing evidence, archives, reports, proofs, gates, envelopes,
-and release backups. Defaults to dry-run until `-Apply`; stale workspaces stay
-advisory. `Invoke-CompleteGlobalExperienceIteration.ps1` and
-`Invoke-VerifiedPrivateCommit.ps1` call it automatically when a task ends. Run
-`scripts/Test-DataLifecycleCleanup.ps1` for the deterministic contract check.
+Use the manager above. Prefer existing Miniconda. `init-base` is canonical only. Definitions and ledger belong in `$ARCHITECTURE_ROOT\runtime-environments`, base in `.runtime\envs\codex-foundation` (`base` is reserved). Keep project packages out of the base. `init-project -ProjectRoot <root>` owns the project prefix, manifest, requirements, lock, launchers and evidence in `.codex/runtime`.
 
-Use `scripts/Manage-CodexEnvironment.ps1`:
+- `profiles` lists groups. `add-profile -Profile <name>` and `add -Package <name>` with `-ProjectRoot <root>` record intent without installation. Installation needs explicit authority, notice and `-Apply` for add operations. Route external tools and environment manager upgrades through `codex-tool-installation`. Never silently install.
+- Install profiles together with user-site disabled. Refresh the lock from that prefix only after success, then verify imports. A failed lock refresh preserves the previous snapshot and blocks success. Use `record-use` with actual outcome and evidence. Failed or unverified uses cannot promote. `recommend` requires three verified successes across two projects. Review compatibility and duplication in [policy](references/policy.md) before promotion, schema or rule changes.
+- For file launchers and DPAPI helpers use `scaffold-file-tools` and `file-tools.ps1 probe`. Start with `office-media-basic` for Office, basic PDF and images, `pdf-layout-advanced` for PyMuPDF or `document-markdown-ai` for MarkItDown/Docling. See [profile fields](references/file-tool-profiles.md) and canonical `runtime-environments/tool-profiles.json` as needed. Hand credential scope to `codex-credential-management` and environment proof to `codex-task-execution`. Never commit environments, credentials, ciphertext, caches or activation state.
 
-1. Run `status` before mutation.
-2. Run `init-base` only for the canonical architecture; run `init-project -ProjectRoot <root>` for projects.
-3. Run `profiles` to inspect reusable dependency groups. Use `add-profile -Profile office-media-basic` to record Word/PPT/PDF/image intent; add `-Apply` only after the required installation notice.
-4. Run `scaffold-file-tools` to create project-local file-processing launchers and DPAPI secret helper scripts under `.codex/runtime`.
-5. Use `add -Package <name> -ProjectRoot <root> -Apply` only after the required installation notice. Without `-Apply`, record intent only.
-6. Run `record-use` after a dependency-backed operation succeeds. Record failed or unverified attempts without promoting them.
-7. Run `recommend` to produce candidates. Promote only dependencies verified in at least two projects and three successful uses, after checking compatibility and duplication.
+## Only for scratch or cleanup
 
-For a validator or builder, probe its declared imports before treating the selected interpreter as usable. If the primary runtime lacks a required package, create structured error feedback and use an already verified interpreter only for safe read-only validation when available. Do not silently install a package, do not label the primary runtime ready, and record the missing dependency as an environment gap for later review.
-Use `python -s` for runtime probes that decide readiness. A project runtime is not ready merely because normal `python` can import from the current user's site-packages. Dependency profiles must install as a coherent group into the project prefix with user-site disabled, then refresh the project lock file from the same isolated environment.
+Use repository `scripts/Resolve-CodexRunRoot.ps1` for disposable `.runtime\tmp`, reviewable `.runtime\work` and reusable `.runtime\cache`. Record tool-forced exceptions and cleanup boundaries. Preview before authorized `-Apply`.
 
-At PowerShell/Python boundaries, resolve the project interpreter explicitly and set `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8`, and `PYTHONNOUSERSITE=1` for the bounded child process, restoring the caller environment afterward. Durable data, text, and JSON/JSONL artifacts use strict UTF-8 without BOM. Windows PowerShell 5.1 `Set-Content`, `Add-Content`, and `Out-File -Encoding UTF8` write a BOM and are not valid durable data writers; use `.NET` UTF-8 APIs with `UTF8Encoding(false)` and verify bytes rather than console rendering. PowerShell source is the deliberate exception: keep `.ps1` and `.psm1` ASCII when feasible, but require a UTF-8 BOM when non-ASCII source is necessary so Windows PowerShell 5.1 parses it correctly.
+- `scripts/Release-UsedTaskProcesses.ps1` checks name, task scope, age and protections including Codex, MCP, Codebase Memory, proxies and Adobe. Never stop protected processes. Supplying `-ProcessTable` always simulates process handling, even for an empty list or with `-Apply`. Do not treat a simulated plan as a termination.
+- `scripts/Invoke-ScriptResourceRelease.ps1` handles scoped release and expired temporary files. Limit deletion to the runtime tmp tree. Preserve recent descendants and links. Stale workspaces are advisory only. Use repository `scripts/Invoke-HistoricalTimingAnalysis.ps1 -Ledger` for measured decisions.
+- At task end `scripts/Invoke-DataLifecycleCleanup.ps1` follows `config/data-lifecycle-policy.json` for backup and iteration log retention. Preserve sessions, user state, memory, timing, archives, reports, proofs, gates, envelopes and release backups. Global completion and verified private commit already invoke cleanup.
 
-File workflows should prefer the lightest profile that fits: `office-media-basic` for `python-docx`, `python-pptx`, `pypdf`, and `Pillow`; `pdf-layout-advanced` for `PyMuPDF`; `document-markdown-ai` for `markitdown` or `docling` conversion pipelines. Generated tools import packages lazily and report missing dependencies through `file-tools.ps1 probe`.
+## Verify
 
-Never install project-only packages into the base environment. Prefer the existing Miniconda backend; do not install or upgrade environment managers silently. Do not commit physical environments, credentials, DPAPI ciphertext, caches, or machine-specific activation state. Read [policy.md](references/policy.md) when changing schemas or promotion rules.
+Return observed status and relevant probe or cleanup report. For manager changes run `scripts/Test-CodexCommandOutcome.ps1` in Windows PowerShell 5.1 and PowerShell 7. For cleanup changes run the relevant `scripts/Test-ReleaseUsedTaskProcesses.ps1`, `scripts/Test-ScriptResourceRelease.ps1` or `scripts/Test-DataLifecycleCleanup.ps1`. Repository `scripts/validate.ps1` is the full gate.
 
-## Example
-
-```powershell
-.\scripts\Manage-CodexEnvironment.ps1 status -ProjectRoot .\test-project
-.\scripts\Manage-CodexEnvironment.ps1 scaffold-file-tools -ProjectRoot .\test-project
-```
+[Shared responsibilities and authority](../codex-self-evolution/subskills/collaborative-operating-model/SKILL.md#roles-and-authority).

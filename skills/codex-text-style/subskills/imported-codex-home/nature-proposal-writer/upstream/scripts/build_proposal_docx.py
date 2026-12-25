@@ -17,8 +17,14 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 import re
 
-inpath = sys.argv[1]
-outpath = sys.argv[2] if len(sys.argv) > 2 else inpath.replace('.md', '.docx')
+from pathlib import Path
+
+if len(sys.argv) not in (2, 3):
+    raise SystemExit("Usage: build_proposal_docx.py input.md [output.docx]")
+inpath = Path(sys.argv[1])
+outpath = Path(sys.argv[2]) if len(sys.argv) == 3 else inpath.with_suffix(".docx")
+if inpath.resolve() == outpath.resolve() or (outpath.exists() and outpath.samefile(inpath)):
+    raise SystemExit("Output must differ from the Markdown input")
 
 doc = Document()
 

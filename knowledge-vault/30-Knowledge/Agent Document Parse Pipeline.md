@@ -1,4 +1,5 @@
 ---
+id: concept-agent-document-parse-pipeline
 title: Agent Document Parse Pipeline
 type: information-unit
 status: active
@@ -6,6 +7,7 @@ learning_audience: codex
 codex_learning: Route Agent document intake through codex-office-cli's seven-layer Document/Chunk parse pipeline; require parser strategy and content, structure, performance, and robustness validation before storing parsed content in Agent memory or knowledge.
 source: LesterYu0/feynman-build-workshop episode 03 doc-parse-pipeline
 owner: codex-office-cli
+verified: true
 verification:
   - scripts/Test-AgentDocParsePipeline.ps1
   - scripts/validate.ps1

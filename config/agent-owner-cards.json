@@ -1,0 +1,611 @@
+{
+    "schema_version":  1,
+    "model":  "agent-owner-cards",
+    "generated_by":  "scripts/New-AgentOwnerCards.ps1",
+    "derived_from":  [
+                         "module-registry.json",
+                         "config/agent-owner-connections.json",
+                         "config/agent-owner-capability-contract.json"
+                     ],
+    "owner_count":  23,
+    "cards":  [
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-self-evolution",
+                      "status":  "active",
+                      "role":  "root Agent lifecycle controller",
+                      "plane":  "control",
+                      "stage":  "harness",
+                      "skill":  "skills/codex-self-evolution/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  11,
+                      "cost_class":  "high",
+                      "resource_needs":  {
+                                             "time_minutes":  90,
+                                             "tokens":  50000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  4,
+                      "non_triggers":  [
+                                           "codex-requirement-authoring: ambiguous goal",
+                                           "codex-workflow-design: multi-step plan"
+                                       ],
+                      "verifier":  "scripts/Test-AgentHarnessContract.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  "global_iteration"
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-information-gathering",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "evidence",
+                      "stage":  "snapshot",
+                      "skill":  "skills/codex-information-gathering/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  27,
+                      "cost_class":  "medium",
+                      "resource_needs":  {
+                                             "time_minutes":  45,
+                                             "tokens":  25000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-learning: capability gap",
+                                           "codex-conversation-continuity: task continuity"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-requirement-authoring",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "control",
+                      "stage":  "contract",
+                      "skill":  "skills/codex-requirement-authoring/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  3,
+                      "cost_class":  "low",
+                      "resource_needs":  {
+                                             "time_minutes":  15,
+                                             "tokens":  8000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-workflow-design: multi-step plan",
+                                           "codex-task-execution: implementation"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-task-execution",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "control",
+                      "stage":  "execute",
+                      "skill":  "skills/codex-task-execution/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  16,
+                      "cost_class":  "medium",
+                      "resource_needs":  {
+                                             "time_minutes":  45,
+                                             "tokens":  25000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-architecture-iteration: owner topology",
+                                           "codex-information-gathering: repository orientation"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-workflow-design",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "control",
+                      "stage":  "dispatch",
+                      "skill":  "skills/codex-workflow-design/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  2,
+                      "cost_class":  "low",
+                      "resource_needs":  {
+                                             "time_minutes":  15,
+                                             "tokens":  8000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-task-execution: implementation",
+                                           "codex-architecture-iteration: owner topology"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-credential-management",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "platform",
+                      "stage":  "dispatch",
+                      "skill":  "skills/codex-credential-management/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  4,
+                      "cost_class":  "high",
+                      "resource_needs":  {
+                                             "time_minutes":  90,
+                                             "tokens":  50000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-tool-installation: software installation",
+                                           "codex-runtime-environments: runtime selection"
+                                       ],
+                      "verifier":  "scripts/Test-AgentHarnessContract.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  "credential"
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-git-operations",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "platform",
+                      "stage":  "savepoint",
+                      "skill":  "skills/codex-git-operations/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  2,
+                      "cost_class":  "high",
+                      "resource_needs":  {
+                                             "time_minutes":  90,
+                                             "tokens":  50000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  4,
+                      "non_triggers":  [
+                                           "codex-project-optimization: missing project lifecycle",
+                                           "codex-skill-packaging: skill packaging"
+                                       ],
+                      "verifier":  "scripts/Test-AgentHarnessContract.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  "git"
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-image-workflow",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "capability",
+                      "stage":  "execute",
+                      "skill":  "skills/codex-image-workflow/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  14,
+                      "cost_class":  "medium",
+                      "resource_needs":  {
+                                             "time_minutes":  45,
+                                             "tokens":  25000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-office-cli: Office automation",
+                                           "codex-text-style: academic prose"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-file-organization",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "capability",
+                      "stage":  "savepoint",
+                      "skill":  "skills/codex-file-organization/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  0,
+                      "cost_class":  "low",
+                      "resource_needs":  {
+                                             "time_minutes":  15,
+                                             "tokens":  8000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-credential-management: credential state",
+                                           "codex-tool-installation: software installation"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-tool-installation",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "platform",
+                      "stage":  "execute",
+                      "skill":  "skills/codex-tool-installation/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  0,
+                      "cost_class":  "high",
+                      "resource_needs":  {
+                                             "time_minutes":  90,
+                                             "tokens":  50000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-runtime-environments: runtime selection",
+                                           "codex-git-operations: Git milestone"
+                                       ],
+                      "verifier":  "scripts/Test-AgentHarnessContract.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  "install"
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-office-cli",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "capability",
+                      "stage":  "execute",
+                      "skill":  "skills/codex-office-cli/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  12,
+                      "cost_class":  "low",
+                      "resource_needs":  {
+                                             "time_minutes":  15,
+                                             "tokens":  8000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  5,
+                      "non_triggers":  [
+                                           "codex-text-style: academic prose",
+                                           "codex-file-organization: file organization"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-experience-capture",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "evidence",
+                      "stage":  "observe",
+                      "skill":  "skills/codex-experience-capture/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  7,
+                      "cost_class":  "medium",
+                      "resource_needs":  {
+                                             "time_minutes":  45,
+                                             "tokens":  25000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-knowledge-system: durable concept",
+                                           "codex-error-feedback: unexpected behavior"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-project-optimization",
+                      "status":  "active",
+                      "role":  "project lifecycle initializer and reconciler",
+                      "plane":  "platform",
+                      "stage":  "session",
+                      "skill":  "skills/codex-project-optimization/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  0,
+                      "cost_class":  "low",
+                      "resource_needs":  {
+                                             "time_minutes":  15,
+                                             "tokens":  8000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-skill-packaging: skill packaging",
+                                           "codex-skill-portability: cross-environment transfer"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-architecture-iteration",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "control",
+                      "stage":  "savepoint",
+                      "skill":  "skills/codex-architecture-iteration/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  0,
+                      "cost_class":  "high",
+                      "resource_needs":  {
+                                             "time_minutes":  90,
+                                             "tokens":  50000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-information-gathering: repository orientation",
+                                           "codex-learning: capability gap"
+                                       ],
+                      "verifier":  "scripts/Test-AgentHarnessContract.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  "top_owner_change"
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-learning",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "evidence",
+                      "stage":  "snapshot",
+                      "skill":  "skills/codex-learning/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  3,
+                      "cost_class":  "low",
+                      "resource_needs":  {
+                                             "time_minutes":  15,
+                                             "tokens":  8000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-conversation-continuity: task continuity",
+                                           "codex-experience-capture: verified iteration"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-skill-packaging",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "platform",
+                      "stage":  "next",
+                      "skill":  "skills/codex-skill-packaging/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  1,
+                      "cost_class":  "low",
+                      "resource_needs":  {
+                                             "time_minutes":  15,
+                                             "tokens":  8000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-skill-portability: cross-environment transfer",
+                                           "codex-self-evolution: project entry"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-knowledge-system",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "evidence",
+                      "stage":  "next",
+                      "skill":  "skills/codex-knowledge-system/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  10,
+                      "cost_class":  "low",
+                      "resource_needs":  {
+                                             "time_minutes":  15,
+                                             "tokens":  8000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-error-feedback: unexpected behavior",
+                                           "codex-exact-word-layout: locked Word template"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-conversation-continuity",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "evidence",
+                      "stage":  "session",
+                      "skill":  "skills/codex-conversation-continuity/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  0,
+                      "cost_class":  "low",
+                      "resource_needs":  {
+                                             "time_minutes":  15,
+                                             "tokens":  8000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-experience-capture: verified iteration",
+                                           "codex-knowledge-system: durable concept"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-runtime-environments",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "platform",
+                      "stage":  "dispatch",
+                      "skill":  "skills/codex-runtime-environments/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  0,
+                      "cost_class":  "low",
+                      "resource_needs":  {
+                                             "time_minutes":  15,
+                                             "tokens":  8000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-git-operations: Git milestone",
+                                           "codex-project-optimization: missing project lifecycle"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-error-feedback",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "evidence",
+                      "stage":  "observe",
+                      "skill":  "skills/codex-error-feedback/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  4,
+                      "cost_class":  "low",
+                      "resource_needs":  {
+                                             "time_minutes":  15,
+                                             "tokens":  8000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-exact-word-layout: locked Word template",
+                                           "codex-image-workflow: image generation"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-skill-portability",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "platform",
+                      "stage":  "dispatch",
+                      "skill":  "skills/codex-skill-portability/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  0,
+                      "cost_class":  "low",
+                      "resource_needs":  {
+                                             "time_minutes":  15,
+                                             "tokens":  8000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-self-evolution: project entry",
+                                           "codex-requirement-authoring: ambiguous goal"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-exact-word-layout",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "capability",
+                      "stage":  "execute",
+                      "skill":  "skills/codex-exact-word-layout/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  2,
+                      "cost_class":  "low",
+                      "resource_needs":  {
+                                             "time_minutes":  15,
+                                             "tokens":  8000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-image-workflow: image generation",
+                                           "codex-office-cli: Office automation"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  },
+                  {
+                      "card_version":  1,
+                      "owner":  "codex-text-style",
+                      "status":  "active",
+                      "role":  "",
+                      "plane":  "capability",
+                      "stage":  "execute",
+                      "skill":  "skills/codex-text-style/SKILL.md",
+                      "invocation_class":  "model-invoked",
+                      "subskill_count":  20,
+                      "cost_class":  "low",
+                      "resource_needs":  {
+                                             "time_minutes":  15,
+                                             "tokens":  8000,
+                                             "basis":  "derived-from-cost-class; not measured"
+                                         },
+                      "triggers_count":  3,
+                      "non_triggers":  [
+                                           "codex-file-organization: file organization",
+                                           "codex-credential-management: credential state"
+                                       ],
+                      "verifier":  "scripts/Test-AgentOwnerConnections.ps1",
+                      "rollback":  "revert the owner-scoped projection or commit; durable state changes require a typed action with audit and a save point",
+                      "next_authority_boundary":  "owner validation and independent installation, credential, publication, destructive, Git, release, and production gates",
+                      "tool_gate":  ""
+                  }
+              ]
+}

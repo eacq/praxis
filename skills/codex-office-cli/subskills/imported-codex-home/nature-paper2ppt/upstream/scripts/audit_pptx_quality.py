@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
+from urllib.parse import unquote, urlsplit
 import re
 import sys
 import zipfile
@@ -89,6 +91,81 @@ def local_name(tag: str) -> str:
 def slide_number_from_path(path: str) -> int:
     match = re.search(r"slide(\d+)\.xml$", path)
     return int(match.group(1)) if match else 0
+
+
+def presentation_order(zf: zipfile.ZipFile) -> list[str]:
+    """Resolve internal slide relationships in show order and reject inconsistent packages."""
+    parts = set(zf.namelist())
+    if len(parts) != len(zf.namelist()):
+        raise SystemExit("Duplicate PPTX package member")
+    pres = "ppt/presentation.xml"
+    links = "ppt/_rels/presentation.xml.rels"
+    if not {pres, links, "[Content_Types].xml", "_rels/.rels"} <= parts:
+        raise SystemExit("Missing presentation or relationships")
+    types = parse_xml(zf.read("[Content_Types].xml"), "[Content_Types].xml")
+    declared = {e.get("PartName", "").lstrip("/") for e in types
+                if e.get("ContentType", "").endswith("presentationml.slide+xml")}
+    ids = parse_xml(zf.read(pres), pres).findall("p:sldIdLst/p:sldId", NS)
+    if not ids:
+        raise SystemExit("Presentation has no slides")
+    rels = {}
+    for link in parse_xml(zf.read(links), links):
+        rid = link.get("Id")
+        if not rid or rid in rels:
+            raise SystemExit("Missing or duplicate presentation relationship id")
+        rels[rid] = link
+    order = []
+    seen = set()
+    identifiers = set()
+    for slide in ids:
+        sid = slide.get("id", "")
+        if not sid.isdecimal() or int(sid) in identifiers:
+            raise SystemExit("Missing or duplicated slide identifier")
+        identifiers.add(int(sid))
+        rid = slide.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id")
+        link = rels.get(rid)
+        if (link is None or not link.get("Type", "").endswith("/slide")
+                or link.get("TargetMode", "Internal") != "Internal"):
+            raise SystemExit("Missing or non-local slide relationship")
+        target = urlsplit(link.get("Target", ""))
+        if target.scheme or target.netloc or target.query or target.fragment:
+            raise SystemExit("Invalid internal slide target")
+        location = unquote(target.path)
+        part = posixpath.normpath(posixpath.join("ppt", location)).lstrip("/")
+        if not part.startswith("ppt/slides/") or part not in parts or part in seen:
+            raise SystemExit(f"Missing, duplicated or misplaced slide: {part}")
+        seen.add(part)
+        order.append(part)
+    listed = {name for name in parts if re.fullmatch("ppt/slides/[^/]+[.]xml", name)}
+    if listed != seen or declared != seen:
+        raise SystemExit("Inconsistent slide list and content types")
+    return order
+
+
+def validate_image_links(zf: zipfile.ZipFile, slide_path: str, root: ET.Element) -> None:
+    images = root.findall(".//a:blip", NS)
+    if not images:
+        return
+    directory, name = posixpath.split(slide_path)
+    path = posixpath.join(directory, "_rels", name + ".rels")
+    if path not in zf.NameToInfo:
+        raise SystemExit(f"Missing slide relationships: {slide_path}")
+    links = {}
+    for link in parse_xml(zf.read(path), path):
+        rid = link.get("Id")
+        if not rid or rid in links:
+            raise SystemExit(f"Missing or duplicate slide relationship: {slide_path}")
+        links[rid] = link
+    for image in images:
+        ref = image.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}embed")
+        link = links.get(ref)
+        if link is None or not link.get("Type", "").endswith("/image") or link.get("TargetMode", "Internal") != "Internal":
+            raise SystemExit(f"Missing or non-embedded slide image: {slide_path}")
+        url = urlsplit(link.get("Target", ""))
+        part = posixpath.normpath(posixpath.join(directory, unquote(url.path))).lstrip("/")
+        if (url.scheme or url.netloc or url.query or url.fragment or not part.startswith("ppt/media/")
+                or part not in zf.NameToInfo or not zf.getinfo(part).file_size):
+            raise SystemExit(f"Missing or invalid slide image part: {slide_path}")
 
 
 def get_slide_size(zf: zipfile.ZipFile) -> tuple[int, int]:
@@ -259,15 +336,12 @@ def audit_pptx(path: Path) -> dict:
     slide_summaries: list[dict] = []
     with zipfile.ZipFile(path) as zf:
         slide_cx, slide_cy = get_slide_size(zf)
-        slide_paths = sorted(
-            (name for name in zf.namelist() if re.match(r"ppt/slides/slide\d+\.xml$", name)),
-            key=slide_number_from_path,
-        )
+        slide_paths = presentation_order(zf)
         media_count = len([name for name in zf.namelist() if name.startswith("ppt/media/")])
         notes_count = len([name for name in zf.namelist() if name.startswith("ppt/notesSlides/notesSlide") and name.endswith(".xml")])
-        for slide_path in slide_paths:
-            slide_no = slide_number_from_path(slide_path)
+        for slide_no, slide_path in enumerate(slide_paths, 1):
             root = parse_xml(zf.read(slide_path), slide_path)
+            validate_image_links(zf, slide_path, root)
             shapes = extract_shapes(root)
             add_bounds_findings(findings, slide_no, shapes, slide_cx, slide_cy)
             add_text_findings(findings, slide_no, shapes)
@@ -276,6 +350,7 @@ def audit_pptx(path: Path) -> dict:
             slide_summaries.append(
                 {
                     "slide": slide_no,
+                    "part": slide_path,
                     "shape_count": len(shapes),
                     "image_count": sum(1 for s in shapes if s.kind == "image"),
                     "text_chars": sum(len(s.text) for s in shapes if s.text),

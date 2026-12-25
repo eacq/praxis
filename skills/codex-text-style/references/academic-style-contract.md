@@ -32,16 +32,9 @@ Before delivery, compare the revised text with the source.
 
 ## Output Shapes
 
-Use a minimal revision when the requested scope is clear:
+For a polishing request, deliver the revised passage or file in the requested format. Include a change note when requested or when a material choice needs the author's attention. A report of the reviewer's own checks belongs outside the manuscript.
 
-```text
-Revised text
-
-Change summary: clarity, cohesion, terminology, or register changes.
-Open risks: only unresolved meaning or evidence risks.
-```
-
-Use a diagnostic report when the request is broad or the change could alter meaning:
+Use a diagnostic report when the user asks for review:
 
 ```text
 Location: section or paragraph

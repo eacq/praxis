@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "model": "agent-owner-self-assessment-template",
+  "status": "active",
+  "purpose": "A single owner-authored self-assessment record: one hypothesis, its evidence, the rollback path, the decision and the promotion target. The template is data, not permission.",
+  "required_fields": [
+    "candidate_id",
+    "owner_id",
+    "hypothesis",
+    "evidence",
+    "rollback_plan",
+    "decision",
+    "promotion",
+    "trial"
+  ],
+  "fields": {
+    "candidate_id": { "type": "string", "description": "Stable id of the changed behavior or artifact." },
+    "owner_id": { "type": "string", "description": "Owner who authored the candidate; must exist in config/agent-owner-cards.json." },
+    "hypothesis": { "type": "string", "description": "Falsifiable expectation of the change." },
+    "evidence": {
+      "type": "array",
+      "min_items": 2,
+      "item": { "source": "repo-relative path", "summary": "what the source shows", "verified": "boolean" }
+    },
+    "rollback_plan": {
+      "type": "object",
+      "required": ["command", "verification"],
+      "description": "One executable command plus the narrowest gate that proves restoration."
+    },
+    "decision": {
+      "type": "object",
+      "required": ["status", "decided_by", "decided_at", "basis"],
+      "status_values": ["proposed", "approved", "rejected", "rolled_back"]
+    },
+    "promotion": {
+      "type": "object",
+      "required": ["target", "preconditions"],
+      "description": "Where the candidate goes if verified; never auto-promoted."
+    },
+    "trial": {
+      "type": "object",
+      "required": ["window", "observations"],
+      "window": { "start": "ISO-8601", "end": "ISO-8601" }
+    }
+  },
+  "validation": {
+    "evidence_sources_must_exist": true,
+    "rollback_command_must_be_executable": true,
+    "decision_status_enum": ["proposed", "approved", "rejected", "rolled_back"],
+    "promotion_requires_approved_decision": true
+  }
+}

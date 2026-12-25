@@ -18,6 +18,8 @@ Usage: python3 drawio2pptx.py <file.drawio> [-o out.pptx] [--scale N]
 import argparse
 import os
 import struct
+import runpy
+from functools import lru_cache
 import subprocess
 import sys
 import tempfile
@@ -34,11 +36,23 @@ def page_names(path):
     return [d.get("name") for d in diagrams] if diagrams else [None]
 
 
+@lru_cache(maxsize=1)
+def _png_validator():
+    # Run the sibling by path, also when invoked from another working directory.
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "repair_png.py")
+    return runpy.run_path(script)["needs_repair"]
+
+
 def png_size(path):
     """(width, height) in pixels from a PNG's IHDR header."""
     with open(path, "rb") as f:
-        head = f.read(24)
-    return struct.unpack(">II", head[16:24])
+        data = f.read()
+    if _png_validator()(data):
+        raise ValueError("incomplete PNG end chunk")
+    width, height = struct.unpack_from(">II", data, 16)
+    if not (0 < width < 2**31 and 0 < height < 2**31):
+        raise ValueError("invalid PNG dimensions")
+    return width, height
 
 
 def export_page(drawio_file, index, out_png, scale):
@@ -80,8 +94,11 @@ def main():
         for i, name in enumerate(names, 1):            # draw.io --page-index is 1-based
             png = os.path.join(tmp, f"page{i}.png")
             if not export_page(args.file, i, png, args.scale):
-                sys.stderr.write(f"warning: page {i} export failed — skipped\n")
-                continue
+                sys.exit(f"error: page {i} export failed, presentation not saved")
+            try:
+                pw, ph = png_size(png)
+            except (OSError, ValueError) as exc:
+                sys.exit(f"error: invalid page {i} export: {exc}")
             slide = prs.slides.add_slide(blank)
             top_pad = margin
             if name:
@@ -94,7 +111,6 @@ def main():
                 top_pad = Emu(180000) + title_h
 
             cw, ch = sw - 2 * int(margin), sh - int(top_pad) - int(margin)
-            pw, ph = png_size(png)
             scale = min(cw / pw, ch / ph)              # fit, preserve aspect
             iw, ih = int(pw * scale), int(ph * scale)
             left = Emu(int((sw - iw) / 2))

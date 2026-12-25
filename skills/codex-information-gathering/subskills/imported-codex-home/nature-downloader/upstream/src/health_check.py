@@ -6,12 +6,13 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from pathlib import Path
 from typing import Any, Optional
 
-from config import CONFIG_DIR, load_config
+from config import CONFIG_DIR, load_config, validate
 from validators import validate_carsi_entry, validate_sso_domain
 
 # 缓存文件
@@ -25,12 +26,14 @@ def _load_cache() -> Optional[dict[str, Any]]:
     try:
         with open(CACHE_FILE, "r", encoding="utf-8") as f:
             return json.load(f)
-    except (json.JSONDecodeError, OSError):
+    except (json.JSONDecodeError, UnicodeDecodeError, OSError):
         return None
 
 
 def _save_cache(data: dict[str, Any]) -> None:
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    if CACHE_FILE.is_symlink():
+        raise ValueError("自检缓存不能指向符号链接")
     with open(CACHE_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
@@ -65,11 +68,12 @@ def _diagnose_failure(cfg: dict[str, Any]) -> list[str]:
     return suggestions
 
 
-def health_check(force: bool = False) -> dict[str, Any]:
+def health_check(force: bool = False, *, candidate: Optional[dict[str, Any]] = None) -> dict[str, Any]:
     """执行连通性自检。
 
     参数：
         force: 是否跳过缓存强制检测
+        candidate: 临时向导输入，既不读取也不改写配置和缓存
 
     返回：
         {
@@ -80,14 +84,7 @@ def health_check(force: bool = False) -> dict[str, Any]:
             "suggestions": [...]  # 仅失败时
         }
     """
-    # 检查缓存
-    if not force:
-        cache = _load_cache()
-        if cache and (time.time() - cache.get("checked_at_ts", 0)) < CACHE_TTL:
-            cache["cached"] = True
-            return cache
-
-    cfg = load_config()
+    cfg = load_config() if candidate is None else candidate
     if cfg is None:
         return {
             "ok": False,
@@ -96,6 +93,20 @@ def health_check(force: bool = False) -> dict[str, Any]:
             "details": ["未找到配置，请先运行配置向导"],
             "suggestions": ["说「配置学校」或「/reconfig」进入配置向导"],
         }
+
+    errors = validate(cfg)
+    if errors:
+        return {"ok": False, "checked_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                "cached": False, "details": errors, "suggestions": ["请复核配置后重试"]}
+    fingerprint = hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest()
+    if candidate is None and not force:
+        cache = _load_cache()
+        if (isinstance(cache, dict) and cache.get("config_digest") == fingerprint
+                and type(cache.get("ok")) is bool and isinstance(cache.get("details"), list)
+                and isinstance(cache.get("checked_at"), str)):
+            stamp = cache.get("checked_at_ts")
+            if type(stamp) in (int, float) and 0 <= time.time() - stamp < CACHE_TTL:
+                return dict(cache, cached=True)
 
     details: list[str] = []
     all_ok = True
@@ -134,8 +145,8 @@ def health_check(force: bool = False) -> dict[str, Any]:
     if not all_ok:
         result["suggestions"] = _diagnose_failure(cfg)
 
-    # 写缓存
-    _save_cache(result)
+    if candidate is None:
+        _save_cache(dict(result, config_digest=fingerprint))
 
     return result
 

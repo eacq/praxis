@@ -211,7 +211,8 @@ def _models_request(base_url: str, api_key: str, timeout: int) -> bool:
 
 def _is_atlascloud_base_url(base_url: str) -> bool:
     hostname = urllib.parse.urlparse(base_url).hostname or ""
-    return "atlascloud.ai" in hostname.lower()
+    host = hostname.lower().rstrip(".")
+    return host == "atlascloud.ai" or host.endswith(".atlascloud.ai")
 
 
 def _doctor(args: argparse.Namespace) -> int:

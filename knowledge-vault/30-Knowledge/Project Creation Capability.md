@@ -9,6 +9,7 @@ codex_learning: A project is created in the experience system when evidence is c
 aliases:
   - project bootstrap capability
   - experience-backed project creation
+owner: codex-project-optimization
 ---
 
 # Project Creation Capability

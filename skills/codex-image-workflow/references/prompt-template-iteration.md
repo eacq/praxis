@@ -7,7 +7,7 @@ private prompt copied from a chat.
 ## Template lifecycle
 
 1. Start from the closest template in `prompt-templates/`.
-2. Render a request with `scripts/New-ChatGPTImageRequest.ps1 -Template`.
+2. Render a request with `scripts/New-ChatGPTImageRequest.ps1 -DelegatedBy visual-design-agent -Template` from the delegated visual-design Agent.
 3. Generate through the logged-in OpenAI/ChatGPT route available to the host.
 4. Record the accepted prompt file, output path, manual edits, and failure notes
    in the project image request folder.

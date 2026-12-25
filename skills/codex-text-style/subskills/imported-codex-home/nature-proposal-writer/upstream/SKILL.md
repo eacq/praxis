@@ -14,6 +14,8 @@ metadata:
 
 # researchwrite — proposal-first 科研写作 pipeline
 
+> [本地缺件](../../../../../../docs/SKILL-DEPENDENCIES.md) · 本地缺模板和评分细则，还缺 compose、revise、hybrid 三份模式说明和填写范例。只按已提供证据梳理提纲与疑点，勿模拟专项评分。仅在资料齐全时执行下文依赖这些文件的步骤。
+
 受 autonovel（状态机+打分）、professor（动态专家）、brainstorming（入口追问）、anti-AI-writing（语言清理）启发的科研写作状态机。**不是通用"帮我写论文"prompt。**
 
 ## 核心原则

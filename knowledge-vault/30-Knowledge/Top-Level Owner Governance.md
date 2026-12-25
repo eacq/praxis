@@ -6,6 +6,7 @@ source: authorized-top-level-owner-economy-review-2026-07-18
 verified: true
 learning_audience: codex
 codex_learning: A top-level owner can evolve only with explicit current-iteration user authority, an evidence-backed boundary comparison, a rollback or migration condition, and validation; otherwise retain the owner and improve it internally.
+owner: codex-architecture-iteration
 ---
 
 # Top-Level Owner Governance

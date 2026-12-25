@@ -128,8 +128,8 @@ if (@(Compare-Object $mappedOwners $networkOwners).Count -gt 0 -or @($ownerNetwo
 $agentRegistry = Get-Content -LiteralPath $agentRegistryPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $conceptAgents = @($agentRegistry.concept_agents)
 $childStates = @($agentRegistry.dynamic_subagents.states)
-if ($agentRegistry.root_agent.id -ne 'global-experience-agent' -or $conceptAgents.Count -ne 5) {
-    throw 'Agent registry must expose one canonical root Agent and five concept Agents.'
+if ($agentRegistry.root_agent.id -ne 'global-experience-agent' -or $conceptAgents.Count -ne 6) {
+    throw 'Agent registry must expose one canonical root Agent and six concept Agents.'
 }
 if ($mapping.concept_agent_count -ne $conceptAgents.Count -or $mapping.specialist_agent_count -ne $mappedOwners.Count) {
     throw 'Architecture mapping Agent counts have drifted from the executable registries.'

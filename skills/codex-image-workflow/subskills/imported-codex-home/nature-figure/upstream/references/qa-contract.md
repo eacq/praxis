@@ -84,7 +84,7 @@ normalizing it away.
 
 ## Export checks
 
-Run only the export block for the selected backend. If that backend is unavailable,
+Run only the export block for the selected backend. For exact-size delivery, set the physical canvas size before saving and verify the exported dimensions. Use a tight bounding box only for intentionally cropped previews. If that backend is unavailable,
 stop and report the missing runtime/package instead of producing a substitute export
 with the other language.
 
@@ -94,9 +94,9 @@ with the other language.
 import matplotlib as mpl
 mpl.rcParams["svg.fonttype"] = "none"
 mpl.rcParams["pdf.fonttype"] = 42
-fig.savefig("figure.svg", bbox_inches="tight")
-fig.savefig("figure.pdf", bbox_inches="tight")
-fig.savefig("figure.tiff", dpi=600, bbox_inches="tight")
+fig.savefig("figure.svg")
+fig.savefig("figure.pdf")
+fig.savefig("figure.tiff", dpi=600)
 ```
 
 ### R

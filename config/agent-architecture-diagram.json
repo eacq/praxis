@@ -6,7 +6,7 @@
   "interface_policy": "config/agent-interface-policy.json",
   "agent_filesystem": "agent/agent-filesystem.json",
   "root_agent": "global-experience-agent",
-  "concept_agent_count": 5,
+  "concept_agent_count": 6,
   "specialist_agent_count": 23,
   "child_lifecycle": ["delegated", "completed", "joined", "cancelled"],
   "interface_band": {
@@ -22,8 +22,8 @@
   },
   "title_zh": "全局经验 Agent：可持续执行、跨模型续作与模块对应",
   "title_en": "Global Experience Agent Architecture and Module Correspondence",
-  "subtitle_zh": "一个持久根 Agent · 五个概念 Agent · 二十三个专业 Agent · 可执行子 Agent",
-  "subtitle_en": "1 root | 5 concept | 23 specialist | executable children",
+  "subtitle_zh": "一个持久根 Agent · 六个概念 Agent · 二十三个专家 Agent · 可执行子 Agent",
+  "subtitle_en": "1 root | 6 concept | 23 specialist | executable children",
   "runtime_steps": [
     { "id": "contract", "index": "01", "label_zh": "开始工作", "label_en": "START WORK" },
     { "id": "session", "index": "02", "label_zh": "检索记录", "label_en": "RETRIEVE" },

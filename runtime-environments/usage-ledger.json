@@ -283,6 +283,8 @@
                        "outcome":  "success",
                        "verification":  "pip install",
                        "recorded_at":  "2026-07-23T15:32:14.5785329Z"
-                   }
+                   },
+                   {"package":"filelock","project_root":"F:\\codex","requirement":"filelock==4.7.0","purpose":"Local slide job state locking","outcome":"success","verification":"Single wheel installation and project lock refresh. See artifacts/resolve-01a2a585-77a6/filelock-plan.json","recorded_at":"2026-12-24T06:33:21.970667Z"},
+                   {"package":"filelock","project_root":"F:\\codex","requirement":"filelock==4.7.0","purpose":"Verify slide state concurrency and exception rollback in a local sample","outcome":"success","verification":"artifacts/resolve-01a2a585-77a6/live-slide-lock.json (13 checks, 32 writes, no external calls)","recorded_at":"2026-12-24T06:34:59.0066402Z"}
                ]
 }

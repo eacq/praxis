@@ -11,7 +11,19 @@ from pathlib import Path
 
 def load_pairs(path: str) -> dict[str, dict[str, object]]:
     payload = json.loads(Path(path).expanduser().resolve().read_text(encoding="utf-8"))
-    return {entry["pair"]: entry for entry in payload.get("pairs", [])}
+    entries = payload.get("pairs") if isinstance(payload, dict) else None
+    if not isinstance(entries, list) or not entries:
+        raise SystemExit("each verdict file needs a non-empty pairs list")
+    pairs = {}
+    for entry in entries:
+        pair = entry.get("pair") if isinstance(entry, dict) else None
+        if not isinstance(pair, str) or not pair.strip() or pair in pairs:
+            raise SystemExit("invalid or repeated blind pair id")
+        for slot in ("A", "B"):
+            if entry.get(slot) not in ("screen-left", "screen-right", "up", "down", "ambiguous"):
+                raise SystemExit(f"missing or invalid choice for {pair} {slot}")
+        pairs[pair] = entry
+    return pairs
 
 
 def main() -> None:
@@ -23,6 +35,13 @@ def main() -> None:
     if len(args.verdicts) < 3 or len(args.verdicts) % 2 == 0:
         raise SystemExit("provide an odd number of at least three verdict files")
 
+    paths = [Path(path).expanduser().resolve() for path in args.verdicts]
+    for index, path in enumerate(paths):
+        if any(path.samefile(other) for other in paths[:index]):
+            raise SystemExit("independent verdicts require distinct input files")
+    destination = Path(args.json_out).expanduser().resolve()
+    if destination.exists() and any(destination.samefile(path) for path in paths):
+        raise SystemExit("the output must not replace a verdict")
     reviews = [load_pairs(path) for path in args.verdicts]
     pair_ids = set(reviews[0])
     if any(set(review) != pair_ids for review in reviews[1:]):
@@ -43,7 +62,7 @@ def main() -> None:
         result["votes"] = vote_summary
         combined.append(result)
 
-    output = Path(args.json_out).expanduser().resolve()
+    output = destination
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({"pairs": combined}, indent=2) + "\n", encoding="utf-8")
     print(output)

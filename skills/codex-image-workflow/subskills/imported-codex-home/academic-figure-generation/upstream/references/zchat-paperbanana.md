@@ -1,7 +1,12 @@
 # ZCHAT + PaperBanana Reference
 
-Use this reference when a user asks to configure, debug, or run ke yan hua tu /
-academic-figure generation with ZCHAT.
+Historical attribution only. This archived integration is inactive. The setup,
+paths, models and commands below describe a past environment. Do not use them
+for installation, credentials, provider configuration or execution. Use the
+[current figure route](../SKILL.md) for new work.
+
+<details>
+<summary>Archived setup notes</summary>
 
 ## Credential Handling
 
@@ -227,3 +232,5 @@ print(response.choices[0].message.content)
 
 If a model returns `No available accounts`, treat that as provider-side model
 availability rather than a local path/config error.
+
+</details>

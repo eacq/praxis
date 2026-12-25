@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "status": "active",
+  "model": "agent-tool-schema-minimization-policy",
+  "owner": "codex-credential-management",
+  "entry_owner": "codex-self-evolution",
+  "purpose": "Keep the default tool schema surface minimal and provider-compatible: require a root type, avoid root oneOf/$defs, and inject complex tools only when a classified intent needs them.",
+  "transport_patch": {
+    "proxy": "skills/codex-credential-management/subskills/provider-transport-proxy/scripts/deepseek_schema_proxy.py",
+    "routing": "skills/codex-credential-management/subskills/provider-transport-proxy/scripts/routing.json",
+    "test": "skills/codex-credential-management/subskills/provider-transport-proxy/scripts/Test-DeepSeekSchemaProxy.ps1",
+    "known_rule": "root-type-object"
+  },
+  "rules": [
+    "every function tool schema must declare a root type:object",
+    "avoid root-level oneOf or $defs for default tools",
+    "inject complex or provider-sensitive tools on demand, not in the default surface",
+    "route patches dynamically from the request model and provider, never from the selected model alone"
+  ],
+  "validation": [
+    "skills/codex-credential-management/subskills/provider-transport-proxy/scripts/Test-DeepSeekSchemaProxy.ps1"
+  ]
+}

@@ -12,6 +12,8 @@ description: >-
 
 # Nature Reviewer Response — Router
 
+> [Missing files](../../../../../../docs/SKILL-DEPENDENCIES.md) · `manifest.yaml` is absent in this checkout. Map supplied comments to evidence and distinguish completed edits from proposed work. Steps requiring missing files apply only to a verified complete copy.
+
 This skill is split into two layers:
 
 - A **static layer** under `static/` that holds versioned, reusable content fragments (the default stance and red lines, and the response workflow with output format).
@@ -25,7 +27,7 @@ Follow these four steps every time the skill is invoked.
 
 ### 1. Load the manifest and the core layer
 
-Read [manifest.yaml](manifest.yaml). Then read every file listed under `always_load`:
+In a complete copy, read `manifest.yaml`. Then read every file listed under `always_load`:
 
 - `static/core/stance.md` — the editor-facing purpose, the default stance, the red lines, and the source hierarchy that apply to every response job.
 - `static/core/workflow.md` — accepted inputs, the revision correspondence workflow, and the output package format.

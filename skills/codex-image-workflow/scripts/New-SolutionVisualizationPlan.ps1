@@ -56,6 +56,8 @@ $plan = [ordered]@{
 }
 
 if ($Apply) {
+    [void][IO.Directory]::CreateDirectory((Join-Path (Get-Location) '.codex\project'))
+
     $target = Join-Path (Get-Location) '.codex\project\solution-visual-plan.json'
     $plan | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $target -Encoding UTF8
 }

@@ -55,6 +55,8 @@ through the owning gates.
 
 ## Acceptance
 
+Use `-VerifySource <original>` with parsed Document JSON to reparse an explicitly selected original and match its digest, locations and chunks. Never follow a path embedded in a result. See the [end-to-end example](../../../../docs/DOCUMENT-EVIDENCE.md). The lexical baseline preserves identifier boundaries and tests adjacent Han pairs when present in a query. A request can reuse its local index across evaluation questions. Each relevance label must identify an input chunk. Confidence is a ranking heuristic. Interpret a hit in the original context.
+
 - Output includes `strategy`, `chunks`, `retrieval`, and optional `evaluation`.
 - Queries return ranked chunk ids and scores.
 - Evaluation reports recall@1/3/5, MRR, substring baseline answer accuracy,

@@ -1,3 +1,14 @@
+---
+id: workflow-career-planning-agent
+type: workflow
+status: active
+source: santifer/career-ops
+verified: true
+learning_audience: codex
+owner: codex-requirement-authoring
+codex_learning: Route career-planning work through the bounded career child Agent under the current Global Experience Agent, preserving source privacy, demand-specific evidence, validation, and parent return boundaries.
+---
+
 # Career Planning Agent Workflow
 
 ## Role

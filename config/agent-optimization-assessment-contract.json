@@ -1,0 +1,207 @@
+{
+  "schema_version": 3,
+  "status": "active",
+  "model": "agent-optimization-assessment-contract",
+  "canonical_term": "Optimization Assessment",
+  "purpose": "Expose evidence-bearing short-, medium-, and long-term optimization judgments without granting mutation authority. v3 makes stage basis, gates, inheritance, overrides and review timing executable instead of prose.",
+  "stages": [
+    {
+      "id": "short",
+      "label": "短期优化",
+      "window": "当前迭代 · 0-2 周",
+      "default_decision": "trial",
+      "reversible_by_default": true
+    },
+    {
+      "id": "medium",
+      "label": "中期优化",
+      "window": "1-3 个月",
+      "default_decision": "review",
+      "reversible_by_default": true
+    },
+    {
+      "id": "long",
+      "label": "长期优化",
+      "window": "3-12 个月",
+      "default_decision": "defer",
+      "reversible_by_default": false
+    }
+  ],
+  "decisions": [
+    "trial",
+    "adopt",
+    "defer",
+    "reject",
+    "review"
+  ],
+  "confidence": [
+    "low",
+    "medium",
+    "high",
+    "unknown"
+  ],
+  "factor_dimensions": [
+    "user-effort",
+    "reversibility",
+    "repeatability",
+    "coordination-cost",
+    "authority-risk"
+  ],
+  "stable_fields": [
+    "contract",
+    "status",
+    "recommendation",
+    "overall_score",
+    "confidence",
+    "factors",
+    "stages",
+    "extension_points",
+    "extension_descriptors",
+    "scope",
+    "evidence_summary",
+    "provenance",
+    "generated_at"
+  ],
+  "stage_fields": [
+    "id",
+    "label",
+    "window",
+    "decision",
+    "score",
+    "confidence",
+    "rationale",
+    "evidence",
+    "evidence_kind",
+    "basis",
+    "reversible",
+    "owner",
+    "next_review",
+    "gates",
+    "inherited_from",
+    "overrides",
+    "invalidated_by",
+    "basis_detail",
+    "gates_detail",
+    "next_review_at"
+  ],
+  "factor_fields": [
+    "id",
+    "label",
+    "value",
+    "impact",
+    "evidence"
+  ],
+  "evidence_kinds": [
+    "observed",
+    "estimated",
+    "inherited",
+    "derived",
+    "unavailable"
+  ],
+  "scope_fields": [
+    "kind",
+    "work_item_id",
+    "parent_work_item_id",
+    "agent_id"
+  ],
+  "provenance_fields": [
+    "source",
+    "source_schema_version",
+    "contract_digest",
+    "state_digest",
+    "generated_at",
+    "redaction"
+  ],
+  "extension_points": {
+    "weight_strategy": "A named evaluator may contribute bounded factor weights.",
+    "horizon_provider": "A project profile may replace default review windows.",
+    "evidence_provider": "An owner may add redacted evidence references.",
+    "decision_policy": "A policy may rank trial, adopt, defer, reject, or review.",
+    "authority_boundary": "Assessment output never expands owner, write surface, tool gate, or external authority.",
+    "descriptor_contract": "Each extension descriptor names its provider, input, output, status, evidence, cost class, and authority boundary."
+  },
+  "compatibility": {
+    "v2_string_basis_tolerated": true,
+    "unknown_stage_fields_tolerated": true,
+    "overrides_require_evidence": true,
+    "inheritance_is_read_only": true,
+    "overdue_review_is_not_a_blocker": true
+  },
+  "invalidation": [
+    "stage meanings or decision semantics change without a schema version",
+    "assessment output contains raw private content or credentials",
+    "a recommendation is treated as authorization",
+    "a long-term decision bypasses architecture, rollback, or human review gates",
+    "stage basis refs point at a removed contract or evidence file",
+    "an override loses its authority or evidence reference",
+    "aggregation mixes known and unknown scores"
+  ],
+  "stage_semantics": {
+    "basis": {
+      "required_fields": [
+        "evidence_kind",
+        "refs"
+      ],
+      "evidence_kind_source": "evidence_kinds",
+      "unknown_allowed": true,
+      "string_form_tolerated": true,
+      "note": "Legacy string basis stays readable; basis_detail carries refs and freshness."
+    },
+    "gates": {
+      "entry_fields": [
+        "id",
+        "owner",
+        "timing",
+        "blocking"
+      ],
+      "timing_values": [
+        "pre",
+        "post"
+      ],
+      "unknown_gate_policy": "surface-as-degraded",
+      "note": "A gate is a named owner checkpoint, not an implicit approval."
+    },
+    "inheritance": {
+      "mode": "read-only",
+      "requires_evidence": true,
+      "cycles_forbidden": true,
+      "overrides_allowed": true,
+      "note": "A child inherits the parent assessment read-only and must override with evidence."
+    },
+    "overrides": {
+      "entry_fields": [
+        "id",
+        "field",
+        "value",
+        "evidence_ref",
+        "authority"
+      ],
+      "evidence_required": true,
+      "authority_required": true,
+      "max_per_stage": 5,
+      "note": "Overrides without evidence or authority are rejected, not downgraded."
+    },
+    "review": {
+      "default_days": {
+        "short": 14,
+        "medium": 90,
+        "long": 365
+      },
+      "overdue_behavior": "mark-overdue-never-block",
+      "note": "Overdue review is visible but never blocks execution by itself."
+    }
+  },
+  "aggregation": {
+    "levels": [
+      "workspace",
+      "workstream",
+      "work_item"
+    ],
+    "score_rule": "weighted-mean-of-known-only",
+    "unknown_policy": "excluded-not-zero",
+    "confidence_rule": "min",
+    "min_known_samples": 3,
+    "child_rollup": "sum-with-scope-flag",
+    "never_impute": true
+  }
+}

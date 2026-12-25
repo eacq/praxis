@@ -64,9 +64,6 @@ class SimpleTransitionPromptGenerator:
         print(f"  End: {Path(frame_end_path).name}")
 
         print("  Using generic transition template")
-        print(f"\n{'=' * 60}")
-        print(DEFAULT_TRANSITION_PROMPT)
-        print(f"{'=' * 60}\n")
 
         return DEFAULT_TRANSITION_PROMPT
 

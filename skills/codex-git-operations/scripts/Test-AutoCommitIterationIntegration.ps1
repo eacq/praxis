@@ -39,9 +39,45 @@ if ($gate -notmatch 'Reduced duplicate validation is preliminary-only') { throw 
 if ($gate -notmatch 'ls-files --others --exclude-standard') { throw 'Git publication gate does not consider untracked paths in non-staged mode.' }
 if ($commit -notmatch '\[switch\]\$CommitOnly') { throw 'Verified private commit does not expose local-only commit mode.' }
 if ($commit -notmatch 'if \(-not \$CommitOnly\)') { throw 'Local-only commit mode does not protect the push boundary.' }
-if ($commit -notmatch 'mixed worktree') { throw 'Verified private commit does not reject mixed worktrees.' }
+if ($commit -notmatch 'mixed worktree') { throw 'Verified private commit does not guard complete replacement in mixed worktrees.' }
+if ($commit -notmatch 'Get-CodexGitChangedPaths\.ps1' -or $commit -match 'git -C \$root diff --name-only') { throw 'Verified private commit does not use the canonical Unicode-safe changed-path collector.' }
+if ($commit -notmatch 'write-tree' -or $commit -notmatch 'read-tree' -or $commit -notmatch 'Restore-RecoveryFiles' -or $commit -notmatch '\$commitCreated') { throw 'Verified private commit does not isolate staging and recover generated metadata after a pre-commit failure.' }
+# Inspect executable nodes so a comment or string cannot supply a missing step.
+$parseErrors = $null
+$ast = [Management.Automation.Language.Parser]::ParseInput($commit, [ref]$null, [ref]$parseErrors)
+if ($parseErrors.Count) { throw 'Private commit controller has syntax errors.' }
+$commands = $ast.FindAll({ param($node) $node -is [Management.Automation.Language.CommandAst] }, $true)
+$presentation = @($commands | Where-Object {
+    $_.CommandElements[0].Extent.Text.Replace('\','/') -eq '(Join-Path $root ''skills/codex-git-operations/scripts/New-GlobalReadmePresentationAudit.ps1'')'
+})
+$admission = @($commands | Where-Object {
+    $_.CommandElements[0].Extent.Text.Replace('\','/') -eq '(Join-Path $root ''skills/codex-architecture-iteration/scripts/Invoke-AgentTerminologyAdmissionGate.ps1'')'
+})
+$stageCalls = @($commands | Where-Object { $_.GetCommandName() -eq 'Stage-PublicationPaths' })
+$stageBody = @($ast.FindAll({ param($node)
+    $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Stage-PublicationPaths'
+}, $true))
+$gitCalls = @($commands | Where-Object { $_.GetCommandName() -eq 'git' })
+$stage = @($gitCalls | Where-Object { $_.CommandElements.Extent.Text -contains 'add' })
+$reset = @($gitCalls | Where-Object { $_.CommandElements.Extent.Text -contains 'reset' })
+if ($presentation.Count -ne 1 -or $admission.Count -ne 1 -or $stage.Count -ne 1 -or $stageBody.Count -ne 1 -or
+    $stageCalls.Count -lt 1 -or $admission[0].Extent.StartOffset -le $presentation[0].Extent.StartOffset -or
+    $stageCalls[0].Extent.StartOffset -le $admission[0].Extent.StartOffset -or
+    $stage[0].Extent.StartOffset -le $stageBody[0].Body.Extent.StartOffset -or
+    $stage[0].Extent.EndOffset -gt $stageBody[0].Body.Extent.EndOffset) {
+    throw 'Verified private commit must run admission after generated metadata and before staging.'
+}
+if ($admission[0].Extent.Text -notmatch '-ProjectRoot \$root\b.+-EvidencePath \$selected\b.+-Apply\b') {
+    throw 'Verified private metadata must bind terminology review to the selected project and paths.'
+}
+if ($reset.Count -ne 1 -or
+    ($stage[0].CommandElements.Extent.Text -join ' ') -cne 'git --literal-pathspecs -C $root add --pathspec-from-file=$pathspecFile --pathspec-file-nul' -or
+    ($reset[0].CommandElements.Extent.Text -join ' ') -cne 'git --literal-pathspecs -C $root reset -q $commit --pathspec-from-file=$pathspecFile --pathspec-file-nul') {
+    throw 'Both staging and reconciliation must use the selected literal NUL-delimited paths.'
+}
 if ($commit -notmatch 'publication-envelope\.json') { throw 'Verified private commit does not write a publication envelope.' }
 if ($commit -notmatch 'Test-CurrentCompleteIterationProof') { throw 'Verified private commit cannot reuse a current complete iteration proof.' }
+if ($commit -notmatch 'Get-ExperienceVersion\.ps1') { throw 'Verified private commit does not route automatic version allocation through the collision-aware version calculator.' }
 if ($commit -notmatch '\$iterationStatusReady = Test-Path' -or $commit -match '\$selected -contains ''docs/ITERATION-STATUS\.md''') { throw 'Verified private commit still conflates iteration-status freshness with selected-path membership.' }
 if ($commit -notmatch 'Test-GitPublicationMetadata\.ps1''\) -RepositoryRoot \$root -Staged \| Out-Null') { throw 'Verified private commit can leak publication metadata output into the parent JSON stream.' }
 if ($commit -notmatch 'git -C \$root commit -m \$Message \| Out-Null') { throw 'Verified private commit can leak git commit output into the parent JSON stream.' }

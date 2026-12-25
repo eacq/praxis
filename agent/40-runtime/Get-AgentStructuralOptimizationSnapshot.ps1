@@ -5,6 +5,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+function Get-AgentFileSha256([string]$Path) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    $stream = [IO.File]::OpenRead($Path)
+    try { return ([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-', '').ToLowerInvariant() }
+    finally { $stream.Dispose(); $sha.Dispose() }
+}
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
 $policyPath = Join-Path $root 'config\agent-structural-optimization-policy.json'
 $templatePath = Join-Path $root 'config\minimal-agent-template.json'
@@ -99,7 +105,7 @@ if ($profile.Count -eq 1) {
     policy = 'config/agent-structural-optimization-policy.json'
     policy_sha256 = $baselineSha256
     template = 'config/minimal-agent-template.json'
-    template_sha256 = (Get-FileHash -LiteralPath $templatePath -Algorithm SHA256).Hash.ToLowerInvariant()
+    template_sha256 = Get-AgentFileSha256 $templatePath
     inheritance_mode = $inheritanceMode
     default_inheritance_mode = [string]$policy.default_inheritance_mode
     adaptation_rule = [string]$policy.adaptation_rule

@@ -18,4 +18,5 @@ def _is_atlascloud_base_url(base_url: Optional[str]) -> bool:
     if not base_url:
         return False
     hostname = urlparse(base_url).hostname or ""
-    return "atlascloud.ai" in hostname.lower()
+    host = hostname.lower().rstrip(".")
+    return host == "atlascloud.ai" or host.endswith(".atlascloud.ai")

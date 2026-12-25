@@ -6,6 +6,8 @@ description: >-
 
 # Paper Full-text Harvest
 
+> [Local dependencies](../../../../../../docs/SKILL-DEPENDENCIES.md) · This copy lacks the TDM, browser and environment setup files. Use only supplied text or a verified authorized source. Skip unavailable setup steps. Steps requiring missing files apply only to a verified complete copy.
+
 Pipeline for downloading academic paper full-text at scale. Handles the three classes of sources that exist in 2026:
 
 1. **Publisher TDM APIs** (Elsevier / Wiley / Springer) — for paywalled content where the institution has a subscription

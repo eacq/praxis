@@ -2,10 +2,10 @@
 param(
     [string]$RepositoryRoot = 'F:\codex',
     [switch]$Apply,
-    [int]$TmpRetentionHours = 24,
-    [int]$BackupSnapshotKeepLatest = 2,
-    [int]$IterationLogKeepLatest = 20,
-    [int]$WorkspaceRetentionDays = 30,
+    [ValidateRange(0,876000)][int]$TmpRetentionHours = 24,
+    [ValidateRange(1,2147483647)][int]$BackupSnapshotKeepLatest = 2,
+    [ValidateRange(1,2147483647)][int]$IterationLogKeepLatest = 20,
+    [ValidateRange(0,365000)][int]$WorkspaceRetentionDays = 30,
     [string]$ReleaseScript
 )
 
@@ -14,6 +14,31 @@ $root = [IO.Path]::GetFullPath((Resolve-Path -LiteralPath $RepositoryRoot).Path)
 $projectPath = Join-Path $root '.codex\project'
 $siblingBackupRoot = Join-Path (Split-Path -Parent $root) ('.' + (Split-Path -Leaf $root) + '-codex-backups')
 
+function Test-LocalRetentionPath([string]$Path) {
+    $cursor = [IO.Path]::GetFullPath($Path)
+    while ($cursor) {
+        if ((Test-Path -LiteralPath $cursor) -and ((Get-Item -LiteralPath $cursor -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            return $false
+        }
+        $cursor = [IO.Path]::GetDirectoryName($cursor)
+    }
+    return $true
+}
+
+function Test-IterationSnapshot([IO.DirectoryInfo]$Directory) {
+    if ($Directory.Name -notmatch '^\d{8}-\d{6}$' -or ($Directory.Attributes -band [IO.FileAttributes]::ReparsePoint)) { return $false }
+    $stack = [Collections.Generic.Stack[string]]::new()
+    $stack.Push($Directory.FullName)
+    while ($stack.Count) {
+        foreach ($child in Get-ChildItem -LiteralPath ($stack.Pop()) -Force) {
+            if ($child.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+            if ($child.PSIsContainer) { $stack.Push($child.FullName) }
+        }
+    }
+    return $true
+}
+
+if (-not (Test-LocalRetentionPath $projectPath)) { throw 'Linked project state cannot be pruned.' }
 if (-not $ReleaseScript) {
     $ReleaseScript = Join-Path $root 'skills\codex-runtime-environments\scripts\Invoke-ScriptResourceRelease.ps1'
 }
@@ -35,9 +60,13 @@ function Add-BackupIterations {
     param([string]$BackupRoot)
     $iterationsRoot = Join-Path $BackupRoot 'iterations'
     if (-not (Test-Path -LiteralPath $iterationsRoot -PathType Container)) { return }
-    $stamps = @(Get-ChildItem -LiteralPath $iterationsRoot -Directory -Force | Sort-Object Name -Descending)
+    if (-not (Test-LocalRetentionPath $iterationsRoot)) { return }
+    $stamps = @(Get-ChildItem -LiteralPath $iterationsRoot -Directory -Force | Where-Object {
+        $_.Name -match '^\d{8}-\d{6}$' -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint)
+    } | Sort-Object Name -Descending)
     if ($stamps.Count -gt $BackupSnapshotKeepLatest) {
         foreach ($old in @($stamps | Select-Object -Skip $BackupSnapshotKeepLatest)) {
+            if (-not (Test-IterationSnapshot $old)) { continue }
             $backupCandidates.Add([pscustomobject]@{ path = $old.FullName; last_write = $old.LastWriteTime.ToString('o') }) | Out-Null
             if ($Apply) {
                 Remove-Item -LiteralPath $old.FullName -Recurse -Force
@@ -56,8 +85,10 @@ if (Test-Path -LiteralPath $projectPath -PathType Container) {
 $logCandidates = New-Object System.Collections.Generic.List[object]
 $logsPruned = New-Object System.Collections.Generic.List[string]
 $logsRoot = Join-Path $projectPath 'iteration-runs'
-if (Test-Path -LiteralPath $logsRoot -PathType Container) {
-    $logs = @(Get-ChildItem -LiteralPath $logsRoot -File | Sort-Object Name -Descending)
+if ((Test-Path -LiteralPath $logsRoot -PathType Container) -and (Test-LocalRetentionPath $logsRoot)) {
+    $logs = @(Get-ChildItem -LiteralPath $logsRoot -File | Where-Object {
+        $_.Name -match '^(run-\d+|\d{8}-\d{4,6}[-.][a-z0-9_.-]+)\.log$' -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint)
+    } | Sort-Object Name -Descending)
     if ($logs.Count -gt $IterationLogKeepLatest) {
         foreach ($old in @($logs | Select-Object -Skip $IterationLogKeepLatest)) {
             $logCandidates.Add([pscustomobject]@{ name = $old.Name; last_write = $old.LastWriteTime.ToString('o') }) | Out-Null

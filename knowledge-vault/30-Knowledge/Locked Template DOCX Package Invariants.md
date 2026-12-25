@@ -6,6 +6,7 @@ source: codex-exact-word-layout;verified locked-template Word repairs
 verified: true
 learning_audience: codex
 codex_learning: For a locked-template DOCX, snapshot critical package parts and media, patch the smallest known surface, compare intentional XML changes semantically, and accept only after both hard structural checks and rendered-page review pass.
+owner: codex-exact-word-layout
 ---
 
 # Locked Template DOCX Package Invariants

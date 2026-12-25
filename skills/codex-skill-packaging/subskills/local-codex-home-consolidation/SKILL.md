@@ -13,7 +13,7 @@ addition to the canonical junction interfaces.
    to preserve an upstream package name.
 2. Maintain `config/local-skill-consolidation.json` as the explicit source to
    owner map. A package without a map blocks apply mode.
-3. Run `scripts/Migrate-CodexHomeSkills.ps1` in preview, then `-Apply` only
+3. Run `F:\codex\scripts\Migrate-CodexHomeSkills.ps1 -RepositoryRoot F:\codex -CodexHome <CODEX_HOME>` in preview, then add `-Apply` only
    with current authorization. It copies reusable content to
    `skills/<owner>/subskills/imported-codex-home/<package>/upstream/`, writes a
    small owner-routed wrapper, and moves the original package to an off-root
@@ -22,8 +22,11 @@ addition to the canonical junction interfaces.
    files, certificates, tokens, cookies, or private endpoints. Record only
    placeholder or filename-level configuration migration facts in the local
    private profile.
-5. Rebuild canonical junction interfaces with `scripts/install-global.ps1
-   -Mode Junction`, then validate the repository and global install. Keep
+5. Check `scripts/validate-global-install.ps1 -CodexHome <CODEX_HOME>` first.
+   Reuse a verified user root. If per-owner links need refreshing, preview
+   `scripts/install-global.ps1 -Mode Junction -CodexHome <CODEX_HOME> -WhatIf`.
+   Apply only when authorized, then rerun both the interface check and
+   `scripts/validate.ps1`. Confirm the reloaded owner paths. Keep
    imported subskills internal unless two independent verified uses establish a
    separate owner boundary.
 

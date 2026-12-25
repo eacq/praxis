@@ -15,6 +15,7 @@ function Convert-EscapedUnicode([string]$Value) {
 }
 
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
+$series = & (Join-Path $PSScriptRoot 'Get-ExperienceVersionSeries.ps1') -RepositoryRoot $root
 if (-not $Version) {
     $Version = (Get-Content -LiteralPath (Join-Path $root 'VERSION') -Raw -Encoding UTF8).Trim()
 }
@@ -33,7 +34,7 @@ $existing = if (Test-Path -LiteralPath $changelogPath) {
 } else {
     "# Changelog / Update Log`r`n"
 }
-$hasSection = $existing -match "(?m)^##\s+$([regex]::Escape($Version))\b"
+$hasSection = $existing -match "(?m)^##\s+$([regex]::Escape($Version + $series.heading))(?=\s|$)"
 
 $english = New-Object System.Collections.Generic.List[string]
 if ($paths | Where-Object { $_ -like 'skills/codex-skill-packaging/*' -or $_ -eq 'skills/codex-skill-packaging/SKILL.md' }) {
@@ -81,7 +82,7 @@ if ($paths | Where-Object { $_ -like 'skills/codex-image-workflow/subskills/figu
 
 $date = (Get-Date).ToString('yyyy-MM-dd')
 $section = @(
-    "## $Version - $date",
+    "## $Version$($series.heading) - $date",
     '',
     '### English',
     ''
@@ -100,7 +101,7 @@ if (-not $hasSection -and $Apply) {
 }
 
 if ($hasSection -and $Apply -and $ChangeClass -eq 'Release') {
-    $sectionPattern = "(?ms)^##\s+$([regex]::Escape($Version))\b.*?(?=^##\s+|\z)"
+    $sectionPattern = "(?ms)^##\s+$([regex]::Escape($Version + $series.heading))(?=\s|$).*?(?=^##\s+|\z)"
     $sectionMatch = [regex]::Match($existing, $sectionPattern)
     if ($sectionMatch.Success -and $sectionMatch.Value -notmatch [regex]::Escape($releaseEnglish)) {
             $value = $sectionMatch.Value

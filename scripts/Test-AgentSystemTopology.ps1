@@ -5,6 +5,23 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
+function Resolve-AgentPath([string]$Path) {
+    if ([IO.Path]::IsPathRooted($Path)) { return $Path }
+    return Join-Path $root $Path
+}
+# The runtime builds its review checklist from each lens, its trigger and its declared role.
+$lensPolicy = Get-Content -LiteralPath (Join-Path $root 'config\agent-review-lenses.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($lensPolicy.model -cne 'agent-review-lenses' -or $lensPolicy.owner -cne 'codex-experience-capture' -or
+    $lensPolicy.status -ne 'active' -or -not @($lensPolicy.lenses).Count) { throw 'Review lens contract missing or inactive.' }
+$lensIds = @{}
+$roles = @($lensPolicy.six_hats_roles.roles.PSObject.Properties.Name)
+foreach ($lens in $lensPolicy.lenses) {
+    if (-not $lens.id -or $lensIds.ContainsKey($lens.id) -or $lens.six_hats_role -cnotin $roles -or
+        -not $lens.description -or -not $lens.behavior -or -not @($lens.apply_to | Where-Object { $_ }).Count) {
+        throw "Invalid or duplicate review lens: $($lens.id)"
+    }
+    $lensIds[$lens.id] = $true
+}
 $manifestPath = Join-Path $root 'config\agent-system.json'
 if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
     throw 'Agent system manifest is missing: config\agent-system.json'
@@ -28,6 +45,16 @@ foreach ($unit in @('memory_system','intent_recognition','doc_parse_pipeline','c
         throw "Minimal Agent template is missing inherited feynman scaffold unit: $unit"
     }
 }
+$relationPolicyPath = Join-Path $root 'config\agent-relation-evolution-policy.json'
+if (-not (Test-Path -LiteralPath $relationPolicyPath -PathType Leaf)) { throw 'Agent relation evolution policy file is missing.' }
+$relationPolicy = Get-Content -LiteralPath $relationPolicyPath -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($relationPolicy.model -ne 'agent-relation-evolution-policy' -or @($relationPolicy.layers).Count -ne 4 -or @($relationPolicy.relation_types).Count -lt 7 -or @($relationPolicy.collaboration_modes).Count -lt 6) { throw 'Agent relation evolution policy topology is incomplete.' }
+foreach ($relationType in @('affiliation','composition','delegation','handoff','evidence-subscription','verification','return')) {
+    if ($relationType -notin @($relationPolicy.relation_types.id)) { throw "Agent relation evolution policy is missing relation type: $relationType" }
+}
+foreach ($unit in @('relation_snapshot','shared_information_units','shared_functional_units','collaboration_mode','evidence_subscription','affiliation','independent_verifier')) {
+    if ($unit -notin @($minimalTemplate.required_units.relation_evolution)) { throw "Minimal Agent template is missing relation unit: $unit" }
+}
 if ($manifest.harness.owner -ne 'codex-self-evolution') {
     throw 'Agent system harness must be owned by codex-self-evolution.'
 }
@@ -40,17 +67,23 @@ foreach ($requiredResponsibility in @('project_entry', 'task_contract', 'authori
         throw "Agent system harness is missing responsibility: $requiredResponsibility"
     }
 }
-foreach ($entryScope in @('all Codex project entries by default unless explicit user-authorized skip', 'global experience system', 'learning and external method adoption', 'agent architecture', 'global iteration', 'auto-Git or release synchronization')) {
+foreach ($entryScope in @('all Codex entries outside light entry or an explicit user-authorized skip', 'global experience system', 'learning and external method adoption', 'agent architecture', 'global iteration', 'auto-Git or release synchronization')) {
     if ($entryScope -notin @($manifest.global_experience_agent_entry.applies_to)) {
         throw "Agent system entry route is missing scope: $entryScope"
     }
 }
-if ($manifest.global_experience_agent_entry.default_route -notmatch 'every Codex project entry' -or $manifest.global_experience_agent_entry.default_route -notmatch 'explicitly authorizes') {
-    throw 'Agent system entry route must auto-start or resume the Global Experience Agent by default unless explicitly skipped by the user.'
+$entry = $manifest.global_experience_agent_entry
+if ($entry.default_route -notmatch 'use light entry for eligible tasks' -or
+    $entry.default_route -notmatch 'otherwise start or resume') {
+    throw 'Agent system entry must retain durable startup outside light entry.'
 }
-$startupPolicy = $manifest.global_experience_agent_entry.startup_policy
-if (-not $startupPolicy -or $startupPolicy.default -ne 'auto-start-or-resume' -or $startupPolicy.skip_requires -ne 'explicit user authorization for this turn') {
-    throw 'Agent system startup policy must require default auto-start/resume and explicit per-turn skip authorization.'
+$startupPolicy = $entry.startup_policy
+$expectedLightCases = @('self-contained ordinary Q&A', 'single-repository read-only diagnosis')
+if (-not $startupPolicy -or $startupPolicy.default -ne 'auto-start-or-resume' -or
+    $startupPolicy.skip_requires -ne 'eligible light entry without prior state, or explicit user authorization for this turn' -or
+    ($startupPolicy.light_entry_cases -join '|') -ne ($expectedLightCases -join '|') -or
+    $startupPolicy.project_durable_rule_takes_precedence -ne $true) {
+    throw 'Agent system startup policy must restrict light entry and honor explicit project rules.'
 }
 foreach ($startupOperation in @('Run StartWork', 'Resume', 'Continue')) {
     if ($startupOperation -notin @($startupPolicy.startup_operations)) {
@@ -65,7 +98,7 @@ foreach ($nonBypass in @('codex-self-evolution lifecycle entry', 'Codebase Memor
 if ($startupPolicy.authority_boundary -notmatch 'does not authorize Git' -or $startupPolicy.authority_boundary -notmatch 'Agent-structure mutation') {
     throw 'Agent system startup policy must preserve high-risk owner gates and Agent-structure authorization boundaries.'
 }
-foreach ($entryStep in @('load project authority', 'refresh F-codex graph when callable', 'classify Auto intent before operation permission evaluation', 'create bounded task contract', 'select smallest owner/resource set', 'create turn snapshot', 'route gated actions to owners')) {
+foreach ($entryStep in @('load project authority', 'when structural evidence is needed or a refresh is requested, refresh F-codex with the callable index tool', 'classify Auto intent before operation permission evaluation', 'create bounded task contract', 'select smallest owner/resource set', 'create turn snapshot', 'route gated actions to owners')) {
     if ($entryStep -notin @($manifest.global_experience_agent_entry.entry_protocol)) {
         throw "Agent system entry protocol is missing step: $entryStep"
     }
@@ -82,7 +115,7 @@ if ($runtime.loop_policy -ne 'config/agent-loop-policy.json') {
 foreach ($mode in @('Inspect', 'Verify', 'Run', 'Continue', 'Resume', 'Abort')) {
     if ($mode -notin @($runtime.modes)) { throw "Agent runtime is missing mode: $mode" }
 }
-foreach ($operation in @('Auto', 'ClassifyIntent', 'VerifyAgent', 'DescribeFilesystem', 'ResolveAgentPath', 'DescribeInterfaces', 'EvaluateAccess', 'RetrieveContext', 'StartWork', 'StoreMemory', 'SearchMemory', 'ConsolidateMemory', 'RenderMemorySnapshot', 'RouteOwner', 'DelegateSubagent', 'CompleteSubagent', 'JoinSubagent', 'CancelSubagent', 'CompleteIteration', 'CandidateReport', 'RequestStructureChange')) {
+foreach ($operation in @('Auto', 'ClassifyIntent', 'VerifyAgent', 'DescribeFilesystem', 'ResolveAgentPath', 'DescribeInterfaces', 'EvaluateAccess', 'RetrieveContext', 'StartWork', 'StoreMemory', 'SearchMemory', 'ConsolidateMemory', 'RenderMemorySnapshot', 'RouteOwner', 'DelegateSubagent', 'CompleteSubagent', 'JoinSubagent', 'CancelSubagent', 'CompleteIteration', 'CandidateReport', 'RequestStructureChange', 'ReviewAgent')) {
     if ($operation -notin @($runtime.operations)) { throw "Agent runtime is missing operation: $operation" }
 }
 foreach ($stateFile in @('state.json', 'events.jsonl')) {
@@ -100,7 +133,12 @@ $agentRegistryPath = Join-Path $root ([string]$manifest.agent_registry.source)
 if (-not (Test-Path -LiteralPath $agentRegistryPath -PathType Leaf)) { throw 'Canonical Agent registry file is missing.' }
 $agentRegistry = Get-Content -LiteralPath $agentRegistryPath -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($agentRegistry.root_agent.id -ne 'global-experience-agent' -or @($agentRegistry.concept_agents).Count -lt 1 -or $agentRegistry.dynamic_subagents.policy -ne 'executable-under-current-authority') { throw 'Agent registry root, concept, or dynamic-child contract is invalid.' }
-$interfacePolicyPath = Join-Path $root ([string]$manifest.agent_registry.interface_policy)
+if ($agentRegistry.relation_evolution.model -ne 'agent-relation-evolution-policy' -or $agentRegistry.dynamic_subagents.relation_evolution.refresh -notmatch 'every delegation') { throw 'Agent registry does not expose adaptive relation evolution.' }
+$conceptIds = @($agentRegistry.concept_agents.id | Sort-Object -Unique)
+$orphanChildProfiles = @($agentRegistry.child_agent_profiles | Where-Object { $_.parent_concept -notin $conceptIds } | ForEach-Object id)
+if ($orphanChildProfiles.Count -gt 0) { throw "Agent registry contains child profiles with unregistered parent concepts: $($orphanChildProfiles -join ', ')" }
+if ($manifest.agent_registry.terminology_policy -ne 'config/agent-terminology-normalization-policy.json') { throw 'Agent system manifest does not expose the canonical terminology normalization policy.' }
+$interfacePolicyPath = Resolve-AgentPath ([string]$manifest.agent_registry.interface_policy)
 if (-not (Test-Path -LiteralPath $interfacePolicyPath -PathType Leaf)) { throw 'Canonical Agent interface policy file is missing.' }
 $interfacePolicy = Get-Content -LiteralPath $interfacePolicyPath -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($agentRegistry.interface_policy.source -ne 'config/agent-interface-policy.json' -or $interfacePolicy.default_decision -ne 'deny' -or @($interfacePolicy.interfaces).Count -ne 4) { throw 'Agent registry and interface policy are not aligned.' }
@@ -108,7 +146,7 @@ if ($runtime.abort_contract -notmatch 'preserve nextTurn and pending writes') {
     throw 'Agent runtime abort contract must preserve nextTurn and pending writes.'
 }
 foreach ($runtimePath in @($runtime.controller, $runtime.implementation)) {
-    if (-not (Test-Path -LiteralPath (Join-Path $root ([string]$runtimePath)) -PathType Leaf)) {
+    if (-not (Test-Path -LiteralPath (Resolve-AgentPath ([string]$runtimePath)) -PathType Leaf)) {
         throw "Agent runtime references a missing implementation: $runtimePath"
     }
 }
@@ -119,7 +157,7 @@ $requiredFiles = @(
     @($manifest.harness.interfaces)
 ) | ForEach-Object { $_ } | Sort-Object -Unique
 foreach ($relative in $requiredFiles) {
-    $path = Join-Path $root ([string]$relative)
+    $path = Resolve-AgentPath ([string]$relative)
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
         throw "Agent system manifest references a missing file: $relative"
     }
@@ -297,6 +335,7 @@ foreach ($profile in @($manifest.subagents.named_profiles)) {
             throw "Agent system named child profile $($profile.id) is missing feynman scaffold unit: $unit"
         }
     }
+    if ($profile.relation_profile.status -ne 'adaptive' -or @($profile.relation_profile.shared_information_units).Count -lt 4 -or @($profile.relation_profile.shared_functional_units).Count -lt 4) { throw "Agent system named child profile lacks adaptive shared relations: $($profile.id)" }
 }
 if ($manifest.subagents.policy -ne 'executable-under-current-authority') { throw 'Agent system subagent lifecycle is not executable.' }
 foreach ($state in @('delegated','completed','joined','cancelled')) { if ($state -notin @($manifest.subagents.lifecycle)) { throw "Agent subagent lifecycle is missing state: $state" } }

@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$RepositoryRoot = (Get-Location).Path,
     [ValidateSet('Inspect','Stage','Commit','PrivateRelease','PublicRelease')]
@@ -27,8 +27,25 @@ function Normalize-RepositoryPath([string]$Path) {
     return $value
 }
 
+function Resolve-ArchitectureScript([string]$Name) {
+    $candidates = @(
+        (Join-Path $PSScriptRoot ("..\..\..\scripts\" + $Name)),
+        (Join-Path $PSScriptRoot ("..\..\..\..\scripts\" + $Name))
+    )
+    if ($env:CODEX_HOME) {
+        $codexRoot = Split-Path -Parent ([IO.Path]::GetFullPath($env:CODEX_HOME))
+        $candidates += Join-Path $codexRoot ("scripts\" + $Name)
+    }
+    foreach ($candidate in $candidates) {
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+            return (Resolve-Path -LiteralPath $candidate).Path
+        }
+    }
+    throw "Unable to resolve architecture script '$Name'. Checked: $($candidates -join '; ')"
+}
+
 function Get-ChangedPaths {
-    $pathCollector = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\scripts\Get-CodexGitChangedPaths.ps1')).Path
+    $pathCollector = Resolve-ArchitectureScript 'Get-CodexGitChangedPaths.ps1'
     return @(& $pathCollector -RepositoryRoot $root | ForEach-Object { Normalize-RepositoryPath $_ })
 }
 
@@ -54,7 +71,7 @@ function Get-RemoteSummary {
         if (-not $match.Success) { continue }
         $remote = $match.Groups['name'].Value
         $url = $match.Groups['url'].Value.Trim()
-        $safeUrl = $url -replace '://[^/@]+@', '://***@'
+        $safeUrl = ($url -replace '://[^/]+@', '://***@') -replace '[?#].*$', ''
         $summary += [pscustomobject]@{ name = $remote; url = $safeUrl }
     }
     return $summary
@@ -63,10 +80,10 @@ function Get-RemoteSummary {
 $changed = @(Get-ChangedPaths)
 $selected = @($Paths | ForEach-Object { Normalize-RepositoryPath $_ } | Sort-Object -Unique)
 $branch = ([string](& git -C $root branch --show-current)).Trim()
-$status = @(& git -C $root status --short --branch)
+$status = @(& git --no-optional-locks -C $root -c core.quotePath=false status --short --branch)
 $diffCheck = 'not-run'
 if ($CheckWhitespace) {
-    & git -C $root diff --check
+    $whitespace = @(& git -C $root -c core.whitespace=cr-at-eol diff --check -- . ':(exclude)skills/**/imported-codex-home/**')
     $diffCheck = if ($LASTEXITCODE -eq 0) { 'passed' } else { 'failed' }
 }
 $basePlan = [ordered]@{
@@ -79,6 +96,7 @@ $basePlan = [ordered]@{
     remotes = @(Get-RemoteSummary)
     checkpoint = Get-Checkpoint
     diff_check = $diffCheck
+    whitespace_findings = @($whitespace | Where-Object { $_ })
     force_proxy = [bool]$ForceProxy
     apply_required = $Action -ne 'Inspect'
 }
@@ -98,18 +116,18 @@ if ($Action -eq 'Stage') {
     if ($indexLockResult.result -eq 'lock-retained') {
         throw "Git staging is blocked by index lock: $($indexLockResult.retained_reason)."
     }
-    $runRootResolver = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\scripts\Resolve-CodexRunRoot.ps1')).Path
+    $runRootResolver = Resolve-ArchitectureScript 'Resolve-CodexRunRoot.ps1'
     $runRoot = & $runRootResolver -ArchitectureRoot $root -Kind tmp -Create
     $pathspec = Join-Path $runRoot ('codex-stage-' + [guid]::NewGuid().ToString('N') + '.txt')
     try {
         [IO.File]::WriteAllLines($pathspec, $selected, [Text.UTF8Encoding]::new($false))
-        & git -C $root add --pathspec-from-file=$pathspec
+        & git --literal-pathspecs -C $root add --pathspec-from-file=$pathspec
         if ($LASTEXITCODE -ne 0) { throw 'Git staging failed.' }
     }
     finally {
         if (Test-Path -LiteralPath $pathspec) { Remove-Item -LiteralPath $pathspec -Force }
     }
-    $basePlan.staged_paths = @(& git -C $root diff --cached --name-only | Where-Object { $_ } | Sort-Object -Unique)
+    $basePlan.staged_paths = @(& git -C $root -c core.quotePath=false diff --cached --name-only | Where-Object { $_ } | Sort-Object -Unique)
     $basePlan.index_lock_recovery = $indexLockResult
     $basePlan.result = 'staged-selected-paths'
     $basePlan | ConvertTo-Json -Depth 6

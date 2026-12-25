@@ -3,7 +3,7 @@ param([string]$RepositoryRoot = (Get-Location).Path, [switch]$Staged, [switch]$A
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
 $paths = if ($Staged) {
-    @(& git -C $root diff --cached --name-only | Where-Object { $_ })
+    @(& git -C $root -c core.quotePath=false diff --cached --name-only | Where-Object { $_ })
 } else {
     @(
         & git -C $root diff --name-only
@@ -22,7 +22,10 @@ foreach ($contract in $contracts) {
     if (-not (Test-Path $file) -or -not ((Get-Content $file -Raw -Encoding UTF8) -match $contract.required)) { throw "Cross-module integration contract failed: $($contract.owner)." }
 }
 $workflowProbe = & (Join-Path $root 'skills\codex-knowledge-system\scripts\New-WorkflowLearningRecord.ps1') -ProjectRoot $root -EvidencePaths '.codex/project/REQUIREMENTS.md','knowledge/experience-ledger.md' | ConvertFrom-Json
-if ($workflowProbe.knowledge_status -ne 'candidate-for-linked-knowledge' -or $workflowProbe.experience_status -ne 'candidate-for-verified-experience') { throw 'Workflow-to-knowledge/experience integration probe failed.' }
+if ($workflowProbe.declared_evidence_count -ne 2 -or $workflowProbe.independent_sources -ne 0 -or
+        $workflowProbe.knowledge_status -ne 'workflow-only' -or $workflowProbe.experience_status -ne 'needs-independent-evidence') {
+        throw 'Unreviewed workflow paths must remain declarations.'
+    }
 $visualProbe = & (Join-Path $root 'skills\codex-image-workflow\scripts\New-UnderstandingVisualPlan.ps1') -Kind workflow -Subject 'Sanitized integration topology' -Relationships 'skill-to-workflow','workflow-to-experience','experience-to-knowledge' | ConvertFrom-Json
 if ($visualProbe.action -ne 'generate-gpt-image-first') { throw 'Knowledge/workflow visual-planning integration probe failed.' }
 $proofPath = Join-Path $root '.codex\project\isolated-global-iteration.json'

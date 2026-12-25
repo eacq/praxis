@@ -17,8 +17,9 @@ The child Agent is fit when a future deck is:
 - natively editable as a PowerPoint deck, not a flattened image-only artifact;
 - selected from the user's complete request and source boundary by the child,
   not pre-themed by the parent Agent;
-- grounded in the local PPT Master main corpus, including routing, native-depth,
-  template-boundary, examples, style catalogs, and validation rules;
+- grounded in the selected route: the managed codex-ppt workflow for
+  image-only decks, and relevant local PPT Master material for editable
+  reconstruction or explicitly selected pure-native authoring;
 - evidence-returning: route plan, design contract, export, validation, and
   visual proof or residual-risk note.
 
@@ -41,8 +42,12 @@ fixed that decision. The child owns those decisions and records them in
 
 ## Main-corpus study pass
 
-Before planning a non-trivial deck, the child must study the local main corpus
-through progressive disclosure:
+For explicitly selected pure-native authoring, study the relevant local PPT
+Master paths before planning. For editable reconstruction, consult only the
+downstream reconstruction material after the reference slide is approved.
+For image-only decks, follow the managed codex-ppt workflow instead. Approved
+native-shell assembly uses its selected route and delivery checks, not a full
+corpus study. For routes that need PPT Master, disclose it progressively:
 
 1. `README.md` for product positioning: native PowerPoint depth, argument-first
    design, local execution, no platform lock-in, and route variety.
@@ -103,7 +108,8 @@ The first accepted rules are:
 1. Use larger default type than ordinary dense templates.
 2. Transfer full demand to the child; do not let the parent choose the deck's
    topic or thesis.
-3. Require a main-corpus study pass before non-trivial planning.
+3. Require PPT Master study only for the editable reconstruction and
+   explicitly selected pure-native routes, at their respective stages.
 4. Treat actual-render screenshot/contact-sheet readability as a validation
    signal, not an optional polish step.
 5. Reject surrogate-only contact sheets as final evidence for overflow-sensitive

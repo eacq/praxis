@@ -1,3 +1,14 @@
+---
+id: concept-github-readme-presentation-network-learning
+type: concept
+status: active
+source: oil-oil-beautify-github-readme and rzashakeri-beautify-github-profile
+verified: true
+learning_audience: codex
+owner: codex-task-execution
+codex_learning: Use source-grounded README audit, whole-document, and asset-only routes with preview and publication evidence under the existing task-execution owner; treat imported presentation methods as bounded internal workflows, not autonomous runtimes.
+---
+
 # GitHub README Presentation Network Learning
 
 ## Sources and classification

@@ -6,6 +6,7 @@ source: codex-skill-portability
 verified: true
 learning_audience: codex
 codex_learning: Git-tracked skills, knowledge records, manifests, and public docs must use logical roots or repository-relative paths; machine-specific roots belong in the local portable profile or environment variables.
+owner: codex-skill-portability
 ---
 
 # Portable Path Configuration

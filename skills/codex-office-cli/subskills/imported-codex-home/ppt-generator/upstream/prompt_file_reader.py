@@ -69,9 +69,6 @@ class PromptFileReader:
             if transition["from_slide"] == start_num and transition["to_slide"] == end_num:
                 prompt = transition["prompt"]
                 print(f"  Found transition prompt!")
-                print(f"\n{'=' * 60}")
-                print(prompt)
-                print(f"{'=' * 60}\n")
                 return prompt
 
         raise ValueError(

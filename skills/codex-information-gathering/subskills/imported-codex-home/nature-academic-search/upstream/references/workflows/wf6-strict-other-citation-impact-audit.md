@@ -1,5 +1,7 @@
 # Workflow 6: Strict Other-Citation Impact Audit
 
+> The three reference files below are absent here. Record the available sources and limits. Do not certify a strict other-citation audit without the missing rules.
+
 **Purpose:** Audit who cites a target paper, distinguish strict independent
 other-citations from self/team citations, build article-level citation metric
 tables, identify high-profile independent citers, and extract how those citers
@@ -12,9 +14,9 @@ discuss the target paper.
 `整理成表格`, or similar citation-impact questions.
 
 **Uses:**
-- [Search Strategy](../search-strategy.md) — construct title/DOI/cited-by queries.
-- [Dedup Engine](../dedup-engine.md) — deduplicate citing records across sources.
-- [Source Tiers](../source-tiers.md) — report source coverage and confidence limits.
+- Search Strategy (`../search-strategy.md`) — construct title/DOI/cited-by queries.
+- Dedup Engine (`../dedup-engine.md`) — deduplicate citing records across sources.
+- Source Tiers (`../source-tiers.md`) — report source coverage and confidence limits.
 
 ## Definitions
 
@@ -47,7 +49,7 @@ definition, state the changed rule explicitly.
    - Prefer citation-graph sources when available: Scopus, Web of Science,
      Semantic Scholar, OpenAlex, CrossRef cited-by, publisher cited-by pages.
    - Use multiple sources when possible, then deduplicate with
-     [Dedup Engine](../dedup-engine.md).
+     Dedup Engine (`../dedup-engine.md`).
    - Report which sources were checked and which were unavailable. Do not imply
      an exhaustive citation count when only partial sources were available.
 

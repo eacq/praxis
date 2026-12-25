@@ -17,4 +17,4 @@ On Windows use `Start-Process -Wait` for draw.io export and verify the requested
 
 ## Portable setup
 
-Install draw.io and Graphviz through the OS package manager or an approved installer. Copy the template to the private configuration path only when automatic discovery cannot resolve the executables. `python-pptx` is already available in the project runtime for optional PPTX conversion; no credentials are needed.
+Install draw.io and Graphviz through the OS package manager or an approved installer. Copy the template to the private configuration path only when automatic discovery cannot resolve the executables. PPTX conversion is optional. Check whether the selected Python runtime can import `pptx` before offering this route. If unavailable, keep the editable Draw.io source and do not install it automatically.

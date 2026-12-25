@@ -48,7 +48,11 @@ def scan_slide_images(slides_dir: str) -> List[str]:
     Raises:
         FileNotFoundError: If no slide images are found.
     """
-    slides_paths = sorted(Path(slides_dir).glob("slide-*.png"))
+    slides_paths = sorted(
+        (p for p in Path(slides_dir).glob("slide-*.png")
+         if p.is_file() and p.stem[6:].isdecimal()),
+        key=lambda p: (int(p.stem[6:]), p.name),
+    )
 
     if not slides_paths:
         raise FileNotFoundError(

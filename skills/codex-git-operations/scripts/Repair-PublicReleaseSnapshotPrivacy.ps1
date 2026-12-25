@@ -9,12 +9,12 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
 if (-not $PrivateRepositoryName) {
-    $originUrl = (& git -C $root remote get-url origin 2>$null).Trim()
+    $originUrl = ([string](& git -C $root remote get-url origin 2>$null)).Trim()
     $originMatch = [regex]::Match($originUrl, 'github\.com[:/](?<name>[^/]+/[^/.]+)')
     if ($originMatch.Success) { $PrivateRepositoryName = $originMatch.Groups['name'].Value }
 }
 if (-not $PublicRepositoryName) {
-    $publicUrl = (& git -C $root remote get-url public 2>$null).Trim()
+    $publicUrl = ([string](& git -C $root remote get-url public 2>$null)).Trim()
     $publicMatch = [regex]::Match($publicUrl, 'github\.com[:/](?<name>[^/]+/[^/.]+)')
     if ($publicMatch.Success) { $PublicRepositoryName = $publicMatch.Groups['name'].Value }
 }
@@ -25,13 +25,17 @@ foreach ($relative in $tracked) {
     if ($relative -match '(^|/)(\.git|\.codex|\.runtime)(/|$)') { continue }
     $path = Join-Path $root $relative
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { continue }
+    if ((Get-Item -LiteralPath $path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
     $bytes = [IO.File]::ReadAllBytes($path)
     if ([Array]::IndexOf($bytes, [byte]0) -ge 0) { continue }
-    $text = Get-Content -LiteralPath $path -Raw -Encoding UTF8
+    # Preserve line endings and any existing BOM, including Windows PowerShell sources.
+    try { $text = [Text.UTF8Encoding]::new($false,$true).GetString($bytes) }
+    catch [Text.DecoderFallbackException] { continue }
     $next = $text
-    $privateHome = 'C:' + [IO.Path]::DirectorySeparatorChar + 'Users' + [IO.Path]::DirectorySeparatorChar + '12484'
+    $privateHome = [Environment]::GetFolderPath('UserProfile')
+    if (-not $privateHome) { throw 'Cannot determine current profile path.' }
     $privatePublic = 'C:' + [IO.Path]::DirectorySeparatorChar + 'Users' + [IO.Path]::DirectorySeparatorChar + 'Public'
-    $privateHomeUrl = 'C:' + '/' + 'Users' + '/' + '12484'
+    $privateHomeUrl = $privateHome.Replace('\', '/')
     $next = $next -replace [regex]::Escape($privateHome), '%USERPROFILE%'
     $next = $next -replace [regex]::Escape($privatePublic), '%PUBLIC%'
     $next = $next -replace [regex]::Escape($privateHomeUrl), '%USERPROFILE%'

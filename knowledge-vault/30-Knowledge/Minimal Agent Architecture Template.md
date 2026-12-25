@@ -1,10 +1,19 @@
 ---
+id: concept-minimal-agent-architecture-template
 title: Minimal Agent Architecture Template
 type: information-unit
 status: active
 learning_audience: codex
 codex_learning: "Use config/minimal-agent-template.json plus New-MinimalAgentPlan.ps1 to design bounded child Agents from the Global Experience Agent without adding a second controller or expanding authority."
 owner: codex-experience-capture
+verified: true
+source:
+  - "config/minimal-agent-template.json"
+  - "skills/codex-experience-capture/scripts/New-MinimalAgentPlan.ps1"
+  - "config/agent-structural-optimization-policy.json"
+  - "config/agent-relation-evolution-policy.json"
+  - "config/global-experience-agent-registry.json"
+  - "agent/20-agents/children/template/agent.json"
 verification:
   - skills/codex-experience-capture/scripts/Test-MinimalAgentTemplate.ps1
   - scripts/Test-GlobalExperienceAgent.ps1
@@ -23,7 +32,10 @@ from the current Global Experience Agent:
 5. completion: acceptance criteria, repository-relative result evidence, and a
    parent merge verifier;
 6. lifecycle: delegated, completed, joined, or cancelled;
-7. safety: privacy boundary, non-retryable operations, and error-feedback route.
+7. safety: privacy boundary, non-retryable operations, and error-feedback route;
+8. relation evolution: parent affiliation, Shared Information Units, Shared
+   Functional Units, Evidence Subscriptions, eligible Collaboration Modes, and
+   an independent merge verifier.
 
 The template lives at `config/minimal-agent-template.json`. The functional unit
 is `skills/codex-experience-capture/scripts/New-MinimalAgentPlan.ps1`.
@@ -61,6 +73,10 @@ An accepted Global Experience Agent optimization is incomplete until
 `Sync-ChildAgentStructuralOptimizations.ps1 -Apply` has synchronized the
 template, registry, manifest, and projections with the profile adaptations.
 `DelegateSubagent` then injects the effective snapshot into durable child state.
+A second, independently hashed Agent Relation Snapshot is generated from
+`config/agent-relation-evolution-policy.json` at planning and delegation time.
+It carries current redacted similar-error references and owner-routed shared
+functions while proving that authority and write surfaces were not expanded.
 A stale named profile, or a named profile with only a baseline id set and no
 functional adaptation, is rejected before a child directory or delegation event
 is created. Ordinary child use never writes tracked architecture files or
@@ -79,3 +95,4 @@ authorized caller or model host may complete.
 - [[Agent Memory System]]
 - [[Agent Loop System]]
 - [[Agent Skill Invocation Governance]]
+- [[Agent Relationship Evolution]]

@@ -6,6 +6,8 @@ description: "Use when the user asks to create, scaffold, or edit Jupyter notebo
 
 # Jupyter Notebook Skill
 
+Check that the selected template and helper exist together in the chosen skill checkout. If templates are missing, use an approved local checkout with matching verified assets or create the notebook without the helper; validate nbformat either way. Do not restore missing files in the active worktree.
+
 Create clean, reproducible Jupyter notebooks for two primary modes:
 
 - Experiments and exploratory analysis

@@ -71,6 +71,14 @@
       "provenance": "docs/assets/readme-raster-visuals.provenance.md",
       "regenerate_when": "Every release after its Codebase Memory MCP graph refresh, or when the upstream graph-console rendering contract changes."
     },
+    "current_architecture_snapshot": {
+      "path": "docs/assets/global-experience-agent-current-architecture-imagegen.png",
+      "format": "PNG",
+      "role": "Presentation snapshot of the Global Experience Agent topology; not a current-count authority.",
+      "text_mode": "labeled",
+      "provenance": "docs/assets/global-experience-agent-current-architecture-imagegen.provenance.md",
+      "regenerate_when": "The visual topology changes materially or a new evidence-backed snapshot is explicitly commissioned; current counts must be checked against registries and ledgers before reuse."
+    },
     "file_organization": {
       "path": "docs/assets/file-organization-architecture-labeled.png",
       "format": "PNG",

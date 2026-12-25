@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "status": "active",
+  "model": "agent-relation-evolution-policy",
+  "owner": "codex-architecture-iteration",
+  "experience_owner": "codex-experience-capture",
+  "error_owner": "codex-error-feedback",
+  "purpose": "Project an evidence-adaptive relationship graph across the root, specialist, concept, and child Agent layers while preserving identity, affiliation, authority, write isolation, owner gates, and independent verification.",
+  "canonical_terms": {
+    "relationship_graph": "Agent Relationship Graph",
+    "shared_information_unit": "Shared Information Unit",
+    "shared_functional_unit": "Shared Functional Unit",
+    "evidence_subscription": "Evidence Subscription",
+    "collaboration_mode": "Collaboration Mode",
+    "relation_snapshot": "Agent Relation Snapshot"
+  },
+  "layers": [
+    {"id": "root", "cardinality": "one", "authority": "session, global coordination, save point, and structure-gate routing"},
+    {"id": "specialist", "cardinality": "registered-owner-set", "authority": "one canonical trigger, artifact lifecycle, verifier, and optional tool gate"},
+    {"id": "concept", "cardinality": "composed-profile-set", "authority": "compose existing specialists around one outcome without duplicating ownership"},
+    {"id": "child", "cardinality": "bounded-runtime-instances", "authority": "inherit parent authority without expansion and return through parent verification"}
+  ],
+  "relation_types": [
+    {"id": "affiliation", "direction": "child-to-parent", "mutable": false, "rule": "Every child has one parent session and a registered parent concept or specialist profile."},
+    {"id": "composition", "direction": "concept-to-specialist", "mutable": "gated", "rule": "A concept composes owners but never becomes a second owner for their artifacts."},
+    {"id": "delegation", "direction": "parent-to-child", "mutable": "runtime", "rule": "Delegation requires an isolated write surface, bounded goal, acceptance criteria, current relation and optimization snapshots, and inherited authority."},
+    {"id": "handoff", "direction": "specialist-to-specialist", "mutable": "gated", "rule": "A handoff names the artifact, event, authority, verifier, blocked condition, and return boundary."},
+    {"id": "evidence-subscription", "direction": "shared-unit-to-agent", "mutable": "adaptive", "rule": "Agents receive only relevant redacted references and callable owner routes; subscription never grants write authority."},
+    {"id": "verification", "direction": "verifier-to-result", "mutable": "gated", "rule": "Every child result and cross-owner result has a named independent verifier before merge."},
+    {"id": "return", "direction": "child-or-specialist-to-root", "mutable": false, "rule": "Every delegated or handed-off result settles at the root Agent save point."}
+  ],
+  "shared_information_units": [
+    {
+      "id": "shared-error-taxonomy",
+      "sources": ["skills/codex-error-feedback/references/error-taxonomy-authority.json", ".codex/project/error-feedback-index.json"],
+      "applies_to": ["root", "specialist", "concept", "child"],
+      "access": "redacted-read-reference",
+      "consumer_rule": "Resolve similar incidents by Error ID, incident family, root-cause family, remediation strategy, owner, and runtime boundary; never inject raw report wording into another Agent."
+    },
+    {
+      "id": "shared-terminology",
+      "sources": ["docs/SKILL-TERMINOLOGY.md", "config/agent-terminology-refinement-registry.json"],
+      "applies_to": ["root", "specialist", "concept", "child"],
+      "access": "current-canonical-read",
+      "consumer_rule": "Use current canonical terms while retaining user wording and compatibility aliases."
+    },
+    {
+      "id": "shared-owner-and-profile-registry",
+      "sources": ["config/global-experience-agent-registry.json", "config/agent-owner-connections.json", "config/minimal-agent-template.json"],
+      "applies_to": ["root", "specialist", "concept", "child"],
+      "access": "read-only-authority-reference",
+      "consumer_rule": "Resolve affiliation, composition, handoff, template, and verifier boundaries from canonical registries."
+    },
+    {
+      "id": "shared-structural-baseline",
+      "sources": ["config/agent-structural-optimization-policy.json"],
+      "applies_to": ["root", "specialist", "concept", "child"],
+      "access": "profile-adapted-snapshot",
+      "consumer_rule": "Adapt verified cross-Agent structure to the current profile; do not copy unrelated domain knowledge into every Agent."
+    }
+  ],
+  "shared_functional_units": [
+    {
+      "id": "shared-error-feedback-routing",
+      "sources": ["skills/codex-error-feedback/scripts/Find-RepeatedErrorFeedback.ps1", "skills/codex-error-feedback/scripts/Register-TaskFailure.ps1", "skills/codex-error-feedback/scripts/Invoke-WorkflowErrorReview.ps1"],
+      "applies_to": ["root", "specialist", "concept", "child"],
+      "invocation": "through-codex-error-feedback-owner",
+      "write_rule": "A child emits a bounded error observation to its parent; the error owner writes or updates the canonical report and global inbox."
+    },
+    {
+      "id": "shared-owner-routing",
+      "sources": ["agent/40-runtime/Invoke-GlobalExperienceAgent.ps1", "config/agent-owner-connections.json"],
+      "applies_to": ["root", "specialist", "concept", "child"],
+      "invocation": "evidence-only-route-owner",
+      "write_rule": "Routing exposes a handoff and gate but never executes the gated side effect."
+    },
+    {
+      "id": "shared-relation-projection",
+      "sources": ["agent/40-runtime/Get-AgentRelationSnapshot.ps1", "agent/40-runtime/Get-AgentRuntimeSourceSnapshot.ps1", "agent/40-runtime/Get-AgentCollaborationWorkspace.ps1", "agent/80-maintenance/New-AgentCollaborationWorkspaceView.ps1", "agent/80-maintenance/Sync-AgentRelationEvolution.ps1", "config/agent-collaboration-workspace-policy.json"],
+      "applies_to": ["root", "specialist", "concept", "child"],
+      "invocation": "automatic-at-delegation-and-review",
+      "write_rule": "The projection may refresh derived subscriptions, mode eligibility, non-secret runtime capability evidence, and the read-only collaboration workspace; canonical identity, owner, authority, provider state, credentials, and template changes remain gated."
+    },
+    {
+      "id": "shared-transport-recovery",
+      "sources": ["config/agent-transport-recovery-policy.json", "agent/40-runtime/Get-AgentTransportRecoverySignal.ps1"],
+      "applies_to": ["root", "specialist", "concept", "child"],
+      "invocation": "automatic-classify-and-stop",
+      "write_rule": "Known transport failures persist restart-required state and return to the parent; no blind retry."
+    }
+  ],
+  "error_feedback_exchange": {
+    "index": ".codex/project/error-feedback-index.json",
+    "taxonomy": "skills/codex-error-feedback/references/error-taxonomy-authority.json",
+    "reusable_statuses": ["verified", "fixed"],
+    "active_alert_statuses": ["observed", "triaged", "reopened", "blocked"],
+    "matching_dimensions": ["same owner", "incident family", "root-cause family", "remediation strategy", "runtime boundary", "goal-family signal"],
+    "maximum_references_per_snapshot": 8,
+    "privacy_rule": "Share stable IDs and redacted classification metadata only; keep symptoms, raw command output, private paths, credentials, and report bodies in the owning report.",
+    "reuse_rule": "Similarity is advisory. Reuse a repair only when the current Agent reproduces the relevant preconditions and passes its own proving check.",
+    "write_rule": "All layers may emit observations; only codex-error-feedback owns canonical classification, merge, reopen, and inbox writes."
+  },
+  "goal_family_patterns": [
+    {"family": "encoding-decoding", "pattern": "encoding|utf-?8|unicode|mojibake|编码|乱码"},
+    {"family": "timeout-stall", "pattern": "timeout|timed out|stall|hang|超时|卡住|停滞"},
+    {"family": "git-version-control", "pattern": "git|commit|push|merge|rebase|tag|提交|推送|合并"},
+    {"family": "agent-routing-lifecycle", "pattern": "agent|subagent|child|owner|route|handoff|relationship|代理|子代理|子agent|关系|从属|协作|路由"},
+    {"family": "validation-gate", "pattern": "test|verify|validation|gate|测试|验证|验收|门禁"},
+    {"family": "transport-network", "pattern": "network|tls|proxy|connection|transport|网络|代理|连接|传输"}
+  ],
+  "collaboration_modes": [
+    {"id": "single-owner", "applies_to": ["root", "specialist", "concept", "child"], "use_when": "one owner controls the trigger, artifact, and verifier", "requires": ["one write owner", "one verifier"], "forbids": ["manufactured delegation"]},
+    {"id": "sequential-handoff", "applies_to": ["root", "specialist", "concept", "child"], "use_when": "an artifact must cross owner boundaries in a deterministic order", "requires": ["named handoff artifact", "return event", "next verifier"], "forbids": ["implicit ownership transfer"]},
+    {"id": "parallel-isolated", "applies_to": ["root", "concept", "child"], "use_when": "independent lanes have disjoint write surfaces and one merge owner", "requires": ["isolated writes", "shared acceptance criteria", "merge verifier"], "forbids": ["concurrent writes to one artifact"]},
+    {"id": "proposer-executor-verifier", "applies_to": ["root", "concept", "child"], "use_when": "a material decision benefits from proposal, bounded execution, and independent proof", "requires": ["proposal evidence", "execution boundary", "independent verification"], "forbids": ["proposer self-acceptance without evidence"]},
+    {"id": "lead-specialist-reviewer-recorder", "applies_to": ["root", "concept", "child"], "use_when": "a multi-owner task needs explicit coordination, review, and durable learning", "requires": ["lead", "specialist", "reviewer", "recorder", "handoff timeline"], "forbids": ["second global controller"]},
+    {"id": "long-trajectory", "applies_to": ["root", "concept", "child"], "use_when": "bounded work spans repeated turns, quotas, leases, recovery, or targeted wakeups", "requires": ["durable goal", "todo owner", "quota", "save point", "stop condition"], "forbids": ["unbounded autonomous continuation"]}
+  ],
+  "mode_selection": {
+    "default": "single-owner",
+    "rule": "Select the smallest mode that satisfies the goal, write isolation, evidence, and verifier requirements.",
+    "parallelism_boundary": "Parallelism is eligible only for independent lanes with isolated writes and one named merge owner.",
+    "mode_is_not_authority": true
+  },
+  "evolution": {
+    "projection_mode": "evidence-adaptive-at-runtime",
+    "inputs": ["current Agent profile", "current owner handoffs", "current error classification index", "current terminology", "verified structural baseline", "observed collaboration outcome"],
+    "automatic_changes_allowed": ["refresh redacted error references", "refresh read-only shared-unit subscriptions", "refresh the Agent Collaboration Workspace", "refresh non-secret Runtime Source Adapter capability evidence", "recompute collaboration-mode eligibility", "drop stale derived references", "rank verified repair playbooks for the current goal"],
+    "automatic_changes_forbidden": ["add, merge, split, deprecate, or delete a top-level owner", "change parent affiliation", "expand authority", "expand write surfaces", "weaken template required units", "bypass a tool gate", "promote unverified errors or candidates", "switch a provider or mutate live runtime routing", "read, copy, or change credentials", "install, publish, or delete"],
+    "canonical_change_gate": "Material canonical relation changes require global-control, global-structure authority, RequestStructureChange, codex-architecture-iteration, terminology admission, rollback evidence, and validation.",
+    "adoption_rule": "Adopt a shared relation only when at least two independent Agent profiles or two independently verified incidents demonstrate reusable value; otherwise retain it as a derived candidate.",
+    "invalidation_rule": "Recompute or revoke a derived relation when its source hash, profile fit, owner contract, verification status, privacy boundary, or authority boundary changes."
+  },
+  "verification": {
+    "regression_prompt_zh": "请帮我优化agent与子agent的关系，确保一些信息元与功能元是共通的，比如说错误反馈机制可以把相似的错误从agent与子agent共享，但同时确保一些基础规则，如子agent模板、从属关系、不同的协作模式等；这个关系不是定死的，同样可以自动演化。",
+    "capability_trigger_phrases_zh": ["优化agent与子agent的关系", "信息元与功能元是共通的", "相似的错误从agent与子agent共享", "子agent模板", "从属关系", "不同的协作模式", "自动演化"],
+    "snapshot_provider": "agent/40-runtime/Get-AgentRelationSnapshot.ps1",
+    "synchronization_controller": "agent/80-maintenance/Sync-AgentRelationEvolution.ps1",
+    "test": "scripts/Test-AgentRelationEvolution.ps1",
+    "required_checks": ["all layers resolve", "no orphan child affiliation", "shared units have producers and consumers", "error references are redacted", "collaboration modes retain prerequisites", "delegation injects current snapshot", "workspace tolerates unknown source fields", "runtime capability probes exclude secrets", "automatic evolution cannot expand authority or switch providers"]
+  }
+}

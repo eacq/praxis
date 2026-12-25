@@ -36,5 +36,117 @@
     "baseline and expected benefit",
     "equivalent behavior or no-regression validation",
     "rollback boundary and affected-owner routing review"
-  ]
+  ],
+  "registered_review_routes": {
+    "codex-project-optimization": [
+      ".codex/project/EXPERIENCE.md"
+    ],
+    "codex-self-evolution": [
+      "config/agent-capability-routing-policy.json",
+      "config/agent-memory-skill-policy.json"
+    ],
+    "codex-architecture-iteration": [
+      "config/agent-terminology-normalization-policy.json",
+      "config/agent-terminology-refinement-registry.json",
+      "docs/SKILL-TERMINOLOGY.md"
+    ],
+    "codex-file-organization": [
+      "docs/file-storage-and-naming-standard.md"
+    ],
+    "codex-information-gathering": [
+      "knowledge-vault/20-Workflows/Codebase Graph Evidence Workflow.md"
+    ]
+  },
+  "reference_only": {
+    "historical-learning": [
+      "historical-learning-reconciliation-20260806",
+      "evidence-book-shelf-relearning-20260806"
+    ],
+    "project-scope": [
+      "concept-xlw1-jme-formatting-guardrails",
+      "project-xlw1-manuscript-knowledge",
+      "concept-xlw1-source-figure-integrity",
+      "concept-xlw1-template-header-visual-object-fidelity",
+      "concept-xlw1-version-authority"
+    ]
+  },
+  "handoffs": {
+    "source-comparison": {
+      "trigger": "Repeated local queries",
+      "producer": "skills/codex-learning/scripts/solution_search.py",
+      "consumer": "skills/codex-learning/scripts/measure_batch.py",
+      "validator": "skills/codex-learning/scripts/test_solution_search.py",
+      "acceptance": "Ordered equal results in both orders. Invalid inputs or changed code invalidate comparison."
+    },
+    "attempt-and-lesson": {
+      "trigger": "Latest task and lesson adoption",
+      "producer": "skills/codex-task-execution/scripts/task_outcomes.py",
+      "consumer": "skills/codex-experience-capture/scripts/evaluate_lesson.py",
+      "validator": "skills/codex-experience-capture/scripts/test_evaluate_lesson.py",
+      "acceptance": "Recheck current revision and actual evidence. Failed retries displace prior acceptance."
+    },
+    "progress": {
+      "trigger": "One project review",
+      "producer": "skills/codex-experience-capture/scripts/evaluate_lesson.py",
+      "consumer": "skills/codex-experience-capture/scripts/review_progress.py",
+      "validator": "skills/codex-learning/scripts/test_solution_search.py",
+      "acceptance": "Recompute after any project, proof or receipt change. No cross-run cache."
+    },
+    "reuse": {
+      "trigger": "Repeatable steps at local closeout",
+      "producer": "skills/codex-workflow-design/scripts/workflow_reuse.py",
+      "consumer": "skills/codex-experience-capture/scripts/review_progress.py",
+      "validator": "skills/codex-workflow-design/scripts/test_workflow_reuse.py",
+      "acceptance": "Keep explicit user exclusions. Count only distinct evidence. No automatic execution."
+    },
+    "feedback": {
+      "trigger": "Unsettled or recurring failures",
+      "producer": "skills/codex-error-feedback/scripts/feedback_history.py",
+      "consumer": "skills/codex-experience-capture/scripts/review_progress.py",
+      "validator": "skills/codex-error-feedback/scripts/test_feedback_history.py",
+      "acceptance": "Redacted status only. Keep incomplete and historical evidence separate."
+    },
+    "capture": {
+      "trigger": "Record a workflow claim",
+      "producer": "skills/codex-experience-capture/scripts/Get-WorkflowCandidateEvidence.ps1",
+      "consumer": "skills/codex-knowledge-system/scripts/New-WorkflowLearningRecord.ps1",
+      "validator": "skills/codex-experience-capture/scripts/Test-WorkflowEvidenceConsistency.ps1",
+      "acceptance": "Preserve the declared sources and actual independent count."
+    },
+    "decision": {
+      "trigger": "Reassess a workflow candidate",
+      "producer": "skills/codex-experience-capture/scripts/Get-WorkflowCandidateEvidence.ps1",
+      "consumer": "skills/codex-experience-capture/scripts/New-GlobalIterationCandidateReport.ps1",
+      "validator": "skills/codex-experience-capture/scripts/Test-WorkflowEvidenceConsistency.ps1",
+      "acceptance": "Views agree. Reports grant no action authority."
+    },
+    "candidate-scope": {
+      "trigger": "One authorized local pass",
+      "producer": "skills/codex-experience-capture/scripts/New-GlobalIterationCandidateReport.ps1",
+      "consumer": "skills/codex-experience-capture/scripts/Process-AuthorizedCandidateRecords.ps1",
+      "validator": "skills/codex-experience-capture/scripts/Test-AuthorizedCandidateProcessing.ps1",
+      "acceptance": "Archive originals. Require separate exact evidence and authority before promotion."
+    },
+    "knowledge": {
+      "trigger": "Build source-linked exports",
+      "producer": "skills/codex-knowledge-system/scripts/build_knowledge.py",
+      "consumer": "skills/codex-knowledge-system/scripts/build_mindmaps.py",
+      "validator": "skills/codex-knowledge-system/scripts/test_knowledge_sources.py",
+      "acceptance": "Reject ambiguous aliases or changed historical inputs. Preserve learning audiences."
+    },
+    "packaging": {
+      "trigger": "Import one mode",
+      "producer": "skills/codex-skill-packaging/scripts/skill_discovery.py",
+      "consumer": "scripts/Migrate-CodexHomeSkills.ps1",
+      "validator": "skills/codex-skill-packaging/scripts/Test-ScopedImport.ps1",
+      "acceptance": "Verify original bytes, recovery and explicit access. No automatic activation."
+    },
+    "iteration": {
+      "trigger": "Complete owner review",
+      "producer": "skills/codex-architecture-iteration/scripts/review_alignment.py",
+      "consumer": "skills/codex-architecture-iteration/scripts/ReviewSnapshot.ps1",
+      "validator": "skills/codex-architecture-iteration/scripts/test_review_alignment.py",
+      "acceptance": "Require a consistent snapshot. No automatic promotion, migration or publication."
+    }
+  }
 }

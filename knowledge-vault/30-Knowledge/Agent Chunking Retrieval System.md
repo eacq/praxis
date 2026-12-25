@@ -1,4 +1,5 @@
 ---
+id: concept-agent-chunking-retrieval-system
 title: Agent Chunking Retrieval System
 type: information-unit
 status: active
@@ -6,6 +7,7 @@ learning_audience: codex
 codex_learning: Use the Agent chunking-retrieval policy after document parsing and before durable memory or knowledge use; start with a local L1 recursive BM25-lite baseline, measure recall/MRR, calibrate rerank confidence, apply refusal thresholds, and route external rerankers, RAPTOR, GraphRAG, embedding, or ontology paths through owner gates.
 source: LesterYu0/feynman-build-workshop episodes 04 chunking-retrieval and 05 rerank-calibration
 owner: codex-information-gathering
+verified: true
 verification:
   - scripts/Test-AgentChunkingRetrieval.ps1
   - scripts/validate.ps1

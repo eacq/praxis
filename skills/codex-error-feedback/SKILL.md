@@ -1,125 +1,44 @@
 ---
 name: codex-error-feedback
-description: Turn failures, wrong results, missing behavior, slow workflows, and repeated mistakes into redacted repair reports and verified lessons.
+description: "Error feedback: turn failures, wrong results, and repeats into redacted repair reports and verified lessons. Use when a failure recurs, a result is wrong, or a fix needs a recurrence fingerprint."
+license: Internal repository terms; see README.md.
+metadata:
+  owner: "codex-error-feedback"
+  capability_kind: "owner-skill"
+  invocation_class: "model-invoked"
+  version: "2"
+  entry: "skills/codex-error-feedback/SKILL.md"
+  verification: "scripts/validate.ps1"
 ---
 
 # Codex Error Feedback
 
-Use this skill whenever the user describes a problem or an experience-system
-module behaves unexpectedly. User wording is evidence, not proof of cause.
+Use this owner when a reported or unexpected failure needs a durable record, an attempt or recurrence must be recorded, or the current project requires error feedback. A bounded ordinary read-only diagnosis can use the global light entry. Respect the user's write scope and use existing verification for expected negative fixtures.
 
-For cross-project failures caused in part by a global experience-system
-capability, read [subskills/global-inbox/SKILL.md](subskills/global-inbox/SKILL.md).
-For file-organization and global-iteration debugging, read
-[subskills/continuous-diagnosis-feedback/SKILL.md](subskills/continuous-diagnosis-feedback/SKILL.md).
-Read [references/report-schema.md](references/report-schema.md) for fields,
-command parameters, promotion rules, and the schema contract.
+## Local report and recurrence
 
-## Workflow
+1. Preserve each user's redacted error claim, expected and actual result, owning module/component, relevant command and source, and verification path. Treat symptoms as evidence and distinguish them from causal hypotheses. Use `-UserReportFile` for multilingual text crossing an uncertain shell encoding boundary. Keep secrets and raw private sessions out of all records and tool output.
+2. <!-- action:register --> Before repair, use `scripts/New-ErrorFeedbackReport.ps1 -ProjectRoot <project> -Module <owner> -UserReport <symptom> -ExpectedResult <expected> -ActualResult <actual>`. It writes UTF-8 without BOM Markdown and JSON under `.codex/errors/`, assigns the Error ID and classifications, and detects recurrence. Route unexpected task execution failures through `scripts/Register-TaskFailure.ps1` or wrap a bounded action in `scripts/Invoke-WithErrorFeedback.ps1`. Use `-ExpectedFailure` for deliberate negative fixtures.
+3. For a local recurrence, run the existing registration or reproduction script and inspect its exit code and report receipt. Select the redacted symptom, original/current Error ID, report count, previous verified result and verification, reopened status, attempt outcomes and local causality. Check that the earlier repair is failed evidence on the same report. Auto-reopen is limited to high-confidence `same-incident` via normalized symptom with owner/component identity or strong same-component causal signature. Other similarities stay advisory. Use `scripts/Reopen-RepeatedErrorFeedback.ps1` directly for a known exact report or recurrence diagnosis. Keep `none`/local-only causality on recurrence.
+4. <!-- action:repair --> Reproduce where practical, compare a relevant working reference, and test one root-cause hypothesis at a time. For multiple components, locate the failing boundary first. After two failed hypotheses gather evidence again. After a third independent failed repair stop for architecture review. Preserve failed and inconclusive attempts in the same report. Record authorization or evidence blockers before further repair. If a global iteration fails, verify exact rollback before any further mutation.
+5. <!-- action:verify --> Close a verified repair with `scripts/Complete-ErrorFeedbackRepair.ps1 -Apply`, which updates the report, runs workflow error review and returns the global-inbox blocking count. When diagnosing a specific stage, use the lower-level update and `scripts/Invoke-WorkflowErrorReview.ps1` for every verified report. Change the workflow only if the observed relation and threshold support it, then rerun the original check and validation. Promote only verified, reusable evidence via `codex-experience-capture` or `codex-knowledge-system`. Share similar-error evidence through the Agent Relation Snapshot using only Error ID, status, severity, classification, incident/root-cause families, remediation strategy, relation basis and score. Consumers must verify their own preconditions. This owner performs canonical classification, merge, reopen and inbox writes.
 
-1. Extract every error claim from the user's message. Preserve it in
-   `-UserReport`; do not replace the user's symptom with an inferred cause.
-   If a multilingual report crosses a shell boundary that may recode arguments,
-   write it to a local UTF-8 file and pass `-UserReportFile` instead; the file is
-   evidence input and must not be committed.
-2. Identify the likely owning module, then gather minimal evidence: expected and
-   actual result, command/output, changed files, code path, and verification.
-   Redact secrets and private raw-session content.
-   Before proposing a repair, reproduce when practical, compare the latest
-   relevant change with a working reference, and state one testable root-cause
-   hypothesis. In a multi-component workflow, collect evidence at boundaries
-   before changing multiple layers. If evidence instead shows an external or
-   timing condition, record that limitation and use bounded handling rather
-   than inventing a local root cause.
-   If the failure crosses a project boundary, record source workflow, involved
-   global function(s), and causality strength.
-3. Create the initial report before repair:
+For a known task, pass `-WorkItemId` and `-AttemptId` together. Use `scripts/Get-ErrorFeedbackEvidence.ps1 -ProjectRoot @($first, $second) -SummaryOnly` to count copies and conflicting versions. Inspect the grouped report before counting a recurrence. Copies and matching wording alone cannot establish a new event.
 
-   ```powershell
-   $report = .\skills\codex-error-feedback\scripts\New-ErrorFeedbackReport.ps1 -ProjectRoot <project-root> -Module <owner> -UserReport '<user wording>' -ExpectedResult '<expected>' -ActualResult '<actual>'
-   ```
+Run [feedback_history.py](scripts/feedback_history.py) with `--root` to triage automatically. Use [the handling guide](../../docs/HISTORY-AND-REUSE.md) for user changes and safe rechecks. Compare the last attempt, current source and scope. When addressing accumulated local session failures, run [session_evidence.py](scripts/session_evidence.py) with `--root` to check explicit links against the active event chain. Verify the original criterion for each match and count shared events once. Retry only a safe current check. Resolve provable repairs through the original writer. Preserve the trigger and missing evidence for other cases. A late update, similar report or automatic tool failure alone proves no repair. Keep user choices separate from verification and authority.
 
-   It writes Markdown and JSON under `.codex/errors/`, including extracted
-   error statements. Artifacts must be UTF-8 without BOM so strict JSON and
-   Markdown consumers can read them consistently. Use the report directory
-   printed by the command.
-4. Diagnose and attempt the smallest safe repair through the owning module.
-   Change one causal surface at a time; do not bundle opportunistic cleanup
-   into a diagnostic repair. If two safe hypotheses fail, return to evidence
-   gathering; after a third independent failed repair, stop and require an
-   architecture review instead of guessing a fourth change.
-   Do not install software, alter credentials, delete data, or make external
-   changes without the normal authorization boundary. If a repair is unsafe or
-   unverified, record the blocker and stop rather than claiming success.
-   For a failed global iteration, first verify that the active tree was unchanged
-   or restored from the exact pre-iteration snapshot. If rollback is verified,
-   repair the owning error and rerun the complete iteration from the beginning;
-   if rollback failed, report a critical blocker and do not continue mutation.
-5. Close the same report after the attempt:
+## References by evidence need
 
-   ```powershell
-   .\skills\codex-error-feedback\scripts\New-ErrorFeedbackReport.ps1 -ReportDirectory <report-directory> -Status verified -RepairAttempt '<change made>' -RepairResult '<observed result>' -Verification '<command or inspection>'
-   ```
+For a reproducible defect, the [systematic debugging guide](subskills/imported-codex-home/systematic-debugging/SKILL.md) can help isolate the cause. Keep the original report, test the repair and use this owner's closeout.
 
-   For the normal verified closeout, prefer
-   `scripts/Complete-ErrorFeedbackRepair.ps1 -Apply`. It updates the report,
-   runs workflow-error review, and returns the UTF-8 global-inbox blocking count
-   in one call. Use the lower-level command only when diagnosing one of those
-   closeout stages independently.
+- Use script receipts and the fields needed for the current local finding. Read [report schema](references/report-schema.md) when using custom fields, resolving an uncertain field or taxonomy meaning, or changing schema, taxonomy, promotion or redaction rules. Routine local registration with standard fields needs the script and receipt.
+- Read [global inbox](subskills/global-inbox/SKILL.md) when evidence points to a global experience-system cause across projects or a mirror operation is required. Record source workflow, implicated global function and causality strength. Recurrence alone retains its existing causality.
+- Use [continuous diagnosis](subskills/continuous-diagnosis-feedback/SKILL.md) for governed file-organization or global-iteration investigation.
 
-6. Route repeated or verified failures to `codex-experience-capture`; route
-   durable concepts to `codex-knowledge-system`. One-off or uncertain diagnoses
-   remain candidates. Do not add an Anki card merely because an error occurred.
+## Harness recovery
 
-   When the same module, component, and symptom recur, run
-   `scripts/Reopen-RepeatedErrorFeedback.ps1` before any new repair. It reopens
-   the original report, increments repeat evidence, and records the prior repair
-   or mitigation as failed rather than leaving it marked resolved.
+For `Transport closed` before completion or a silent host stall use the registered [Harness recovery](../codex-self-evolution/references/executable-agent-harness.md#transport-and-host-recovery) and current test receipts. Read a runtime script or configuration only for a specific unresolved assertion, failed receipt, missing field, or implementation diagnosis. Return the relevant excerpt. On `restart-required`, stop automatic retry and preserve pending writes and the durable `blocked-restart-required` state. On `host-stall-suspected`, persist the marker and prompt for host restart. After restart, use Harness Resume for the original session and state root before Continue. Leave host termination to the user.
 
-7. After every verified report, run `Invoke-WorkflowErrorReview.ps1`. It classifies whether to add a preventive gate, reorder/normalize input, remove/simplify a redundant step, or monitor. Change workflow steps only when its evidence threshold is met, then rerun the original failure check and full validation.
+## Verification and authority
 
-## Transport failure fast-stop
-
-For `codex`, the Global Experience Agent, specialist/concept Agents, and child
-Agents, use `config/agent-transport-recovery-policy.json` and
-`agent/40-runtime/Get-AgentTransportRecoverySignal.ps1` when a stream, TLS,
-connection, or request-timeout failure occurs before completion. The runtime
-must stop automatic retry, persist the durable state and pending writes, return
-the typed `restart-required` exit, and tell the user to restart Codex or the
-affected host. `Resume` is the recovery boundary; `Continue` must not silently
-retry a `blocked-restart-required` session. Ordinary validation, parser,
-authorization, and business errors remain on the normal error path.
-
-When the native Codex host exposes a thread snapshot but no error text, use
-`agent/40-runtime/Get-AgentHostRecoverySignal.ps1` with the result of
-`codex_app__list_threads` plus `codex_app__wait_threads`. An active
-`inProgress` turn with no assistant/tool marker, or with a stale `inProgress`
-tool marker beyond the policy threshold, is `host-stall-suspected`: persist the host-recovery marker, prompt
-the user to restart, and never force-kill the task. This host watchdog is the
-bridge for silent hangs that never reach the Agent runtime `catch` block.
-
-## Report fields
-
-Required:
-
-- `module`: owning skill or lifecycle module.
-- `component`: script, reference, prompt template, workflow, command, or file.
-- `code_location`: file path and optional line number or artifact path.
-- `code_excerpt`: minimal relevant code or output, redacted.
-- `symptom`: exact unexpected behavior.
-- `features`: concrete observable traits that distinguish the failure.
-- `suspected_causes`: plausible causes, labeled as hypotheses unless verified.
-- `possible_outcomes`: likely consequences if not fixed.
-- `solutions`: candidate fixes and tradeoffs.
-- `verification`: how to confirm the fix.
-
-Optional:
-
-- severity, confidence, trigger, environment, related files, regression risk,
-  owner module, source workflow, global function list, causality strength,
-  invalidation conditions, and promotion status.
-
-Read [references/report-schema.md](references/report-schema.md) before changing
-the schema or promotion rules.
-
-Imported local compatibility modes live under `subskills/imported-codex-home/`; use them only within this owner's reproduce-diagnose-fix-verify loop.
+Use the same report, its verification and the current closeout receipt. Mechanism changes require the relevant `Test-ErrorFeedbackUtf8Input.ps1`, `Test-ErrorFeedbackRecurrence.ps1`, `Test-GlobalErrorFeedbackInbox.ps1`, `Test-ErrorFeedbackCloseout.ps1` and `Test-ErrorFeedbackLedgerCoverage.ps1` checks. Use the ledger for retrospective completeness and classification backfill for historical records. A missing or empty ledger provides no coverage evidence. Keep the source locator for unreadable reports. Mechanism-wide acceptance also requires self-deep-check evidence for ingress, lifecycle, state, isolation, direction and authority. Authority for installation, credentials, external writes and destructive operations is separate.

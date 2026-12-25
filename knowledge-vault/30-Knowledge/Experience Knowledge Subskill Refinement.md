@@ -5,25 +5,25 @@ status: active
 source: codex-experience-knowledge-refinement-2026-07-18
 verified: true
 learning_audience: codex
-codex_learning: Refine the experience and knowledge system by keeping parent skills as routing surfaces and moving long verified mode contracts into owner-internal subskills when ownership and safety boundaries do not change.
+codex_learning: Keep acceptance, feedback, workflow evidence and knowledge publication distinct. Classify one work item once and retain its evidence across handoffs.
+updated: 2026-12-25
+owner: codex-experience-capture
 ---
 
 # Experience Knowledge Subskill Refinement
 
-Experience and knowledge workflows should be refined by owner boundary, not by
-adding a new top-level skill for every mode. The parent skill stays the
-discovery surface. The subskill owns detailed triggers, inputs, outputs,
-handoffs, and validation for a mode that still shares the parent's artifacts and
-safety boundary.
+## Evidence handoff case from 2026-07-18
 
-This pattern was applied to `codex-experience-capture`,
-`codex-knowledge-system`, and `codex-error-feedback`: local experience
-iteration, workflow learning, private-to-public conversion, workflow-learning
-records, global error inbox routing, and continuous-diagnosis feedback became
-owner-internal subskills.
+| Event | Responsible owner | Evidence passed on |
+| --- | --- | --- |
+| Failure or repeated ineffective attempt | `codex-error-feedback` | A redacted diagnosis, failed attempts, repair check and any recurrence |
+| Local iteration or workflow learning | `codex-experience-capture` | Reuse decision, evidence gaps and invalidation condition |
+| Workflow record or private-to-public conversion | `codex-knowledge-system` | Scoped note, links and intended audience |
 
-Promote a subskill only when independent evidence shows a separate trigger,
-artifact set, maintained knowledge base, and safety boundary.
+A global inbox entry and the local diagnosis that produced it have one
+origin. Do not count them as independent corroboration. Check that a failed
+retry changes the current decision without erasing the earlier attempt.
 
-Links: [[Global Experience System]], [[Subskill Packaging Boundary]], [[Experience and Knowledge Architecture]],
-[[Knowledge System Module]], [[Integrated Experience Feedback Loop]].
+Use [[Subskill Packaging Boundary]] for packaging and [[Global Iteration Candidate Report]]
+for decisions. See [[Global Experience System]], [[Experience and Knowledge Architecture]],
+[[Knowledge System Module]] and [[Integrated Experience Feedback Loop]].

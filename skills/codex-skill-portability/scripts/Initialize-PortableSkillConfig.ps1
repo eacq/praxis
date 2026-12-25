@@ -22,7 +22,7 @@ function Read-Choice([string]$Prompt, [string]$Default) {
 }
 
 $providerName = Read-Choice 'Provider label (or skip)' 'skip'
-$authPreference = Read-Choice 'Authentication: api-key, chatgpt-login, both, or skip' 'both'
+$authPreference = if ($providerName -eq 'skip') { 'skip' } else { Read-Choice 'Authentication: api-key, chatgpt-login, both, or skip' 'both' }
 if ($authPreference -notin @('api-key', 'chatgpt-login', 'both', 'skip')) {
     throw 'Authentication choice must be api-key, chatgpt-login, both, or skip.'
 }

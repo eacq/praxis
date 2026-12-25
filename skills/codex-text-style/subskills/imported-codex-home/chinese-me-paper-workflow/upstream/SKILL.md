@@ -5,6 +5,8 @@ description: Build, restructure, review, or iterate Chinese mechanical-engineeri
 
 # Chinese Mechanical Paper Workflow
 
+> [本地缺件](../../../../../../docs/SKILL-DEPENDENCIES.md) · 本包未附分层说明。按用户提供的论文结构检查，勿假定已读 `paper_layers.md`。仅在资料齐全时执行下文依赖这些文件的步骤。
+
 ## Core Rule
 
 Treat the user's latest manuscript as the source of truth. When a dissertation, template, reference paper, or literature folder is also provided, use those materials to support the current manuscript rather than rebuilding from older drafts.

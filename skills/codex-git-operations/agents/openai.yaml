@@ -1,4 +1,4 @@
 interface:
   display_name: "Codex Git Operations"
   short_description: "Diagnose and perform safe Git and GitHub operations"
-  default_prompt: "Use $codex-git-operations to handle this task with verified reusable practices."
+  default_prompt: "Use $codex-git-operations: Inspect the intended repository and branch, then report the proposed Git steps. Do not stage, commit, or push from a preview."

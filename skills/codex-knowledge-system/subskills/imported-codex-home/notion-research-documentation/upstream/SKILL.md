@@ -7,6 +7,8 @@ metadata:
 
 # Research & Documentation
 
+> [Local dependencies](../../../../../../docs/SKILL-DEPENDENCIES.md) · Research templates are absent. Start with a local evidence table. Do not write pages without authorization. Steps requiring missing files apply only to a verified complete copy.
+
 Pull relevant Notion pages, synthesize findings, and publish clear briefs or reports (with citations and links to sources).
 
 ## Quick start

@@ -29,7 +29,7 @@ export function cnkiSearchUrl(query, baseUrl = DEFAULT_CNKI_URL) {
 export function safeCnkiFileName(title = "", ext = ".pdf") {
   const cleaned = String(title || "cnki-paper")
     .trim()
-    .replace(/[\/:*?"<>|]+/g, "")
+    .replace(/[\\/:*?"<>|\x00-\x1f]+/g, "")
     .replace(/\s+/g, "_")
     .slice(0, 120);
   return `${cleaned || "cnki-paper"}${ext}`;
@@ -148,7 +148,11 @@ async function findDownloadCandidates(proxy, target) {
 
 export function filterCnkiDownloadCandidates(candidates = [], format = "any") {
   if (format !== "pdf") return candidates;
-  return candidates.filter((candidate) => /pdf/i.test(`${candidate.text || ""} ${candidate.url || ""}`));
+  // A PDF-only request cannot accept a mixed or CAJ-specific action.
+  return candidates.filter(({ text = "", url = "" }) => {
+    const description = text + " " + url;
+    return /pdf/i.test(description) && !/caj/i.test(description);
+  });
 }
 
 export async function downloadCnkiTitle(proxy, title, outDir, { cnkiUrl = DEFAULT_CNKI_URL, format = "any", debug = false } = {}) {
@@ -166,7 +170,7 @@ export async function downloadCnkiTitle(proxy, title, outDir, { cnkiUrl = DEFAUL
 
     const hit = await findResultUrl(proxy, tab, title);
     if (!hit || !hit.href) {
-      if (debug) process.stderr.write(`[debug][cnki] no result. url=${snap.url} title=${snap.title}\n`);
+      if (debug) process.stderr.write("[cnki] no matching record\n");
       return { title, status: STATUS.NO_FULL_TEXT_LINK, url: snap.url };
     }
 
@@ -179,13 +183,13 @@ export async function downloadCnkiTitle(proxy, title, outDir, { cnkiUrl = DEFAUL
 
     const candidates = filterCnkiDownloadCandidates(await findDownloadCandidates(proxy, tab), format);
     if (!candidates.length) {
-      if (debug) process.stderr.write(`[debug][cnki] no download candidates. url=${snap.url} title=${snap.title}\n`);
+      if (debug) process.stderr.write("[cnki] no matching file\n");
       return { title, status: STATUS.NO_AUTHORIZED_PDF_FOUND, url: snap.url, via: hit.href };
     }
 
     for (const candidate of candidates) {
       const lower = `${candidate.text} ${candidate.url}`.toLowerCase();
-      const ext = lower.includes("caj") ? ".caj" : ".pdf";
+      const ext = format !== "pdf" && lower.includes("caj") ? ".caj" : ".pdf";
       const outPath = path.join(outDir, ext === ".caj" ? "CNKI" : "PDFs", safeCnkiFileName(title, ext));
       const got = ext === ".pdf"
         ? await fetchToFile(proxy, tab, candidate.url, outPath).catch((e) => ({ ok: false, err: String(e).slice(0, 120) }))

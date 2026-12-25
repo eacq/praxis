@@ -1,4 +1,5 @@
 ---
+id: concept-agent-skill-invocation-governance
 title: Agent Skill Invocation Governance
 type: information-unit
 status: active
@@ -7,9 +8,13 @@ codex_learning: "Treat mattpocock/skills as a method source for predictable skil
 source: mattpocock/skills
 source_commit: ed37663cc5fbef691ddfecd080dff42f7e7e350d
 owner: codex-self-evolution
+verified: true
 verification:
   - scripts/Test-AgentSkillInvocationPolicy.ps1
   - scripts/Test-AgentHarnessContract.ps1
+  - scripts/Build-SkillCatalog.ps1
+  - scripts/Test-SkillCatalogDrift.ps1
+  - scripts/Test-SkillTriggerQuality.ps1
   - scripts/validate.ps1
 ---
 
@@ -75,6 +80,26 @@ The upstream skill files, plugin flow, external issue-tracker setup, and
 unconditional parallel review agents are not installed by default. They would
 create overlapping discovery surfaces and external state changes. Future
 installation requires the normal tool, credential, publication, and owner gates.
+
+## Three-party contract and derived surfaces
+
+The [collaboration contract](../../skills/codex-self-evolution/subskills/collaborative-operating-model/SKILL.md#roles-and-authority)
+defines the shared roles once. Each owner adds its own triggers and safety
+boundary. An enabled skill may still be absent from the initial directory.
+Follow [[Subskill Packaging Boundary]] to check explicit calls and parent
+routing. Test both a normal request and a named call after a fresh load.
+
+Three derived checks guard the owner surface:
+
+- `docs/SKILL-CATALOG.md` is generated from owner frontmatter by
+  `scripts/Build-SkillCatalog.ps1`; `scripts/Test-SkillCatalogDrift.ps1` fails
+  when the checked-in view is stale.
+- `docs/skill-trigger-cases.md` is the trigger regression corpus: each owner has
+  positive queries and near-miss negatives. `scripts/Test-SkillTriggerQuality.ps1`
+  checks corpus shape, description uniqueness, and the description contract.
+- `scripts/validate_skills.py` enforces owner frontmatter: the six metadata keys,
+  a single-line description of at most 240 characters with `Use when` branches,
+  and a 180-line body budget that pushes detail into `references/`.
 
 ## Links
 

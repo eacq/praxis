@@ -1,102 +1,68 @@
 ---
 name: codex-learning
-description: Study tools, repositories, skills, workflows, docs, and failures, then convert verified findings into Codex practice changes.
+description: "Study loop: learn tools, repositories, workflows, docs, and failures, then convert verified findings into practice. Use when adopting an unfamiliar system, docs disagree with behavior, or a lesson must become a change."
+license: Internal repository terms; see README.md.
+metadata:
+  owner: "codex-learning"
+  capability_kind: "owner-skill"
+  invocation_class: "model-invoked"
+  version: "2"
+  entry: "skills/codex-learning/SKILL.md"
+  verification: "scripts/validate.ps1"
 ---
 
 # Codex Learning
 
-This skill owns two subworkflows, not two new top-level skills: **project learning** and **network learning**. Both produce a dated learning record, a reversible change proposal, and a verification result; neither may promote raw conversation content, credentials, or a one-off preference.
+## Route here when
 
-## 1. Decide whether learning is warranted
+- Adopting an unfamiliar tool, repository, workflow, or documentation set.
+- Documentation disagrees with observed behavior and the difference must become a verified practice change.
+- A repeated gap has no existing owner and the method must be studied from an external source.
+- A full historical relearning pass is requested for an existing project.
 
-The controller may open a learning pass only when it has a concrete capability gap plus one of these signals:
+## Inputs and outputs
 
-- **Project learning:** a named project has an experience/knowledge system, a reusable local skill, or at least two relevant completed artifacts; use it when its approach can resolve the current gap.
-- **Network learning:** a maintained external source is likely to have changed the relevant practice, or local evidence shows a repeated gap with no adequate internal owner.
-- **User-recognized capability:** the conversation contains an explicit acceptance signal (for example, the user asks to reuse, generalize, promote, or calls a workflow useful) *and* a second evidence source exists: a verified result, repeated use, project artifact, or independent source. Mere praise, a single successful turn, or an inferred preference is not consent to promote.
+Inputs: the named project or external source, current local contracts and owners, requirements, workflows, experience, retrospectives, module registry and indexes, the authoritative upstream source with date and URL, and `$ARCHITECTURE_ROOT\docs\SKILL-TERMINOLOGY.md`.
 
-If no condition holds, record no learning action and continue the task. Learning must never delay a bounded user task unless the missing knowledge blocks a safe result.
+Outputs: one dated learning record with trigger, hypothesis, sources, comparison, decision, validation, scope, and invalidation, plus a reversible change proposal with an acceptance test, or an explicit no-action decision. The owner also owns two subworkflows, project learning and network learning; neither is a new top-level skill.
 
-## 2. Project learning
+For substantive new tasks, use [solution_search.py](scripts/solution_search.py) or the shared entry's `local_practice.discovery`. Verify the current project and local alternatives first. If a gap remains, use the available research tools to check authoritative public projects, methods and implementations such as maintained GitHub repositories. Search by capability, keeping private details local. Compare evidence and test the smallest compatible method before custom work. Record why skips or trials were necessary. See [comparison and acceptance](../../docs/HISTORY-AND-REUSE.md).
 
-1. Read the target project’s requirements, workflows, experience, retrospectives, module/skill registry, and generated indexes before raw history.
-2. Map each candidate practice to its trigger, inputs, outputs, owner, evidence, safety boundary, and validation.
-3. Compare it with the global registry. Reuse an existing owner whenever the trigger, workflow, and maintained knowledge substantially overlap.
-4. Extract only general rules. Keep project paths, claims, templates, private data, and unverified observations in the project.
-5. Test a proposed adaptation in a reversible fixture or representative task, then send verified rules to experience capture and durable concepts to the knowledge system.
+## Steps
 
-## 3. Network learning
+1. Decide whether learning is warranted. Project learning needs a named project with an experience or knowledge system, a reusable local skill, or at least two completed artifacts. Network learning needs a maintained external source likely to change practice, or a repeated gap with no internal owner. A user-recognized capability needs explicit acceptance plus a second evidence source; praise, a single success, or an inferred preference is not enough. Completion: the warrant condition and its evidence are recorded, or the run stops with no learning action.
+2. Plan terminology before adapting, and after writing run the mandatory `TERMINOLOGY-ADMISSION-GATE` via `Invoke-AgentTerminologyAdmissionGate.ps1 -IngressClass learning-result`; raw upstream names remain source labels, not canonical local terms. Completion: the gate record exists and canonical local terms are used in the change.
+3. Project learning: read requirements, workflows, experience, retrospectives, registry, and indexes before raw history; map each practice to trigger, inputs, outputs, owner, evidence, safety boundary, and validation; compare against the global registry; extract general rules only; prove with a reversible fixture test; then hand verified lessons to `codex-experience-capture` and concepts to `codex-knowledge-system`. Completion: every adopted rule has a fixture test and a named receiving owner.
+4. Network learning: name the gap and demand a current authoritative source; judge the method system, not only the skills; extract information units and functional units with links; read core philosophy before tactics and record the evidence basis with adopted, rejected, or guarded status; compare at least one authoritative source against the local contract and record date, URL, adopted, rejected, deferred, and why; cross-link sources; reject vendor lock-in, unsafe autonomy, and untestable claims; decide installation necessity, reusable value, compatibility, privacy and verification rules, and validation path, preferring adaptation into an existing owner, subskill, reference, or profile; clone under the configured work root via `scripts/Resolve-CodexRunRoot.ps1 -Kind work`, never OS Temp, Downloads, or home caches; apply a small reversible change with an acceptance test; treat the source alone as a candidate. Completion: the learning record names the comparison, decision, and verification, or the change is refused.
+5. Re-learning authorization: a new version, release, commit, or capability change is a candidate, not standing authorization; do not monitor periodically; a read-only version check is allowed inside the task; before download, install, upgrade, reconfiguration, or substantive re-learning, report the change, scope, and rollback and obtain explicit authorization; earlier authorization never carries forward. Completion: authorization and scope are recorded before any state-changing action.
+6. Full historical relearning, when requested, follows `subskills/historical-learning-reconciliation/SKILL.md` in stages: inventory, source and method reread, local adaptation comparison, functional tests, information and functional-unit reconciliation, then knowledge and Agent-memory writeback; report stale, guarded, missing, and verified items separately and promote or install nothing from history alone. Completion: each stage output exists and `scripts/Test-HistoricalLearningReconciliation.ps1` passes.
+7. Handoff: `codex-architecture-iteration` reviews owner relationships, revising an existing owner before adding one and requiring two use cases before any add; `codex-experience-capture` classifies the verified lesson, candidate, stale item, or no action; durable source-bearing concepts go to `codex-knowledge-system`. Completion: each finding has exactly one receiving owner and the learning record lists its handoff.
 
-1. State the gap, currency risk, evaluation rubric, and source class before browsing. Prefer primary documentation, standards, original research, and maintained upstream repositories.
-2. Treat a source as a method system when appropriate, not only as a package of
-   skills. Skills, workflows, knowledge records, experience patterns, scripts,
-   manifests, release rules, setup docs, tests, terminology, and philosophy are
-   all valid learning objects when they can improve the global experience
-   system's terminal collaboration goal.
-   Classify learned objects as information units, functional units, or
-   bidirectional links between them. Human practice and ML/LLM/agent-system
-   technical knowledge are both valid source directions, but neither bypasses
-   owner fit, reversible adaptation, validation, or invalidation.
-3. Extract the source's core philosophy before selecting tactics. If the source
-   states its principles directly, cite the statement and compare it with local
-   contracts. If it does not, infer the philosophy from README structure,
-   workflow order, scripts, manifests, tests, failure modes, and safety
-   boundaries; label the result as a local synthesis, not an upstream quote.
-   A learning record is incomplete until it records this philosophy, its
-   evidence basis, and where the philosophy is adopted, rejected, or kept as a
-   guarded analogy.
-4. Compare at least one authoritative source with the current local contract. Record date, URL/source, what is adopted, rejected, or deferred, and why.
-5. Cross-link related knowledge, experience, and previous learning records
-   instead of evaluating each source in isolation. Creative expansion is allowed
-   as a guarded experiment when the source idea, local analogy, owner boundary,
-   validation path, and invalidation condition are explicit.
-6. Inherit principles critically: reject vendor-specific lock-in, unsafe autonomy, untestable claims, and guidance that conflicts with local privacy, confirmation, or evidence rules.
-7. Decide whether to install anything. Learning does not forbid installation,
-   but an external skill must pass a necessity, value, compatibility, and
-   verification gate before installation. Prefer adapting the useful behavior
-   into an existing owner, subskill, reference, or local profile; install only
-   when that form is still the best fit for the user's workflow.
-8. Clone or extract reviewed upstream repositories only under the configured
-   Codex work root, resolved by `scripts/Resolve-CodexRunRoot.ps1 -Kind work`.
-   Do not leave network-learning worktrees in OS Temp, Downloads, or user-home
-   caches. If an external tool forces another location, record and clean or
-   retain it as an exception.
-9. Convert an adopted idea into a small reversible change plus an acceptance test. A source alone is a candidate, never a verified experience.
+[Shared responsibilities and authority](../codex-self-evolution/subskills/collaborative-operating-model/SKILL.md#roles-and-authority).
 
-## 3A. Full historical relearning
+## Context pointers
 
-When the user explicitly asks to relearn prior work broadly, or the Global
-Experience Agent is running a `full` historical pass, use the owner-internal
-`subskills/historical-learning-reconciliation/SKILL.md` workflow. “All prior
-learning” means the current local source snapshots and their provenance, the
-complete owner/subskill/upstream Skill surface, Agent and runtime manifests,
-project requirements/workflows/experience, knowledge-vault records, installed
-tool contracts, and the tests that prove their current adaptation. Do not
-mistake an old summary, filename, or memory entry for a reread.
+For an explicit review of research engineering methods, use the [imported research suite](subskills/imported-codex-home/research-engineering-suite/SKILL.md) through this owner. Its examples confer no setup or execution permission.
 
-The pass is staged as inventory -> source/method reread -> local adaptation
-comparison -> functional tests -> information/functional-unit reconciliation ->
-knowledge and Agent-memory writeback. It may use local snapshots without a new
-network download; current upstream claims still require a fresh source check.
-Use `full` for coverage, while preserving the same evidence and quality gates
-for `economy` and `balanced` execution versions. The pass must report stale,
-guarded, missing, and verified surfaces separately and must not promote or
-install anything merely because it was encountered historically.
+- `subskills/historical-learning-reconciliation/SKILL.md` — staged full historical relearning and reconciliation report.
+- `scripts/Invoke-HistoricalLearningReconciliation.ps1` — produces the historical reconciliation record.
+- `scripts/Test-HistoricalLearningReconciliation.ps1` — proves the reconciliation stages.
+- `scripts/Resolve-CodexRunRoot.ps1 -Kind work` — approved clone target under the configured work root.
+- `$ARCHITECTURE_ROOT\docs\SKILL-TERMINOLOGY.md` — canonical terms and near-synonym distinctions.
+- `module-registry.json` and the knowledge indexes — search before raw history or new owners.
+- `codex-architecture-iteration` — owner relationship review, revise-first and add-only-with-two-use-cases rules.
+- `codex-experience-capture` — verified lesson, candidate, stale, or no-action classification.
+- `codex-knowledge-system` — durable linked concepts and derived knowledge views.
 
-## Update and re-learning authorization
+## Stop conditions and authority
 
-Treat a newly discovered version, release, commit, or capability change in a
-previously learned external MCP, skill, package, or project as a candidate, not
-standing authorization. A user may ask for a read-only version check in a
-specific task, but do not create periodic monitoring. Before downloading,
-installing, upgrading, reconfiguring, or starting a substantive re-learning
-pass that could change local skills, knowledge, workflows, or configuration,
-report the detected change, proposed scope, and rollback boundary and obtain
-explicit user authorization. Prior authorization for an earlier version does
-not authorize a later update.
+- Stop when no warrant condition holds, the source is stale or untrustworthy, or the claim cannot be tested locally.
+- Stop before download, install, upgrade, reconfiguration, publication, or any substantive re-learning without explicit authorization for that specific change.
+- Never promote a raw conversation, credential, one-off preference, vendor lock-in, unsafe autonomy, or untestable claim into practice.
+- Never copy an upstream skill verbatim; adapt into an existing owner, subskill, reference, or profile, or record a learn-only decision.
+- `TERMINOLOGY-ADMISSION-GATE` is mandatory for the learning result; upstream names stay source labels.
 
-## 4. Architecture, knowledge, and experience handoff
+## Verification
 
-After either pass, ask `codex-architecture-iteration` to review the owner relationship: revise an owner first; add a module only with two independent use cases and no clear owner; merge, split, deprecate, or delete only under the registry rules. Then run an economy pass: remove duplicated controller text, keep triggers and safety boundaries, and move durable concepts to the linked knowledge vault.
-
-Use `codex-experience-capture` to classify results as verified lesson, candidate, stale evidence, or no action. Use `codex-knowledge-system` for linked, source-bearing concepts. Every learning record must include trigger, hypothesis, sources, comparison, decision, validation, scope, and invalidation condition.
+- `powershell -NoProfile -File scripts/validate.ps1` must exit 0; it runs the learning reconciliation test.
+- Narrowest evidence: the dated learning record with its comparison and decision, the acceptance test result, and the named receiving owner.

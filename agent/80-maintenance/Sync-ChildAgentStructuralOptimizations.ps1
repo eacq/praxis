@@ -150,6 +150,9 @@ foreach ($profile in @($manifest.subagents.named_profiles)) {
         adaptation_evidence_required = $adaptationEvidenceRequired
     }
     Set-ObjectProperty $profile 'structural_optimization_inheritance' $namedContract
+    if ($registryProfile.Count -eq 1 -and $registryProfile[0].relation_profile) {
+        Set-ObjectProperty $profile 'relation_profile' $registryProfile[0].relation_profile
+    }
 }
 
 $templateAfter = $template | ConvertTo-Json -Depth 50 -Compress

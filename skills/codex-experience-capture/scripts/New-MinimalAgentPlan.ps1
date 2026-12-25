@@ -29,7 +29,8 @@ $templatePath = Join-Path $root 'config\minimal-agent-template.json'
 $registryPath = Join-Path $root 'config\global-experience-agent-registry.json'
 $networkPath = Join-Path $root 'config\agent-owner-connections.json'
 $controller = Join-Path $root 'agent\40-runtime\Invoke-GlobalExperienceAgent.ps1'
-foreach ($path in @($templatePath, $registryPath, $networkPath, $controller)) {
+$relationSnapshotProvider = Join-Path $root 'agent\40-runtime\Get-AgentRelationSnapshot.ps1'
+foreach ($path in @($templatePath, $registryPath, $networkPath, $controller, $relationSnapshotProvider)) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required Agent template input is missing: $path" }
 }
 
@@ -39,10 +40,10 @@ $network = Get-Content -LiteralPath $networkPath -Raw -Encoding UTF8 | ConvertFr
 if ($template.model -ne 'minimal-agent-architecture-template') { throw 'Minimal Agent template model is invalid.' }
 
 function New-SafeChildId([string]$Text) {
-    $normalized = ($Text.ToLowerInvariant() -replace '[^a-z0-9]+', '-').Trim('-')
-    if ($normalized.Length -gt 36) { $normalized = $normalized.Substring(0, 36).Trim('-') }
-    if ([string]::IsNullOrWhiteSpace($normalized)) { $normalized = 'child-agent' }
-    return $normalized + '-' + ([Guid]::NewGuid().ToString('N').Substring(0, 8))
+    $normalized = ($Text.ToLowerInvariant() -replace '[^a-z0-9]+', '_').Trim('_')
+    if ($normalized.Length -gt 36) { $normalized = $normalized.Substring(0, 36).Trim('_') }
+    if ([string]::IsNullOrWhiteSpace($normalized)) { $normalized = 'child_agent' }
+    return $normalized + '_' + ([Guid]::NewGuid().ToString('N').Substring(0, 8))
 }
 
 function Select-AgentProfile([string]$Text) {
@@ -81,6 +82,8 @@ if ($concept.Count -eq 1) {
     throw "Agent profile is not registered as a concept, specialist, or named child Agent: $AgentId"
 }
 $optimizationSnapshot = & (Join-Path $root 'agent\40-runtime\Get-AgentStructuralOptimizationSnapshot.ps1') -RepositoryRoot $root -AgentId $AgentId | ConvertFrom-Json
+$relationSnapshot = & $relationSnapshotProvider -RepositoryRoot $root -AgentId $AgentId -Goal $Goal | ConvertFrom-Json
+if ($relationSnapshot.status -ne 'adaptive' -or -not $relationSnapshot.authority.inherited_not_expanded) { throw 'Minimal Agent plan requires a current non-expanding relation snapshot.' }
 
 $plan = [ordered]@{
     schema_version = 1
@@ -110,6 +113,7 @@ $plan = [ordered]@{
         merge_verification = $Verification
         privacy_boundary = $template.privacy_rule
         error_feedback_route = 'codex-error-feedback'
+        relation_snapshot = $relationSnapshot
         feynman_structural_scaffold = $template.feynman_structural_scaffold
         structural_optimization_snapshot = $optimizationSnapshot
     }

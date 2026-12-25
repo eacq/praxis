@@ -12,6 +12,20 @@
 
 Use a stable `id`, `type`, `status`, `source`, and `verified` field. Require evidence before marking verified. Prefer links that express dependency, contrast, evidence, or application. A high link count without semantics lowers precision.
 
+## One source per decision
+
+Use a qualified vault path for ambiguous wiki links. Preserve historical names
+with a short `redirect_to` and one matching link. Use `link_name` for a
+separate claim and procedure that share a filename. A changed or ambiguous
+alias stops both builders before export. Templates, generated maps and the
+generated index never supply primary claims.
+
+Historical Markdown with no frontmatter keeps its original bytes. The
+`90-Sources/historical-notes.json` manifest binds the reviewed editions and
+source digests. Repeated copies of an edition resolve to one graph node.
+A changed digest requires source review. A matching digest identifies an
+edition and grants no current verification or learning export.
+
 ## Paper-history routing
 
 Route literature discovery, full-text acquisition, reading, citation verification, writing, figure production, and Zotero management into separate workflow notes. Connect provider-specific lessons to the relevant workflow rather than one large paper note.

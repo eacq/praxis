@@ -10,7 +10,7 @@
 - Background: transparent.
 - Rows `0-8`: standard animation states.
 - Rows `9-10`: 16 clockwise look directions.
-- Unused standard-row cells: fully transparent.
+- V2 neutral asset: zero-based row 0, column 6, separate from idle playback. Other unused standard cells, including row 0 column 7, stay transparent.
 
 The 8x9 `1536x1872` atlas is an intermediate assembly artifact only. Never package it as a newly hatched pet.
 

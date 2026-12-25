@@ -201,15 +201,15 @@ matrix  = np.array([
 
 fig, ax = plt.subplots(figsize=(10, 6))
 n_rows, n_cols = matrix.shape
-vmin, vmax = matrix.min(0), matrix.max(0)
+vmax = matrix.max(0)
 
 for j in range(n_cols):
     is_positive = (j % 2 == 0)
     cmap = plt.cm.Reds if is_positive else plt.cm.Blues_r
     cmap = cmap.copy()
     norm = mpl.colors.Normalize(
-        vmin=0 if is_positive else vmax[j],
-        vmax=vmax[j] if is_positive else 0
+        vmin=0,
+        vmax=vmax[j]
     )
     ax.imshow(matrix[:, j:j+1], cmap=cmap, norm=norm,
               aspect='auto', extent=[j-0.5, j+0.5, 0, n_rows], origin='lower')
@@ -217,8 +217,8 @@ for j in range(n_cols):
 for (i, j), val in np.ndenumerate(matrix):
     is_positive = (j % 2 == 0)
     cmap = plt.cm.Reds if is_positive else plt.cm.Blues_r
-    norm = mpl.colors.Normalize(vmin=0 if is_positive else vmax[j],
-                                 vmax=vmax[j] if is_positive else 0)
+    norm = mpl.colors.Normalize(vmin=0,
+                                 vmax=vmax[j])
     r, g, b, _ = cmap(norm(val))
     lum = 0.299*r + 0.587*g + 0.114*b
     color = 'white' if lum < 0.5 else 'black'

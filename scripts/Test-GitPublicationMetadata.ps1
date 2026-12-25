@@ -6,8 +6,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
+$series = & (Join-Path $PSScriptRoot '../skills/codex-git-operations/scripts/Get-ExperienceVersionSeries.ps1') -RepositoryRoot $root
 $arguments = if ($Staged) { @('diff', '--cached', '--name-only') } else { @('diff', '--name-only') }
-$changed = @(& git -C $root @arguments | Where-Object { $_ })
+$changed = @(& git -C $root -c core.quotePath=false @arguments | Where-Object { $_ })
 if ($changed.Count -eq 0) { throw 'No changed paths available for publication metadata validation.' }
 $readerVisualValidator = Join-Path $root 'scripts\Test-ReaderFacingVisualDelivery.ps1'
 if (-not (Test-Path -LiteralPath $readerVisualValidator)) { throw 'Reader-facing visual delivery validator is missing.' }
@@ -31,6 +32,12 @@ $publicationEnvelope = Get-Content -LiteralPath $publicationEnvelopePath -Raw -E
 if ($publicationEnvelope.result -ne 'publication-envelope-ready' -or $publicationEnvelope.head -ne ((& git -C $root rev-parse HEAD).Trim()) -or $publicationEnvelope.staged_paths_sha256 -ne $actualHash) {
     throw 'Publication envelope does not match the current staged publication surface.'
 }
+if ($Staged -and ($globalRecord.staged_tree -or $publicationEnvelope.staged_tree)) {
+    $tree = (& git -C $root write-tree).Trim()
+    if ($LASTEXITCODE -ne 0 -or $globalRecord.staged_tree -ne $tree -or $publicationEnvelope.staged_tree -ne $tree) {
+        throw 'Publication envelope and proof do not match the current staged tree.'
+    }
+}
 if ($publicationEnvelope.privacy_boundary.publication_surface -ne 'staged-git-paths-only' -or @($publicationEnvelope.privacy_boundary.local_state_excluded).Count -lt 5) {
     throw 'Publication envelope does not prove the local/private-state boundary.'
 }
@@ -45,7 +52,7 @@ $presentationScope = @($changed | Where-Object {
 })
 if ($presentationScope.Count -gt 0) {
     $versionForAudit = (Get-Content -LiteralPath (Join-Path $root 'VERSION') -Raw -Encoding UTF8).Trim()
-    $auditPath = "docs/readme-presentation-audits/v$versionForAudit.json"
+    $auditPath = "docs/readme-presentation-audits/$($series.prefix)v$versionForAudit.json"
     $auditContent = if ($changed -contains $auditPath) {
         (& git -C $root show ":$auditPath") -join "`n"
     } else {
@@ -76,7 +83,7 @@ $githubDocs = @($changed | Where-Object {
     ($_ -eq 'README.md' -or $_ -like 'docs/*.md') -and
     $_ -notmatch '^docs/(assets/|release-visual-plans/|readme-presentation-audits/|release-readme-audits/)'
 })
-$deleted = @(& git -C $root diff --cached --diff-filter=D --name-only | Where-Object { $_ })
+$deleted = @(& git -C $root -c core.quotePath=false diff --cached --diff-filter=D --name-only | Where-Object { $_ })
 $githubDocs = @($githubDocs | Where-Object { $_ -notin $deleted })
 foreach ($path in $githubDocs) {
     if ($path -eq 'README.md') {
@@ -91,12 +98,12 @@ foreach ($path in $githubDocs) {
 
 if ($changed -contains 'VERSION') {
     $version = (Get-Content -LiteralPath (Join-Path $root 'VERSION') -Raw -Encoding UTF8).Trim()
-    $releaseNote = "docs/release-notes/v$version.md"
+    $releaseNote = "docs/release-notes/$($series.prefix)v$version.md"
     if ($changed -notcontains $releaseNote) {
         throw "Version change requires staged release note: $releaseNote"
     }
     $changelog = (& git -C $root show ':CHANGELOG.md') -join "`n"
-    if ($changelog -notmatch "(?m)^##\s+$([regex]::Escape($version))\b") {
+    if ($changelog -notmatch "(?m)^##\s+$([regex]::Escape($version + $series.heading))(?=\s|$)") {
         throw "Version change requires a CHANGELOG.md section for $version."
     }
 }

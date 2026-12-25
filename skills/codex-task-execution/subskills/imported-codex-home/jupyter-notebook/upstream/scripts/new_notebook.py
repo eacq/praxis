@@ -99,6 +99,11 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Overwrite the output file if it already exists.",
     )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate the template and print the destination without creating or overwriting a file.",
+    )
     return parser.parse_args()
 
 
@@ -117,6 +122,10 @@ def main() -> None:
 
     if out_path.exists() and not args.force:
         raise SystemExit(f"Refusing to overwrite existing file without --force: {out_path}")
+
+    if args.dry_run:
+        print(json.dumps({"mode": "dry-run", "output": str(out_path), "kind": args.kind, "title": args.title}))
+        return
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w", encoding="utf-8") as f:

@@ -6,10 +6,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
+$series = & (Join-Path $PSScriptRoot 'Get-ExperienceVersionSeries.ps1') -RepositoryRoot $root
 $readerVisualValidator = Join-Path $root 'scripts\Test-ReaderFacingVisualDelivery.ps1'
 if (-not (Test-Path -LiteralPath $readerVisualValidator)) { throw 'Reader-facing visual delivery validator is missing.' }
 & $readerVisualValidator -RepositoryRoot $root | Out-Null
-$auditRelative = "docs/release-readme-audits/v$Version.json"
+$auditRelative = "docs/release-readme-audits/$($series.prefix)v$Version.json"
 $auditPath = Join-Path $root $auditRelative
 if (-not (Test-Path -LiteralPath $auditPath)) { throw "Release README optimization audit is missing: $auditRelative" }
 $audit = Get-Content -LiteralPath $auditPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -48,7 +49,7 @@ foreach ($readme in $requirements.Keys) {
         throw "Release README optimization block is missing from $readme."
     }
 }
-$releaseNote = Join-Path $root "docs/release-notes/v$Version.md"
+$releaseNote = Join-Path $root "docs/release-notes/$($series.prefix)v$Version.md"
 if (-not (Test-Path -LiteralPath $releaseNote)) { throw "Release note is missing: $releaseNote" }
 $releaseContent = Get-Content -LiteralPath $releaseNote -Raw -Encoding UTF8
 foreach ($requiredHeading in @("## What's new /", '## Verification /')) {

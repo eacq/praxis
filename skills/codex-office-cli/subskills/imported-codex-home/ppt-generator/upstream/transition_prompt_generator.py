@@ -276,9 +276,6 @@ Now, based on the provided [Start Frame] (Image A) and [End Frame] (Image B), ge
             transition_prompt = self._call_model(message_content, DEFAULT_MAX_TOKENS)
 
             print("Transition prompt generated!")
-            print(f"\n{'=' * 60}")
-            print(transition_prompt)
-            print(f"{'=' * 60}\n")
 
             return transition_prompt
 
@@ -340,9 +337,6 @@ Please describe this subtle animation in one paragraph (150-250 words).""",
             preview_prompt = self._call_model(message_content, 1000)
 
             print("Preview prompt generated!")
-            print(f"\n{'=' * 60}")
-            print(preview_prompt)
-            print(f"{'=' * 60}\n")
 
             return preview_prompt
 

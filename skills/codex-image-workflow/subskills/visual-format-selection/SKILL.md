@@ -23,6 +23,8 @@ Do not select SVG, Mermaid, PNG, JPG, or WebP by habit. Do not convert a
 user-provided or authoritative original destructively; retain the source and
 name any derivative.
 
+For project-bound plans whose class is already known, pass `-VisualClass text-diagram` or `-VisualClass editable-vector` to `scripts/New-UnderstandingVisualPlan.ps1`. This keeps the selected diagram route even when there are three or more relationships.
+
 ## Format Rules
 
 | Need | Preferred result | Boundary |

@@ -6,7 +6,7 @@ Do not package a pet until every section passes.
 
 - Final atlas is exactly `1536x2288`, 8 columns x 11 rows, with `192x208` cells.
 - `pet.json` contains `spriteVersionNumber: 2` and points to the packaged spritesheet.
-- Used cells are non-empty; unused standard-row cells are transparent.
+- Used cells are non-empty. In v2 this includes the neutral asset at row 0 column 6 (zero-based), not an idle frame. Row 0 column 7 and other unused standard cells stay transparent.
 - Fully transparent pixels have zero RGB residue.
 - The 8x9 intermediate atlas is never packaged.
 - `qa/review.json` has no errors.

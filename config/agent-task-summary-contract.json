@@ -1,0 +1,66 @@
+{
+  "schema_version": 2,
+  "status": "active",
+  "model": "agent-task-summary",
+  "canonical_term": "Agent Task Summary",
+  "purpose": "Expose a concise, evidence-bearing task brief for display and recovery without creating a second state source or granting authority.",
+  "stable_fields": [
+    "work_item_id",
+    "title",
+    "goal",
+    "status",
+    "progress",
+    "round",
+    "stage",
+    "resources",
+    "current_focus",
+    "latest_activity",
+    "key_decisions",
+    "blockers",
+    "risks",
+    "next_actions",
+    "outputs",
+    "acceptance",
+    "provenance",
+    "authority_boundary"
+  ],
+  "progress_fields": ["phase", "percent", "attempts_completed", "attempts_total", "save_point_status"],
+  "round_fields": ["current", "total", "display", "known"],
+  "stage_fields": ["id", "label", "detail", "next_transition"],
+  "resource_fields": ["status", "source", "time", "tokens", "memory", "storage"],
+  "acceptance_fields": ["status", "total", "completed", "pending", "items"],
+  "acceptance_evidence": {
+    "provider": "skills/codex-task-execution/scripts/task_outcomes.py",
+    "opt_in": "Explicit TaskEvidencePath and TaskEvidenceProject. TaskEvidenceRoot defaults to the receipt directory. No implied acceptance from workflow completion.",
+    "match": "Existing project_id, requirement_version, deliverable_version and scope_sha256 must agree with the latest receipt. Match every required criterion by exact ID or the SHA-256 of its UTF-8 text.",
+    "identity": ["project_id", "work_item_id", "requirement_version"],
+    "attempt": ["attempt_id", "sequence", "deliverable_version", "checks"],
+    "check": ["criterion_id", "environment", "status", "evidence"],
+    "evidence": ["id", "path", "sha256"],
+    "statuses": ["passed", "partial", "failed", "unverified"],
+    "projection": "Match required criterion IDs or UTF-8 text digests exactly. Publish opaque references only. Optional checks never grant acceptance."
+  },
+  "extension_points": {
+    "summary_provider": "A registered projection provider may add redacted evidence fields.",
+    "progress_provider": "A project profile may provide a bounded progress calculation.",
+    "round_provider": "A runtime or project profile may provide a planned total. The projection must not invent a total when no source exists.",
+    "stage_provider": "A runtime or project profile may refine the current stage while preserving the stable stage field semantics.",
+    "resource_provider": "A registered resource measurement may expose redacted time, token, memory, and storage measurements.",
+    "output_provider": "An owner may expose named outputs without exposing private content.",
+    "renderer": "Each shell may choose its layout while preserving stable field semantics.",
+    "authority_boundary": "A summary is read-only display and recovery context; next_actions are never executed automatically."
+  },
+  "compatibility": {
+    "unknown_fields_tolerated": true,
+    "missing_summary_degrades_to_compact_status": true,
+    "active_snapshot_immutable": true,
+    "summary_is_projection_only": true,
+    "mutation_requires_typed_action": true
+  },
+  "invalidation": [
+    "summary fields are populated from an unredacted private source",
+    "a recommendation or next action is treated as authorization",
+    "summary becomes a durable state source",
+    "status or acceptance is claimed without projection evidence"
+  ]
+}

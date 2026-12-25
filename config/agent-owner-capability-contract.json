@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "status": "active",
+  "model": "agent-owner-capability",
+  "canonical_term": "Agent Owner Capability Descriptor",
+  "purpose": "Describe what each owner can absorb, what it must not absorb, what it costs, how it is verified, how it rolls back, and where its authority ends, without granting any new authority.",
+  "owner_source": "config/agent-owner-connections.json",
+  "descriptor_fields": [
+    "owner",
+    "plane",
+    "stage",
+    "skill",
+    "triggers",
+    "consumes",
+    "produces",
+    "verification",
+    "tool_gate",
+    "capability"
+  ],
+  "capability_fields": [
+    "capability_class",
+    "cost_class",
+    "subskill_count",
+    "non_triggers",
+    "resource_needs",
+    "verifier",
+    "rollback",
+    "next_authority_boundary"
+  ],
+  "cost_class_values": ["low", "medium", "high"],
+  "resource_needs_fields": ["time_minutes", "tokens", "basis"],
+  "derivation": {
+    "cost_class": {
+      "rule": "gate owners are high; otherwise subskill_count >= 4 is medium; otherwise low",
+      "inputs": ["tool_gate", "subskill_count"]
+    },
+    "resource_needs": {
+      "rule": "time_minutes and tokens follow cost_class; basis records that the value is derived, not measured",
+      "by_cost_class": {
+        "low": { "time_minutes": 15, "tokens": 8000 },
+        "medium": { "time_minutes": 45, "tokens": 25000 },
+        "high": { "time_minutes": 90, "tokens": 50000 }
+      },
+      "basis_required": "derived-from-cost-class; not measured"
+    },
+    "non_triggers": {
+      "rule": "the two following owners in declared order, wrapping, contribute one exclusion each",
+      "peer_window": 2,
+      "format": "<owner-id>: <peer first trigger>",
+      "self_reference_forbidden": true
+    },
+    "verifier": {
+      "rule": "gated owners verify through the harness contract test; ungated owners verify through the owner connections test",
+      "gated": "scripts/Test-AgentHarnessContract.ps1",
+      "ungated": "scripts/Test-AgentOwnerConnections.ps1"
+    }
+  },
+  "compatibility": {
+    "unknown_fields_tolerated": true,
+    "descriptor_projection_only": true,
+    "descriptors_do_not_grant_authority": true,
+    "derived_fields_are_recomputable": true,
+    "resource_needs_are_not_measurements": true
+  },
+  "invalidation": [
+    "a capability descriptor is treated as authorization for its owner",
+    "a derived cost class is presented as an observed measurement",
+    "non_triggers are omitted so the owner absorbs a peer's trigger",
+    "a verifier is named without an existing test path",
+    "rollback or next authority boundary is empty"
+  ]
+}

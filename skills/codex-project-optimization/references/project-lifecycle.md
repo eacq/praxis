@@ -13,7 +13,7 @@
 
 ## First Use
 
-Run `scripts/init-project.ps1 -ProjectRoot <root> -InstallGitHook`. It initializes the lifecycle policy and immediately runs a metadata-only organization review. Then inspect the project and replace generated unknowns with evidence. Do not invent requirements. Record unknowns as open questions.
+Run `scripts/init-project.ps1 -ProjectRoot <root>`. Add `-InstallGitHook` only when the user explicitly authorizes hook installation. Preserve existing hooks. It initializes the lifecycle policy and immediately runs a metadata-only organization review. Then inspect the project and replace generated unknowns with evidence. Do not invent requirements. Record unknowns as open questions.
 
 ## Git Event
 

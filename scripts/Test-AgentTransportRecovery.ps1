@@ -33,10 +33,10 @@ $fixtureRoot = & (Join-Path $root 'scripts\Resolve-CodexRunRoot.ps1') -Architect
 $stateRoot = Join-Path $fixtureRoot 'sessions'
 $sessionId = 'transport-parent-' + [guid]::NewGuid().ToString('N')
 try {
-    $start = (& $controller -RepositoryRoot $root -Mode Run -Operation StartWork -Goal 'transport recovery parent fixture' -SessionId $sessionId -StateRoot $stateRoot -Authority 'test fixture authority' -AcceptanceCriteria 'parent state remains resumable' -Verification 'transport recovery test checks restart boundary' -Apply) | ConvertFrom-Json
+    $start = (& $controller -RepositoryRoot $root -Mode Run -Operation StartWork -Goal 'transport recovery parent fixture' -SessionId $sessionId -StateRoot $stateRoot -OutputPath (Join-Path $fixtureRoot 'start-work.json') -Authority 'test fixture authority' -AcceptanceCriteria 'parent state remains resumable' -Verification 'transport recovery test checks restart boundary' -Apply) | ConvertFrom-Json
     if ($start.status -ne 'passed') { throw 'Transport recovery parent fixture did not start.' }
 
-    $delegate = (& $controller -RepositoryRoot $root -Mode Continue -Operation DelegateSubagent -SessionId $sessionId -StateRoot $stateRoot -AgentId 'visual-design-agent' -ChildId 'transport-child' -Goal 'transport recovery child fixture' -WriteSurface '.runtime/work/transport-recovery-child' -AcceptanceCriteria 'child recovery is propagated' -Verification 'parent JoinSubagent receives restart-required' -Authority 'test fixture authority' -Apply) | ConvertFrom-Json
+    $delegate = (& $controller -RepositoryRoot $root -Mode Continue -Operation DelegateSubagent -SessionId $sessionId -StateRoot $stateRoot -OutputPath (Join-Path $fixtureRoot 'delegate-subagent.json') -AgentId 'visual-design-agent' -ChildId 'transport-child' -Goal 'transport recovery child fixture' -WriteSurface (Join-Path $fixtureRoot 'child-work') -AcceptanceCriteria 'child recovery is propagated' -Verification 'parent JoinSubagent receives restart-required' -Authority 'test fixture authority' -Apply) | ConvertFrom-Json
     if ($delegate.status -ne 'passed' -or $delegate.tool_result.result -ne 'subagent-delegated') { throw 'Transport recovery child fixture was not delegated.' }
 
     $childSessionId = [string]$delegate.tool_result.child.session_id
@@ -56,7 +56,7 @@ try {
     }
     [IO.File]::WriteAllText($childStatePath, (($childState | ConvertTo-Json -Depth 20) + [Environment]::NewLine), $utf8NoBom)
 
-    $join = (& $controller -RepositoryRoot $root -Mode Continue -Operation JoinSubagent -SessionId $sessionId -StateRoot $stateRoot -ChildId 'transport-child' -MergeDisposition accepted -Verification 'parent received restart-required child state' -Authority 'test fixture authority' -Apply) | ConvertFrom-Json
+    $join = (& $controller -RepositoryRoot $root -Mode Continue -Operation JoinSubagent -SessionId $sessionId -StateRoot $stateRoot -OutputPath (Join-Path $fixtureRoot 'join-subagent.json') -ChildId 'transport-child' -MergeDisposition accepted -Verification 'parent received restart-required child state' -Authority 'test fixture authority' -Apply) | ConvertFrom-Json
     if ($join.status -ne 'blocked' -or $join.exit.type -ne 'restart-required' -or $join.recovery.source -ne 'child-agent') {
         throw 'Parent did not return a restart-required exit for the child transport failure.'
     }
@@ -67,7 +67,7 @@ try {
         throw 'Parent durable state did not preserve restart-required status.'
     }
 
-    $resume = (& $controller -RepositoryRoot $root -Mode Resume -SessionId $sessionId -StateRoot $stateRoot -Authority 'test fixture authority' -Apply) | ConvertFrom-Json
+    $resume = (& $controller -RepositoryRoot $root -Mode Resume -SessionId $sessionId -StateRoot $stateRoot -OutputPath (Join-Path $fixtureRoot 'resume.json') -Authority 'test fixture authority' -Apply) | ConvertFrom-Json
     if ($resume.status -ne 'passed' -or $resume.phase -ne 'idle') { throw 'Resume did not restore the restart boundary.' }
     $resumedState = Get-Content -LiteralPath $parentStatePath -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($resumedState.recovery.status -ne 'armed' -or $resumedState.recovery.resumed_from -ne 'restart-required') {

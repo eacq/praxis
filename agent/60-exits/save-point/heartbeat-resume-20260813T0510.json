@@ -1,0 +1,458 @@
+{
+    "schema_version":  3,
+    "status":  "passed",
+    "model":  "global-experience-agent",
+    "mode":  "Resume",
+    "session_id":  "global-experience-20260812T125028Z-48102e35",
+    "recovered_interrupted_operation":  false,
+    "phase":  "idle",
+    "last_save_point":  {
+                            "id":  "savepoint-5b195c1c2cf34213ad24ccf7ac73ff6e",
+                            "accepted":  true,
+                            "operation":  "StoreMemory",
+                            "snapshot_id":  "snapshot-e760d50e18a64f5a9ae0049a16b16873",
+                            "git_head":  "353ce585ec9e3c7091dbbfcbf6e40feb551e2147",
+                            "result":  {
+                                           "result":  "memory-stored",
+                                           "memory":  {
+                                                          "result":  "memory-stored",
+                                                          "id":  "mem-96ac746e44cf77d1",
+                                                          "type":  "context",
+                                                          "layer":  "episodic",
+                                                          "content_sha256":  "96ac746e44cf77d12375e7c511f10d331decaaefd6b965299988687cb1ccdb5e"
+                                                      },
+                                           "db":  ".codex/project/agent-memory/memory.db",
+                                           "local_state":  true,
+                                           "continuation":  "later authorized callers or model hosts may use SearchMemory or RetrieveContext with this session id"
+                                       },
+                            "created_at":  "2026-08-13T05:25:47.5150810Z"
+                        },
+    "queues":  {
+                   "steer":  [
+
+                             ],
+                   "followUp":  [
+
+                                ],
+                   "nextTurn":  [
+                                    "从 durable state 读取真实轮次来源：turn_count/queues.nextTurn/attempts；有证据才提供 total，否则显示总轮次待确定",
+                                    "扩展 config/agent-task-summary-contract.json：round.current/total/display/known、stage.id/label/detail/next_transition、resources",
+                                    "先改 http://127.0.0.1:4173/ 演示端，显示第 3/5 轮、百分比、当前阶段和资源占用；聚焦任务时强化阶段条",
+                                    "运行 UI 单测、构建和 CDP 回归（1440x900、390x844、无横向溢出），再重新构建融合端 overlay 并更新 revision（不能覆盖 v1.66）",
+                                    "完成三端一致性 projection 验证、编码门禁和融合端验证；使用同一 session 写入最终保存点",
+                                    "Resume 同一 session 后先读取 config/agent-task-summary-contract.json v2 与演示端当前实现，不重复已通过工作",
+                                    "把 round/stage/resources 同字段同步到 agent/10-interfaces/codex-native-collaboration-shell/native-page-source.js；不得另写第二套推导逻辑",
+                                    "更新 config/codex-native-collaboration-overlay.json 到高于 v1.66 的新 revision，构建并验证新的融合 overlay，不覆盖既有 v1.66",
+                                    "增强 cdp-verify.mjs 对 task-summary-stage、round display、resources 及聚焦视图的断言，再跑 1440x900 与 390x844",
+                                    "执行三端 projection/DOM 字段一致性、编码门禁、融合端测试与术语准入；完成后写最终 save point",
+                                    "若继续：先用可用的融合端宿主/CDP控制通道完成真实现场回归；不要把此前9333超时当成渲染失败。保持三端消费config/agent-task-summary-contract.json v2。",
+                                    "如只需保持当前状态：从本save point Resume同一session。",
+                                    "保持三端共用 config/agent-task-summary-contract.json v2 与 work item planning projection；后续新增字段先更新 contract 再同步演示端、CDP、融合端。",
+                                    "原生 overlay v1.70 已构建且不覆盖旧 release；安装/正式发布/Git 仍需独立授权与门禁。",
+                                    "已有任务拆解仍提交受控请求，不伪造子 Agent 已创建状态。",
+                                    "修复桌面 Grid 放置",
+                                    "补充桌面几何断言",
+                                    "运行三端验证",
+                                    "修复桌面布局和全屏状态边界",
+                                    "补充交互与几何断言",
+                                    "三端回归",
+                                    "后续如继续迭代，先检查知识库索引枚举警告并保持三端共用 Optimization Assessment contract v2。",
+                                    "保留 Native v1.83 release 与 9335 旧实例隔离。",
+                                    "[P1] 增强运行记录摘要的阶段、轮次、进度和资源可读性，并用同一 contract 同步演示端、CDP 与 Native。",
+                                    "Resume 同一 GEA session；检查 4173 返回的 projection/工作项来源；修复或确认演示端数据加载后再跑 1440x900 与 390x844 CDP",
+                                    "Resume 同一 GEA session；检查 4173 返回的 projection/工作项来源；修复或确认演示端数据加载后再跑 1440x900 与 390x844 CDP"
+                                ]
+               },
+    "caller_context":  {
+                           "caller_id":  "authorized-local-user",
+                           "model_provider":  "host-managed",
+                           "model_id":  "unspecified",
+                           "host_id":  "compatible-agent-host"
+                       },
+    "interface":  "llm",
+    "authorization_decision":  {
+                                   "decision":  "allow",
+                                   "reason":  "registered interface permission and authority scope permit this operation",
+                                   "interface":  "llm",
+                                   "audience":  "large-language-models",
+                                   "operation":  "Resume",
+                                   "required_permission":  "functional-unit-use",
+                                   "authority_scope":  "functional",
+                                   "authorization_evidence_sha256":  null,
+                                   "target_surfaces":  [
+
+                                                       ],
+                                   "labels_grant_authority":  false,
+                                   "next_authority_boundary":  "registered functional unit or named owner gate"
+                               },
+    "caller_history":  [
+                           "authorized-local-user",
+                           "codex-desktop",
+                           "codex",
+                           "codex-workbench-auto-iteration",
+                           "codex-heartbeat-continuation",
+                           "codex-autonomous-clarification",
+                           "codex-autonomous-iteration"
+                       ],
+    "model_history":  [
+                          "host-managed/unspecified",
+                          "openai/gpt-5",
+                          "host-managed/gpt-5",
+                          "host-managed/current",
+                          "host-managed/current-codex"
+                      ],
+    "work":  {
+                 "status":  "ready",
+                 "agent_id":  "global-experience-agent",
+                 "agent_kind":  "root",
+                 "owners":  [
+                                "codex-self-evolution"
+                            ],
+                 "goal_sha256":  "d9dc9d97253aed6949cc2f51ddf6caba8b020cb526f9ef0fd4c4ca03fd873482",
+                 "acceptance_criteria":  [
+
+                                         ],
+                 "relevant_records":  [
+                                          ".codex/project/EXPERIENCE.md",
+                                          ".codex/project/REQUIREMENTS.md",
+                                          ".codex/project/RETROSPECTIVES.md",
+                                          ".codex/project/WORKFLOWS.md",
+                                          "config/agent-codebase-memory-policy.json",
+                                          "config/agent-interface-policy.json",
+                                          "config/agent-loop-policy.json",
+                                          "config/agent-owner-connections.json",
+                                          "config/agent-relation-evolution-policy.json",
+                                          "config/agent-review-lenses.json",
+                                          "config/agent-skill-invocation-policy.json",
+                                          "config/agent-structural-optimization-policy.json",
+                                          "config/agent-system.json",
+                                          "config/global-experience-agent-registry.json",
+                                          "config/minimal-agent-template.json",
+                                          "knowledge-vault/30-Knowledge/Agent Intent Recognition System.md",
+                                          "knowledge-vault/30-Knowledge/Agent Loop System.md",
+                                          "knowledge-vault/30-Knowledge/Agent Memory System.md",
+                                          "knowledge-vault/30-Knowledge/Agent Relationship Evolution.md",
+                                          "knowledge-vault/30-Knowledge/Career Planning Agent Workflow.md",
+                                          "knowledge-vault/30-Knowledge/Codebase Memory MCP.md",
+                                          "knowledge-vault/30-Knowledge/Global Experience System.md",
+                                          "knowledge-vault/30-Knowledge/Information and Functional Unit Principle.md",
+                                          "knowledge-vault/30-Knowledge/Minimal Agent Architecture Template.md",
+                                          "module-registry.json"
+                                      ],
+                 "next_actions":  [
+
+                                  ],
+                 "updated_at":  "2026-08-12T20:48:37.9627899Z"
+             },
+    "children":  [
+
+                 ],
+    "timing":  {
+                   "task_started_at":  "2026-08-13T05:30:44.3581441Z",
+                   "task_completed_at":  "2026-08-13T05:30:45.4828976Z",
+                   "task_time_available":  true,
+                   "task_time_status":  "measured-from-caller-task-start",
+                   "task_wall_clock_seconds":  1.125,
+                   "customer_visible_complete_seconds":  1.125,
+                   "customer_visible_time_source":  "task-lifecycle-fallback",
+                   "host_reported_worked_seconds":  null,
+                   "host_worked_status":  "not-provided",
+                   "client_timing":  {
+                                         "available":  false,
+                                         "source":  null,
+                                         "thread_id":  null,
+                                         "turn_count":  0,
+                                         "completed_turn_count":  0,
+                                         "client_turn_duration_sum_seconds":  null,
+                                         "client_task_wall_clock_seconds":  null,
+                                         "validation_tolerance_seconds":  1.5,
+                                         "timestamp_duration_mismatch_count":  0,
+                                         "timestamp_duration_mismatch_seconds":  [
+
+                                                                                 ],
+                                         "turn_ids":  [
+
+                                                      ],
+                                         "intervals":  [
+
+                                                       ],
+                                         "status":  "not-provided"
+                                     },
+                   "external_monotonic_seconds":  null,
+                   "screenshot_capture_seconds":  null,
+                   "screenshot_timing_status":  "not-provided",
+                   "cross_validation":  [
+
+                                        ],
+                   "cross_validation_status":  "not-available",
+                   "operation_started_at":  "2026-08-13T05:30:45.2512943Z",
+                   "operation_completed_at":  "2026-08-13T05:30:45.4828976Z",
+                   "operation_wall_clock_seconds":  0.232,
+                   "controller_wall_clock_seconds":  0.232,
+                   "agent_session_started_at":  "2026-08-12T12:50:29.0019174Z",
+                   "agent_session_wall_clock_seconds":  60016.481,
+                   "timing_layers":  [
+                                         "codex-client-turn",
+                                         "codex-client-task-wall-clock",
+                                         "external-monotonic",
+                                         "screenshot-suboperation",
+                                         "task-lifecycle",
+                                         "host-worked",
+                                         "agent-session",
+                                         "controller-operation"
+                                     ]
+               },
+    "relevant_records":  [
+                             {
+                                 "path":  ".codex/project/candidate-reports/latest.md",
+                                 "sha256":  "6a6fef8c4376eb7b7f1e515e7a625360fdcd8091ca68ffa899f9831030a58653",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  1152
+                             },
+                             {
+                                 "path":  ".codex/project/EXPERIENCE.md",
+                                 "sha256":  "fbaf144adfc7ba6bffba82ad1557b54c0c6f328bd0f7f45028d27c61af9e9ca0",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  158659
+                             },
+                             {
+                                 "path":  ".codex/project/REQUIREMENTS.md",
+                                 "sha256":  "e3b364872cab7c336f860c14460ef217bf15b2867620f6249bbdb452f9e611bb",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  21638
+                             },
+                             {
+                                 "path":  ".codex/project/RETROSPECTIVES.md",
+                                 "sha256":  "d033aa2e2c4879c5196e8d0982624dd7b834b05c9f998cd669e20f2b0b37d093",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  161909
+                             },
+                             {
+                                 "path":  ".codex/project/WORKFLOWS.md",
+                                 "sha256":  "af321e8385fe4137b67a0611e05f2f9c35a5faa833d8b87157d8a1f56273af1a",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  46626
+                             },
+                             {
+                                 "path":  "config/agent-autonomous-capability-decision-policy.json",
+                                 "sha256":  "c0416b0942991660ce89cd4007b8a2533cbe60386e2fe1b6e46c533fac87a4eb",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  30138
+                             },
+                             {
+                                 "path":  "config/agent-capability-routing-policy.json",
+                                 "sha256":  "aa964dd5f3fc793737553f36e554ee7d5a6a99c432f352200b73fc1c76164290",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  5427
+                             },
+                             {
+                                 "path":  "config/agent-chunking-retrieval-policy.json",
+                                 "sha256":  "1b5d33d1a0ce2200ce10756f5a54f3adf131462c00929b491cd585fcab202d89",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  5459
+                             },
+                             {
+                                 "path":  "config/agent-codebase-memory-policy.json",
+                                 "sha256":  "ca437639aed723792cac1be7469ed269383bdaf20cef70494baa84c794576d52",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  5980
+                             },
+                             {
+                                 "path":  "config/agent-collaboration-workspace-policy.json",
+                                 "sha256":  "57a9fc96d98ca1b0e22ae628392a116746aff9fb42d866b17a4df789dd02858e",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  16022
+                             },
+                             {
+                                 "path":  "config/agent-interface-policy.json",
+                                 "sha256":  "17fe449ece28f9705bcc575da25003813b5228f8b4c698b2dda21e2f1001b30a",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  15830
+                             },
+                             {
+                                 "path":  "config/agent-loop-policy.json",
+                                 "sha256":  "ea98045e1d2f437aecd46b8834d5f3daa75457a9d08e852f0456b45ad24ac237",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  7128
+                             },
+                             {
+                                 "path":  "config/agent-memory-skill-policy.json",
+                                 "sha256":  "69f005dadfc50a4cda1697afb33a444bf4c241b9688a36d54de3318ccec9ce62",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  5833
+                             },
+                             {
+                                 "path":  "config/agent-owner-connections.json",
+                                 "sha256":  "8d861f09fb2b08ea8557a996ddd790f8d9be2bfa0c16da81603b59025377c596",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  20999
+                             },
+                             {
+                                 "path":  "config/agent-relation-evolution-policy.json",
+                                 "sha256":  "8f4c7739f38ca6acacbb734f189edc4bea606f84e9c6a8866a491bb16cd4c479",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  13589
+                             },
+                             {
+                                 "path":  "config/agent-review-lenses.json",
+                                 "sha256":  "c5c0094ac8c1b503dc966a50841d4cd45a0d6ffd7be77752b976d62b44a3026b",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  13620
+                             },
+                             {
+                                 "path":  "config/agent-skill-invocation-policy.json",
+                                 "sha256":  "8fbbca80b38a007d114bcdbed2127194dc153eb8b567b6452a61db59533dbd33",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  10175
+                             },
+                             {
+                                 "path":  "config/agent-structural-optimization-policy.json",
+                                 "sha256":  "27c36d88a4972ced24d44860fc6a6727164dfd591f0d71761d62e79e7d415cb9",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  11722
+                             },
+                             {
+                                 "path":  "config/agent-system.json",
+                                 "sha256":  "36c1bd627a6c1d1c6de31f0b6df9723ea3f4e5979da4194bf8df7a86d77b3a48",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  134435
+                             },
+                             {
+                                 "path":  "config/agent-terminology-normalization-policy.json",
+                                 "sha256":  "8bd9e044eaa426de9c72f14ecdc4a0f6d1849602d3983fba3633af77aac8fb9d",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  10998
+                             },
+                             {
+                                 "path":  "config/agent-terminology-refinement-registry.json",
+                                 "sha256":  "33872a2b87a876582d51bbb52632e072ccbe947ef453e093c087566029ebd76d",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  92441
+                             },
+                             {
+                                 "path":  "config/agent-transport-recovery-policy.json",
+                                 "sha256":  "51ba981db6bfc6a6944198e0a3da9742f79727a08c58cc6a4e74464e58b3dc5f",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  4150
+                             },
+                             {
+                                 "path":  "config/candidate-processing-policy.json",
+                                 "sha256":  "e54db20fbd0b72e8eaff4b29489e4ccc5daddb9a4f8b7873fde85431b509391e",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  2372
+                             },
+                             {
+                                 "path":  "config/global-experience-agent-registry.json",
+                                 "sha256":  "318b83bbb35925edce0a88cc669399a056e445e94b3f3de00d4830834a38d618",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  142669
+                             },
+                             {
+                                 "path":  "config/minimal-agent-template.json",
+                                 "sha256":  "ab993b7f4d445f32db2173609db1e942f10a6d95afac3245d8c055759d49e6cb",
+                                 "matched_terms":  [
+
+                                                   ],
+                                 "score":  0,
+                                 "bytes":  22172
+                             }
+                         ],
+    "pending_write_count":  0,
+    "durable_state":  {
+                          "state":  ".codex/project/agent-sessions/global-experience-20260812T125028Z-48102e35/state.json",
+                          "events":  ".codex/project/agent-sessions/global-experience-20260812T125028Z-48102e35/events.jsonl"
+                      },
+    "exit":  {
+                 "type":  "save-point",
+                 "status":  "passed",
+                 "audience":  "llm",
+                 "authority_decision":  {
+                                            "decision":  "allow",
+                                            "reason":  "registered interface permission and authority scope permit this operation",
+                                            "interface":  "llm",
+                                            "audience":  "large-language-models",
+                                            "operation":  "Resume",
+                                            "required_permission":  "functional-unit-use",
+                                            "authority_scope":  "functional",
+                                            "authorization_evidence_sha256":  null,
+                                            "target_surfaces":  [
+
+                                                                ],
+                                            "labels_grant_authority":  false,
+                                            "next_authority_boundary":  "registered functional unit or named owner gate"
+                                        },
+                 "next_authority_boundary":  "continue from the restored idle save point"
+             }
+}

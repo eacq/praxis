@@ -2,12 +2,17 @@
 param(
     [string]$ProjectRoot = (Get-Location).Path,
     [string]$OutputDirectory,
-    [switch]$Apply
+    [switch]$Apply,
+    [switch]$Summary,
+    [Parameter(DontShow)][System.Collections.IDictionary]$SourceIndex
 )
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $ProjectRoot).Path
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $root '.codex\project\candidate-reports' }
+if ($null -ne $SourceIndex -and ($Apply -or $Summary -or $SourceIndex.Count)) {
+    throw 'The in-memory source index requires an empty dictionary and a full read-only report.'
+}
 $candidateChineseHeading = [string]([char]0x5019) + [char]0x9009 + [char]0x7ECF + [char]0x9A8C
 function Decode-Base64Utf8([string]$Value) { return [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($Value)) }
 $zh = [ordered]@{
@@ -45,7 +50,10 @@ $categoryLabels = [ordered]@{
 }
 
 function Get-RelativePath([string]$Path) {
-    return (($Path.Substring($root.Length)).TrimStart('\', '/') -replace '\\', '/')
+    $full = [IO.Path]::GetFullPath($Path)
+    $prefix = $root.TrimEnd('\','/') + [IO.Path]::DirectorySeparatorChar
+    if (-not $full.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { return $full }
+    return $full.Substring($prefix.Length).Replace('\','/')
 }
 
 function Get-VsCodeFileUri([string]$Path) {
@@ -80,71 +88,139 @@ function New-CandidateItem([string]$Category, [string]$Title, [string]$Summary, 
     }
 }
 
+# The processor receives only the matched sources. The public JSON never includes input text.
+function Register-ReportSource([string]$Path, [string]$Category, [string]$Text, [int[]]$Lines = @()) {
+    if ($null -eq $SourceIndex) { return }
+    $name = Get-RelativePath $Path
+    $SourceIndex.Add($name, [pscustomobject]@{ category=$Category; path=$Path; text=$Text; lines=$Lines })
+}
+
 function Get-CandidateBullets([string]$Path, [string]$Category) {
-    if (-not (Test-Path -LiteralPath $Path)) { return @() }
-    $lines = @(Get-Content -LiteralPath $Path -Encoding UTF8)
-    $active = $false
-    $items = @()
-    foreach ($line in $lines) {
-        if ($line -match '^#{1,3}\s+') {
-            $active = ($line -match '^##\s+Candidates\s*$') -or ($line -match "^##\s+$([regex]::Escape($candidateChineseHeading))\s*$")
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return }
+    $body = [IO.File]::ReadAllText($Path)
+    $lines = $body -split '\r?\n'
+    $heading = -1
+    $fence = ''
+    $matched = [Collections.Generic.HashSet[int]]::new()
+    $ambiguous = [Collections.Generic.HashSet[int]]::new()
+    for ($i=0; $i -lt $lines.Count; $i++) {
+        $line = $lines[$i]
+        if ($fence) {
+            if ($line -match $fence) { $fence = '' }
             continue
         }
-        if ($active -and $line -match '^\s*-\s+(.+)$') {
-            $summary = $Matches[1].Trim()
-            if ($summary) {
-                $title = if ($summary.Length -gt 96) { $summary.Substring(0, 96) + '...' } else { $summary }
-                $items += New-CandidateItem $Category $title $summary (Get-RelativePath $Path) 'candidate-section bullet'
-            }
+        if ($line -match '^ {0,3}(`{3,}|~{3,})') {
+            $marker = $Matches[1]
+            $fence = '^ {0,3}' + [regex]::Escape($marker.Substring(0,1)) + '{' + $marker.Length + ',}\s*$'
+            if ($heading -ge 0) { [void]$ambiguous.Add($heading) }
+            continue
         }
+        if ($line -match '^#{1,6}\s+') {
+            $heading = -1
+            if ($line -match "^##\s+(Candidates|$candidateChineseHeading)\s*$") { $heading = $i }
+            continue
+        }
+        if ($heading -lt 0 -or -not $line.Trim()) { continue }
+        if ($line -notmatch '^\s*-\s+(\S.*)$') { [void]$ambiguous.Add($heading); continue }
+        $summary = $Matches[1].Trim()
+        $title = $summary
+        if ($summary.Length -gt 96) {
+            $end = if ([char]::IsHighSurrogate($summary[95])) { 95 } else { 96 }
+            $title = $summary.Substring(0, $end) + '...'
+        }
+        [void]$matched.Add($heading)
+        New-CandidateItem $Category $title $summary (Get-RelativePath $Path) 'candidate-section bullet'
     }
-    return @($items)
+    if ($matched.Count) {
+        if ($null -ne $SourceIndex -and $matched.Overlaps($ambiguous)) {
+            throw 'A candidate section includes unparsed content. Review the source before processing.'
+        }
+        Register-ReportSource $Path $Category $body @($matched)
+    }
 }
 
-function Get-FrontMatterValue([string[]]$Lines, [string]$Key) {
-    $match = @($Lines | Where-Object { $_ -match "^$([regex]::Escape($Key)):\s*(.+)$" } | Select-Object -First 1)
-    if ($match.Count -eq 0) { return $null }
-    return ($match[0] -replace "^$([regex]::Escape($Key)):\s*", '').Trim().Trim('"', "'")
+function Get-LinkedCandidate([string]$Path) {
+    $relative = Get-RelativePath $Path
+    if ($relative -match '^knowledge-vault/Templates/') { return }
+    $reader = [IO.File]::OpenText($Path)
+    try {
+        if ($reader.ReadLine() -notmatch '^---\s*$') { return }
+        $statusLine = -1
+        $learning = ''
+        $hasPriorPromotion = $false
+        $closed = $false
+        $lineNo = 0
+        while ($null -ne ($line = $reader.ReadLine())) {
+            $lineNo++
+            if ($line -match '^---\s*$') { $closed = $true; break }
+            if ($line -match '^status:\s*(.*?)\s*$') {
+                if ($Matches[1] -ne 'candidate' -or $statusLine -ge 0) { return }
+                $statusLine = $lineNo
+            }
+            if ($line -match '^promotion_(authority|status):') { $hasPriorPromotion = $true }
+            if ($line -match '^codex_learning:\s*(.+)$') { $learning = $Matches[1].Trim().Trim('"', "'") }
+        }
+        if (-not $closed -or $statusLine -lt 0) { return }
+        $itemTitle = [IO.Path]::GetFileNameWithoutExtension($Path)
+        for ($i=0; $i -lt 20 -and $null -ne ($line = $reader.ReadLine()); $i++) {
+            if ($line -match '^#\s+(.+)$') { $itemTitle = $Matches[1].Trim(); break }
+        }
+        if ($null -ne $SourceIndex) {
+            if ($hasPriorPromotion) { throw "Review existing promotion metadata first: $relative" }
+            Register-ReportSource $Path 'linked-knowledge' ([IO.File]::ReadAllText($Path)) @($statusLine)
+        }
+        New-CandidateItem 'linked-knowledge' $itemTitle "Candidate linked knowledge: $learning" $relative 'knowledge status=candidate'
+    } finally { $reader.Dispose() }
 }
 
-$items = @()
-$items += Get-CandidateBullets (Join-Path $root '.codex\project\EXPERIENCE.md') 'project-experience'
-$items += Get-CandidateBullets (Join-Path $root 'knowledge\experience-ledger.md') 'experience-ledger'
-
+$items = @(Get-CandidateBullets (Join-Path $root '.codex\project\EXPERIENCE.md') 'project-experience')
+$items += @(Get-CandidateBullets (Join-Path $root 'knowledge\experience-ledger.md') 'experience-ledger')
 $vault = Join-Path $root 'knowledge-vault'
 if (Test-Path -LiteralPath $vault) {
-    Get-ChildItem -LiteralPath $vault -Recurse -Filter '*.md' -File | ForEach-Object {
-        $relativeSource = Get-RelativePath $_.FullName
-        if ($relativeSource -match '^knowledge-vault/Templates/') { return }
-        $lines = @(Get-Content -LiteralPath $_.FullName -Encoding UTF8 -TotalCount 20)
-        if (($lines -join "`n") -match '(?m)^status:\s*candidate\s*$') {
-            $title = @($lines | Where-Object { $_ -match '^#\s+' } | Select-Object -First 1)
-            $itemTitle = if ($title.Count) { ($title[0] -replace '^#\s+', '').Trim() } else { $_.BaseName }
-            $summary = "Candidate linked knowledge: $(Get-FrontMatterValue $lines 'codex_learning')"
-            $items += New-CandidateItem 'linked-knowledge' $itemTitle $summary $relativeSource 'knowledge status=candidate'
-        }
-    }
+    $items += @(Get-ChildItem -LiteralPath $vault -Recurse -Filter '*.md' -File | ForEach-Object {
+        Get-LinkedCandidate $_.FullName
+    })
 }
 
 $workflowPath = Join-Path $root '.codex\project\workflow-learning.json'
 if (Test-Path -LiteralPath $workflowPath) {
-    $workflow = Get-Content -LiteralPath $workflowPath -Raw -Encoding UTF8 | ConvertFrom-Json
-    $items += New-CandidateItem 'workflow-learning' 'Current workflow-learning record' "Knowledge: $($workflow.knowledge_status); experience: $($workflow.experience_status)." '.codex/project/workflow-learning.json' 'hash-based workflow-learning record'
+    $workflowText = [IO.File]::ReadAllText($workflowPath)
+    $workflow = $workflowText | ConvertFrom-Json
+    Register-ReportSource $workflowPath 'workflow-learning' $workflowText
+    . (Join-Path $PSScriptRoot 'Get-WorkflowCandidateEvidence.ps1')
+    # Re-evaluate the original declaration. A prior success can expire.
+    $assessment = Get-WorkflowCandidateEvidence $root $workflow
+    $item = New-CandidateItem 'workflow-learning' 'Current workflow-learning record' "Knowledge: $($assessment.knowledge_status); experience: $($assessment.experience_status)." '.codex/project/workflow-learning.json' 'hash-based workflow-learning record'
+    $item | Add-Member -NotePropertyName workflow_evidence -NotePropertyValue $assessment
+    foreach ($view in $item.model_view, $item.user_view) {
+        $view.knowledge_status = $assessment.knowledge_status
+        $view.experience_status = $assessment.experience_status
+        $view.independent_sources = $assessment.independent_sources
+    }
+    if ($assessment.experience_status -eq 'needs-independent-evidence') {
+        $item.recommended_action = 'retain pending workflow experience and verify the listed evidence gaps'
+        $item.model_view.recommended_action = $item.recommended_action
+        $item.user_view.recommended_action = Decode-Base64Utf8 '5L+d55WZ5b6F6KGl6K+B55qE5bel5L2c5rWB57uP6aqM77yM5qC45a+55omA5YiX57y65Y+j44CC'
+    }
+    $items += $item
 }
 
 $errorsRoot = Join-Path $root '.codex\errors'
 if (Test-Path -LiteralPath $errorsRoot) {
     Get-ChildItem -LiteralPath $errorsRoot -Recurse -Filter 'report.json' -File | ForEach-Object {
-        $rawErrorReport = Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8
+        $rawErrorReport = [IO.File]::ReadAllText($_.FullName)
         if ($rawErrorReport -notmatch '"status"\s*:\s*"candidate"') { return }
         $errorReport = $rawErrorReport | ConvertFrom-Json
         if ($errorReport.status -eq 'candidate') {
+            Register-ReportSource $_.FullName 'error-feedback' $rawErrorReport
             $items += New-CandidateItem 'error-feedback' "Candidate error feedback: $($errorReport.module)" $errorReport.symptom (Get-RelativePath $_.FullName) 'error report status=candidate'
         }
     }
 }
 
-$deduped = @($items | Group-Object { "$($_.category)|$($_.source)|$($_.title)" } | ForEach-Object { $_.Group | Select-Object -First 1 })
+# Match the formal proof identity. The display title may be truncated or case-dependent.
+$seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+$deduped = @($items | Where-Object { $seen.Add($_.source + [char]0 + $_.summary) })
 $report = [ordered]@{
     schema_version = 2
     result = 'generated'
@@ -159,42 +235,53 @@ $report = [ordered]@{
 }
 foreach ($group in @($deduped | Group-Object category)) { $report.category_counts[$group.Name] = $group.Count }
 
-$markdown = @($zh.title, '', "$($zh.generated)$($report.generated_at)", "$($zh.count)$($report.candidate_count)", '', $zh.advisory, '', $zh.reading_heading, '', $zh.reading_primary, $zh.reading_source, $zh.reading_appendix, '')
-if ($deduped.Count -eq 0) {
-    $markdown += $zh.none
-} else {
+if ($null -ne $SourceIndex) { return [pscustomobject]$report }
+
+$updated = $false
+if ($Apply) {
+    $markdown = @($zh.title, '', "$($zh.generated)$($report.generated_at)", "$($zh.count)$($report.candidate_count)", '', $zh.advisory, '', $zh.reading_heading, '', $zh.reading_primary, $zh.reading_source, $zh.reading_appendix, '')
+    if ($deduped.Count -eq 0) {
+        $markdown += $zh.none
+    } else {
+        foreach ($group in @($deduped | Group-Object category | Sort-Object Name)) {
+            $categoryLabel = if ($categoryLabels.Contains($group.Name)) { $categoryLabels[$group.Name] } else { $zh.other }
+            $markdown += "## $categoryLabel"
+            $markdown += ''
+            foreach ($item in $group.Group) {
+                $markdown += "- **$($item.title)**"
+                if ($item.category -eq 'workflow-learning') {
+                    $assessment = $item.workflow_evidence
+                    $markdown += "  - $($zh.evidence)Knowledge: $($assessment.knowledge_status), experience: $($assessment.experience_status), independent sources: $($assessment.independent_sources)"
+                    foreach ($gap in $assessment.gaps) {
+                        $markdown += "    - $($gap.path) | $($gap.reason)"
+                    }
+                } else {
+                    $markdown += "  - $($zh.summary)$($item.summary)"
+                }
+                $markdown += "  - $($zh.source)$($item.source)"
+                $markdown += "  - $($zh.evidence)$($item.evidence)"
+                $markdown += "  - $($zh.decision)$($item.user_view.recommended_action)"
+                $markdown += "  - $($zh.boundary)$($item.user_view.authorization_boundary)"
+            }
+            $markdown += ''
+        }
+    }
+
+    $markdown += @('## English appendix for the experience system', '', '> Machine-reading contract: stable English field names are in `latest.json`. Candidate wording is source-preserved for auditability and may remain Chinese.', '')
     foreach ($group in @($deduped | Group-Object category | Sort-Object Name)) {
-        $categoryLabel = if ($categoryLabels.Contains($group.Name)) { $categoryLabels[$group.Name] } else { $zh.other }
-        $markdown += "## $categoryLabel"
+        $markdown += "### $($group.Name)"
         $markdown += ''
         foreach ($item in $group.Group) {
-            $markdown += "- **$($item.title)**"
-            $markdown += "  - $($zh.summary)$($item.summary)"
-            $markdown += "  - $($zh.source)$($item.source)"
-            $markdown += "  - $($zh.evidence)$($item.evidence)"
-            $markdown += "  - $($zh.decision)$($item.user_view.recommended_action)"
-            $markdown += "  - $($zh.boundary)$($item.user_view.authorization_boundary)"
+            $markdown += "- title: $($item.title)"
+            $markdown += "  - source: $($item.source)"
+            $markdown += "  - evidence: $($item.evidence)"
+            $markdown += "  - recommended_action: $($item.model_view.recommended_action)"
+            $markdown += "  - authorization_boundary: $($item.model_view.authorization_boundary)"
+            $markdown += "  - content_language: $($item.model_view.content_language)"
         }
         $markdown += ''
     }
-}
 
-$markdown += @('## English appendix for the experience system', '', '> Machine-reading contract: stable English field names are in `latest.json`. Candidate wording is source-preserved for auditability and may remain Chinese.', '')
-foreach ($group in @($deduped | Group-Object category | Sort-Object Name)) {
-    $markdown += "### $($group.Name)"
-    $markdown += ''
-    foreach ($item in $group.Group) {
-        $markdown += "- title: $($item.title)"
-        $markdown += "  - source: $($item.source)"
-        $markdown += "  - evidence: $($item.evidence)"
-        $markdown += "  - recommended_action: $($item.model_view.recommended_action)"
-        $markdown += "  - authorization_boundary: $($item.model_view.authorization_boundary)"
-        $markdown += "  - content_language: $($item.model_view.content_language)"
-    }
-    $markdown += ''
-}
-
-if ($Apply) {
     New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
     $jsonPath = Join-Path $OutputDirectory 'latest.json'
     $markdownPath = Join-Path $OutputDirectory 'latest.md'
@@ -203,8 +290,43 @@ if ($Apply) {
     $report.vscode_uri = Get-VsCodeFileUri $markdownPath
     $utf8NoBom = [Text.UTF8Encoding]::new($false)
     $json = ($report | ConvertTo-Json -Depth 8) + [Environment]::NewLine
-    [IO.File]::WriteAllText($jsonPath, $json, $utf8NoBom)
-    $markdown = @($markdown[0..3] + '> Codex-chat delivery: render this report directly in the assistant response. Chat clicks on local launcher files open source in the sidebar and do not execute commands.' + '> Manual local launcher: Open-LatestGlobalIterationCandidateReport.cmd (run it from File Explorer or a terminal if a local VS Code view is needed).' + '' + $markdown[4..($markdown.Count - 1)])
-    [IO.File]::WriteAllText($markdownPath, (($markdown -join [Environment]::NewLine) + [Environment]::NewLine), $utf8NoBom)
+    # A fresh assessment has already run. Keep the previous generation time
+    # only when every other byte of the canonical view is unchanged.
+    $previous = if ([IO.File]::Exists($jsonPath)) { [IO.File]::ReadAllText($jsonPath) } else { [string]::Empty }
+    $match = [regex]::Match([string]$previous, '(?m)^[ \t]+"generated_at":\s*"([0-9T:.Z-]+)"')
+    $prior = [DateTimeOffset]::MinValue
+    $reuse = $false
+    if ($match.Success -and [DateTimeOffset]::TryParse($match.Groups[1].Value, [ref]$prior) -and
+        $prior -le [DateTimeOffset]::UtcNow) {
+        $fresh = $report.generated_at
+        $report.generated_at = $match.Groups[1].Value
+        $same = ($report | ConvertTo-Json -Depth 8) + [Environment]::NewLine
+        $reuse = [string]::Equals($same, $previous, [StringComparison]::Ordinal)
+        if ($reuse) { $markdown[2] = "$($zh.generated)$($report.generated_at)" }
+        else { $report.generated_at = $fresh }
+    }
+    if (-not $reuse) {
+        [IO.File]::WriteAllText($jsonPath, $json, $utf8NoBom)
+        $updated = $true
+    }
+    $markdown = @($markdown[0..3] + '> Codex-chat delivery: render this report directly in the assistant response. For local review, read this Markdown file or the adjacent latest.json without refreshing or processing candidates.' + '' + $markdown[4..($markdown.Count - 1)])
+    $content = ($markdown -join [Environment]::NewLine) + [Environment]::NewLine
+    if (-not [IO.File]::Exists($markdownPath) -or
+        -not [string]::Equals([IO.File]::ReadAllText($markdownPath), $content, [StringComparison]::Ordinal)) {
+        [IO.File]::WriteAllText($markdownPath, $content, $utf8NoBom)
+        $updated = $true
+    }
 }
-$report | ConvertTo-Json -Depth 8
+if ($Summary) {
+    [ordered]@{
+        schema_version=$report.schema_version
+        result=$report.result
+        candidate_count=$report.candidate_count
+        category_counts=$report.category_counts
+        decision_rule=$report.decision_rule
+        written=[bool]$Apply
+        updated=$updated
+        output=$report.output
+        expand='Read the written latest.json, or omit -Summary for a full preview without -Apply.'
+    } | ConvertTo-Json -Depth 4
+} else { $report | ConvertTo-Json -Depth 8 }

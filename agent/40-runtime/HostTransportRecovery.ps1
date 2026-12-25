@@ -11,7 +11,13 @@ function ConvertTo-AgentHostEpochSeconds {
     param([object]$Value)
     if ($null -eq $Value) { return $null }
     $number = 0L
-    if ([long]::TryParse([string]$Value, [ref]$number)) { return $number }
+    if ($Value -is [datetime]) { return ([datetimeoffset]$Value).ToUnixTimeSeconds() }
+    if ($Value -is [datetimeoffset]) { return $Value.ToUnixTimeSeconds() }
+    if ([long]::TryParse([string]$Value, [ref]$number)) {
+        if ($number -ge 1000000000000 -and $number -lt 10000000000000) { return [long][Math]::Floor($number / 1000.0) }
+        if ($number -gt 0 -and $number -lt 10000000000) { return $number }
+        return $null
+    }
     $parsed = [DateTimeOffset]::MinValue
     if ([DateTimeOffset]::TryParse([string]$Value, [ref]$parsed)) {
         return $parsed.ToUnixTimeSeconds()
@@ -29,7 +35,18 @@ function Get-AgentHostThreadStatus {
 function Get-AgentHostLatestTurn {
     param([object]$Thread)
     if ($Thread.latestTurn) { return $Thread.latestTurn }
-    if ($Thread.turns) { return @($Thread.turns)[0] }
+    if ($Thread.turns) {
+        $latest = @($Thread.turns)[0]
+        $lastEpoch = ConvertTo-AgentHostEpochSeconds $latest.startedAt
+        foreach ($turn in $Thread.turns) {
+            $epoch = ConvertTo-AgentHostEpochSeconds $turn.startedAt
+            if ($null -ne $epoch -and ($null -eq $lastEpoch -or $epoch -gt $lastEpoch)) {
+                $latest = $turn
+                $lastEpoch = $epoch
+            }
+        }
+        return $latest
+    }
     return $null
 }
 
@@ -74,8 +91,7 @@ function Get-AgentHostRecoverySignal {
         $turnStatus = if ($latestTurn) { [string]$latestTurn.status } else { '' }
         $errorText = @(
             [string]$thread.error,
-            [string]$latestTurn.error,
-            [string]$thread.preview
+            [string]$latestTurn.error
         ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -First 1
         $beforeCompletion = $threadStatus -eq 'active' -and $turnStatus -eq 'inProgress'
         $transportSignal = $null
@@ -84,23 +100,45 @@ function Get-AgentHostRecoverySignal {
         }
 
         $startedEpoch = if ($latestTurn) { ConvertTo-AgentHostEpochSeconds $latestTurn.startedAt } else { $null }
-        $ageSeconds = if ($null -ne $startedEpoch) { [int][Math]::Max(0, $nowEpoch.ToUnixTimeSeconds() - $startedEpoch) } else { $null }
+        $ageSeconds = if ($null -ne $startedEpoch) { [long][Math]::Max(0L, $nowEpoch.ToUnixTimeSeconds() - $startedEpoch) } else { $null }
         $hasAssistantMessage = $null -ne $thread.latestAssistantMessageId -or @($latestTurn.items | Where-Object { $_.type -eq 'agentMessage' }).Count -gt 0
-        $toolMarkers = @(
-            if ($thread.latestToolMarker) { $thread.latestToolMarker }
-            @($latestTurn.items | Where-Object { $_.type -eq 'mcpToolCall' -or $_.type -eq 'toolCall' })
-        )
-        $hasToolMarker = $null -ne $thread.latestToolMarkerId -or $toolMarkers.Count -gt 0
-        $hasInProgressToolMarker = @($toolMarkers | Where-Object { [string]$_.status -eq 'inProgress' }).Count -gt 0
+        $marker = $thread.latestToolMarker
+        if (-not $marker) {
+            $tools = @($latestTurn.items | Where-Object { $_.type -in 'mcpToolCall','toolCall' })
+            if ($thread.latestToolMarkerId) {
+                $marker = $tools | Where-Object { $_.id -eq $thread.latestToolMarkerId } | Select-Object -Last 1
+            } elseif ($tools.Count) {
+                $marker = $tools[-1]
+                $lastEpoch = ConvertTo-AgentHostEpochSeconds $marker.startedAt
+                foreach ($item in $tools) {
+                    $epoch = ConvertTo-AgentHostEpochSeconds $item.startedAt
+                    if ($null -ne $epoch -and $null -ne $lastEpoch -and $epoch -gt $lastEpoch) {
+                        $marker = $item
+                        $lastEpoch = $epoch
+                    }
+                }
+            }
+        }
+        $hasToolMarker = $null -ne $thread.latestToolMarkerId -or $null -ne $marker
+        $hasInProgressToolMarker = $null -ne $marker -and [string]$marker.status -eq 'inProgress'
+        if ($hasInProgressToolMarker) {
+            foreach ($date in $marker.startedAt,$marker.updatedAt) {
+                $epoch = ConvertTo-AgentHostEpochSeconds $date
+                if ($null -ne $epoch -and ($null -eq $startedEpoch -or $epoch -gt $startedEpoch)) {
+                    $startedEpoch = $epoch
+                    $ageSeconds = [Math]::Max(0L, $nowEpoch.ToUnixTimeSeconds() - $epoch)
+                }
+            }
+        }
         $oldEnough = $null -ne $ageSeconds -and $ageSeconds -ge $threshold
         $silentStale = $beforeCompletion -and (-not $hasAssistantMessage) -and (-not $hasToolMarker) -and $oldEnough
         $toolStale = $beforeCompletion -and $hasInProgressToolMarker -and $oldEnough
-        $stale = $silentStale -or $toolStale
+        $stale = ($Policy.detection.host_watchdog.enabled -ne $false) -and ($silentStale -or $toolStale)
 
         if ($transportSignal -and $transportSignal.restart_required -eq $true) {
             $signals += [ordered]@{
                 thread_id = [string]$thread.id
-                title = [string]$thread.title
+                title = '[omitted]'
                 detected = $true
                 restart_required = $true
                 classification = [string]$transportSignal.classification
@@ -116,7 +154,7 @@ function Get-AgentHostRecoverySignal {
         if ($stale) {
             $signals += [ordered]@{
                 thread_id = [string]$thread.id
-                title = [string]$thread.title
+                title = '[omitted]'
                 detected = $true
                 restart_required = $true
                 classification = [string]$Policy.detection.host_watchdog.classification
@@ -130,7 +168,7 @@ function Get-AgentHostRecoverySignal {
         } else {
             $signals += [ordered]@{
                 thread_id = [string]$thread.id
-                title = [string]$thread.title
+                title = '[omitted]'
                 detected = $false
                 restart_required = $false
                 classification = if ($beforeCompletion -and $null -eq $ageSeconds) { 'insufficient-host-snapshot' } else { 'not-stalled' }

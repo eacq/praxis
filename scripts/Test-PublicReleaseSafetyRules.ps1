@@ -1,9 +1,10 @@
 [CmdletBinding()]
 param(
-    [string]$RepositoryRoot = (Get-Location).Path
+    [string]$RepositoryRoot = ''
 )
 
 $ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($RepositoryRoot)) { $RepositoryRoot = Split-Path -Parent $PSScriptRoot }
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
 $runRootScript = Join-Path $root 'scripts\Resolve-CodexRunRoot.ps1'
 $runRoot = if (Test-Path -LiteralPath $runRootScript -PathType Leaf) {

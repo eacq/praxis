@@ -7,6 +7,9 @@ param(
     [Parameter(Mandatory = $true)] [string]$RepairResult,
     [Parameter(Mandatory = $true)] [string]$Verification,
     [string]$ArchitectureRoot = '',
+    [string]$ExecutionEvidenceJson = '',
+    [bool]$IndependentRepair = $true,
+    [switch]$ArchitectureReviewApproved,
     [switch]$Apply
 )
 
@@ -28,6 +31,7 @@ $plan = [ordered]@{
     status = $Status
     architecture_root = $architecture
     apply = [bool]$Apply
+    architecture_review_approved = [bool]$ArchitectureReviewApproved
 }
 if (-not $Apply) {
     $stopwatch.Stop()
@@ -43,7 +47,15 @@ $closed = & (Join-Path $PSScriptRoot 'New-ErrorFeedbackReport.ps1') `
     -Status $Status `
     -RepairAttempt $RepairAttempt `
     -RepairResult $RepairResult `
-    -Verification $Verification
+    -Verification $Verification `
+    -ExecutionEvidenceJson $ExecutionEvidenceJson `
+    -IndependentRepair:$IndependentRepair `
+    -ArchitectureReviewApproved:$ArchitectureReviewApproved
+$closedReceipt = ($closed | Out-String).Trim() | ConvertFrom-Json
+if ($closedReceipt.result -eq 'architecture-review-stop') {
+    $closedReceipt | ConvertTo-Json -Depth 12
+    return
+}
 $review = & (Join-Path $PSScriptRoot 'Invoke-WorkflowErrorReview.ps1') -ProjectRoot $root -ReportDirectory $reportDirectoryFull -Apply | ConvertFrom-Json
 $report = Get-Content -LiteralPath (Join-Path $reportDirectoryFull 'report.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 
@@ -66,11 +78,14 @@ $stopwatch.Stop()
 
 [ordered]@{
     result = 'error-feedback-closed'
-    report = $closed.metadata
+    report = $closedReceipt.metadata
     status = $report.status
-    global_inbox_updated = [bool]$closed.global_inbox_updated
+    global_inbox_updated = [bool]$closedReceipt.global_inbox_updated
     blocking_incoming_count = $blocking.Count
     scripted_steps = @('report-status-update', 'workflow-error-review', 'utf8-global-inbox-audit')
     duration_ms = [math]::Round($stopwatch.Elapsed.TotalMilliseconds, 1)
     workflow_review = $review
+    execution_evidence = $report.execution_evidence
+    architecture_review = $report.architecture_review
+    stop_signal = [bool]$report.architecture_review.stop_signal
 } | ConvertTo-Json -Depth 6

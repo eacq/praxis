@@ -5,12 +5,14 @@ description: Convert scientific papers, theses, technical reports, source code, 
 
 # Paper to Chinese Patent
 
+> [Missing files](../../../../../../docs/SKILL-DEPENDENCIES.md) · `manifest.yaml` is absent in this checkout. Limit output to supported technical facts and gaps. The specialist claim-drafting checks are unavailable. Steps requiring missing files apply only to a verified complete copy.
+
 Use this file as the router for the patent-drafting workflow. Do not draft the
 application directly from the paper abstract or contribution list.
 
 ## 1. Load the workflow
 
-Read `manifest.yaml`, then read every file under `always_load`.
+In a complete copy, read `manifest.yaml`, then read every file under `always_load`.
 
 Detect these axes from the user's files and request:
 
