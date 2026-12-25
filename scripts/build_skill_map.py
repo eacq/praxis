@@ -15,6 +15,7 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+PUBLIC_REPO = "https://github.com/eacq/praxis"
 ASSETS = ROOT / "docs/assets/praxis"
 sys.path.insert(0, str(ROOT / "skills/codex-skill-packaging/scripts"))
 from skill_discovery import catalog
@@ -305,8 +306,8 @@ def explorer(nodes, edges, lang):
                 lines.append(f'| {direction} | {route(other)} | {tr(ARTIFACTS[e["artifact"]], e["artifact"])} |')
             lines += ["", "</details>", ""]
         lines += ["</details>", ""]
-    lines += [tr("[下载完整交互版](https://github.com/eacq/codex-operating-architecture/raw/refs/heads/main/docs/skill-map.html) · [查看仓库内的文件](docs/skill-map.html)。在浏览器中打开下载的 HTML，可以搜索分支、缩放和高亮上下游。",
-                 "[Download the interactive map](https://github.com/eacq/codex-operating-architecture/raw/refs/heads/main/docs/skill-map.html) · [View the file](docs/skill-map.html). Open the saved HTML in a browser to search, zoom and highlight connections. The standalone controls are in Chinese."),
+    lines += [tr(f"[下载完整交互版]({PUBLIC_REPO}/raw/refs/heads/main/docs/skill-map.html) · [查看仓库内的文件](docs/skill-map.html)。在浏览器中打开下载的 HTML，可以搜索分支、缩放和高亮上下游。",
+                 f"[Download the interactive map]({PUBLIC_REPO}/raw/refs/heads/main/docs/skill-map.html) · [View the file](docs/skill-map.html). Open the saved HTML in a browser to search, zoom and highlight connections. The standalone controls are in Chinese."),
               "<!-- END MANAGED BLOCK: skill-explorer -->"]
     return "\n".join(lines)
 
@@ -325,6 +326,7 @@ def interactive(nodes, edges):
                            ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     art = svg(nodes, edges, "zh").replace(f'width="{W}" height="{H}"', 'preserveAspectRatio="xMidYMin meet"')
     page = replace_block(target.read_text("utf-8"), "<svg ", "</svg>", art.strip())
+    page = replace_block(page, "a.href='", "'+path.split", f"a.href='{PUBLIC_REPO}/blob/main/'+path.split")
     return replace_block(page, "const data=", "\nconst {nodes,edges}=data", "const data="+data_json+"\nconst {nodes,edges}=data")
 
 

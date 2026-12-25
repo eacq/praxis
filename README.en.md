@@ -1,10 +1,10 @@
-# Codex Global Experience Agent
+# Praxis · 知行
 
 [中文说明](README.md) · [Skill map](#how-the-skills-connect) · [Browse by task](docs/catalog.md) · [Troubleshoot](docs/troubleshooting/README.md)
 
 **Praxis 1.0 · 知行**　[Current version 1.0.0.0](docs/release-notes/praxis-v1.0.0.0.md) · [Changelog](CHANGELOG.md)
 
-Reuse tested approaches across local Codex projects. For example, when you search prior work in a batch, a script reads the history once, combines duplicate queries and restores the original order. If local tools leave a gap, the agent can compare maintained public approaches before building a new solution.
+Praxis helps Codex reuse tested approaches across projects. For example, when you search prior work in a batch, a script reads the history once, combines duplicate queries and restores the original order. If local tools leave a gap, the agent can compare maintained public approaches before building a new solution.
 
 ## Try a read-only lookup
 
@@ -388,7 +388,7 @@ For example, [04 Task execution](docs/SKILL-NETWORK.md#04-codex-task-execution) 
 
 </details>
 
-[Download the interactive map](https://github.com/eacq/codex-operating-architecture/raw/refs/heads/main/docs/skill-map.html) · [View the file](docs/skill-map.html). Open the saved HTML in a browser to search, zoom and highlight connections. The standalone controls are in Chinese.
+[Download the interactive map](https://github.com/eacq/praxis/raw/refs/heads/main/docs/skill-map.html) · [View the file](docs/skill-map.html). Open the saved HTML in a browser to search, zoom and highlight connections. The standalone controls are in Chinese.
 <!-- END MANAGED BLOCK: skill-explorer -->
 
 ## How it works
@@ -459,11 +459,11 @@ After installation, validate again and open a new session. Existing sessions may
 <!-- BEGIN MANAGED BLOCK: latest-release -->
 ## Latest Release / 最新发布
 
-[**Praxis 1.0**](https://github.com/eacq/codex-operating-architecture/releases/tag/praxis-v1.0) · `1.0.0.0` · `praxis-v1.0`
+[**Praxis 1.0**](https://github.com/eacq/praxis/releases/tag/praxis-v1.0) · `1.0.0.0` · `praxis-v1.0`
 
 Explore the [23 skills and their 50 handoffs](#how-the-skills-connect), or [run a lookup from another project](docs/release-notes/praxis-v1.0.0.0.md#从另一个项目调用).
 
-[Release notes](docs/release-notes/praxis-v1.0.0.0.md) · [Earlier tags](https://github.com/eacq/codex-operating-architecture/tags) · [Presentation review](docs/release-readme-audits/praxis-v1.0.0.0.json)
+[Release notes](docs/release-notes/praxis-v1.0.0.0.md) · [Earlier tags](https://github.com/eacq/praxis/tags) · [Presentation review](docs/release-readme-audits/praxis-v1.0.0.0.json)
 <!-- END MANAGED BLOCK: latest-release -->
 
 </details>

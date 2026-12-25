@@ -4,7 +4,8 @@
 
 ### English
 
-- [Praxis 1.0](https://github.com/eacq/codex-operating-architecture/releases/tag/praxis-v1.0) starts a new release series at `1.0.0.0`. Earlier snapshots remain available by tag.
+- Renamed the project to Praxis. The README, skill map and release links now use the new repository addresses.
+- [Praxis 1.0](https://github.com/eacq/praxis/releases/tag/praxis-v1.0) starts a new release series at `1.0.0.0`. Earlier snapshots remain available by tag.
 - Publish the verified experience-system release metadata, private tag, and release notes for the current version.
 - Mapped all 23 skill owners and 50 handoffs with expandable handoff tables, a branch index and a standalone interactive map. Redrew six additional diagrams in English and Chinese. Checks now verify image language, order, source and export against the reviewed inventory.
 
@@ -36,7 +37,8 @@
 
 ### 中文
 
-- [知行 1.0](https://github.com/eacq/codex-operating-architecture/releases/tag/praxis-v1.0) 从新系列的首个版本 `1.0.0.0` 开始，旧版源码仍可按历史标签查阅。
+- 项目定名为知行（Praxis）。首页、技能协作图与发布说明统一使用新仓库地址。
+- [知行 1.0](https://github.com/eacq/praxis/releases/tag/praxis-v1.0) 从新系列的首个版本 `1.0.0.0` 开始，旧版源码仍可按历史标签查阅。
 - 新增 23 个主技能、50 条交接关系的协作图、首页折叠表、分支索引和离线交互版，另重绘六组中英文图示，补充技能分布、批量检索与调用关系示例。自动核对语言、顺序、源图和导出文件。
 
 - [知行 1.0](docs/release-notes/praxis-v1.0.0.0.md) 从当前代码重新编号。保留原有标签与审查记录，后续版本仅按同系列记录递增。

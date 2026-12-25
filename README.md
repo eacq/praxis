@@ -1,10 +1,10 @@
-# Codex 全局经验 Agent
+# 知行 · Praxis
 
 [English](README.en.md) · [技能协作图](#技能如何协作) · [按任务找文档](docs/catalog.md) · [排查故障](docs/troubleshooting/README.md)
 
 **知行 1.0 · Praxis**　[当前版本 1.0.0.0](docs/release-notes/praxis-v1.0.0.0.md) · [更新日志](CHANGELOG.md)
 
-这套工具让 Codex 在新项目里复用已经验证过的做法。比如你要批量查历史经验，它先找本地脚本，把重复的问题合并，再按原顺序返回结果。只有当现有做法解决不了问题时，才需要比较外部方法或自己写实现。
+知行是面向 Codex 的全局经验 Agent，帮助你在新项目里复用已经验证过的做法。比如你要批量查历史经验，它先找本地脚本，把重复的问题合并，再按原顺序返回结果。只有当现有做法解决不了问题时，才需要比较外部方法或自己写实现。
 
 ## 先试一次只读查询
 
@@ -388,7 +388,7 @@ python -I -B -X utf8 $find --lookup codex-autoresearch
 
 </details>
 
-[下载完整交互版](https://github.com/eacq/codex-operating-architecture/raw/refs/heads/main/docs/skill-map.html) · [查看仓库内的文件](docs/skill-map.html)。在浏览器中打开下载的 HTML，可以搜索分支、缩放和高亮上下游。
+[下载完整交互版](https://github.com/eacq/praxis/raw/refs/heads/main/docs/skill-map.html) · [查看仓库内的文件](docs/skill-map.html)。在浏览器中打开下载的 HTML，可以搜索分支、缩放和高亮上下游。
 <!-- END MANAGED BLOCK: skill-explorer -->
 
 ## 一次任务怎样完成
@@ -459,11 +459,11 @@ Windows 下可用 PowerShell 7 预览全局入口。已有安装先运行 `.\scr
 <!-- BEGIN MANAGED BLOCK: latest-release -->
 ## Latest Release / 最新发布
 
-[**知行 1.0 · Praxis**](https://github.com/eacq/codex-operating-architecture/releases/tag/praxis-v1.0) · `1.0.0.0` · `praxis-v1.0`
+[**知行 1.0 · Praxis**](https://github.com/eacq/praxis/releases/tag/praxis-v1.0) · `1.0.0.0` · `praxis-v1.0`
 
 从[技能协作图](#技能如何协作)查看 23 个主技能之间的 50 条交接，或[从另一个项目运行查询](docs/release-notes/praxis-v1.0.0.0.md#从另一个项目调用)。
 
-[版本说明](docs/release-notes/praxis-v1.0.0.0.md) · [历史标签](https://github.com/eacq/codex-operating-architecture/tags) · [图文审核](docs/release-readme-audits/praxis-v1.0.0.0.json)
+[版本说明](docs/release-notes/praxis-v1.0.0.0.md) · [历史标签](https://github.com/eacq/praxis/tags) · [图文审核](docs/release-readme-audits/praxis-v1.0.0.0.json)
 <!-- END MANAGED BLOCK: latest-release -->
 
 </details>

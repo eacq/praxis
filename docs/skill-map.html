@@ -416,7 +416,7 @@ const num=i=>('0'+i).slice(-2)
 const label=n=>num(n.id)+'  '+n.zh
 const item=(tag,txt,cls='')=>{const el=document.createElement(tag);el.textContent=txt;el.className=cls;return el}
 const go=(n,cls='route')=>{const b=item('button','',cls);b.append(item('strong',label(n)));b.onclick=()=>pick(n.id,true);return b}
-const link=(txt,path)=>{const a=item('a',txt);a.href='https://github.com/eacq/codex-operating-architecture/blob/main/'+path.split('/').map(encodeURIComponent).join('/');a.target='_blank';a.rel='noopener noreferrer';return a}
+const link=(txt,path)=>{const a=item('a',txt);a.href='https://github.com/eacq/praxis/blob/main/'+path.split('/').map(encodeURIComponent).join('/');a.target='_blank';a.rel='noopener noreferrer';return a}
 const kind={local:'本地',wrapper:'导入入口',upstream:'上游文件'}
 const ids=nodes.map(n=>n.id)
 function display(){

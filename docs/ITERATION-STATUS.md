@@ -4,7 +4,7 @@
 
 ## English
 
-- Current architecture version: 1.0.0.0
+- Praxis · Current architecture version: 1.0.0.0
 - Registered active modules: 23
 - The [Chinese README](../README.md) and [English README](../README.en.md) use separate diagrams. Check the sources and PNG exports against the [visual inventory](readme-design-system.json).
 - The workspace version comes from `VERSION`. The README release block identifies the most recent release with a recorded presentation review.
@@ -20,7 +20,7 @@
 
 ## 中文
 
-- 当前架构版本为 1.0.0.0
+- 知行 · 当前架构版本为 1.0.0.0
 - 已注册活动模块数为 23
 - [中文首页](../README.md)和[英文首页](../README.en.md)分别配图。更新时按[配图清单](readme-design-system.json)核对源图和 PNG 导出文件。
 - 工作区版本取自 `VERSION`。README 的发布区块对应已有展示审查记录的发布版本。
