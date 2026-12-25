@@ -454,19 +454,16 @@ After installation, validate again and open a new session. Existing sessions may
 [Discovery layout](docs/CODEX-HOME-SKILL-CONSOLIDATION.md) · [Portability](docs/PORTABLE-SKILL-DISTRIBUTION.md) · [Versioning](docs/EXPERIENCE-VERSIONING.md) · [Publication](docs/GITHUB-PUBLISHING.md)
 
 <details>
-<summary>Formal release record, including the previous series</summary>
+<summary>Praxis 1.0 release and earlier tags</summary>
 
 <!-- BEGIN MANAGED BLOCK: latest-release -->
 ## Latest Release / 最新发布
 
-- Version: `2.0.0.0`
-- Channel: `Public` / 公开
-- Release note: [docs/release-notes/v2.0.0.0.md](docs/release-notes/v2.0.0.0.md)
-- Highlights: Release documentation, Skill architecture
-- Visual: [docs/assets/release-visual-highlights-labeled.png](docs/assets/release-visual-highlights-labeled.png)
-- README optimization: audited with github-readme-presentation; provenance: [docs/release-readme-audits/v2.0.0.0.json](docs/release-readme-audits/v2.0.0.0.json)
-- README 优化已通过已安装的 GitHub README 与 Profile 展示工作流复核；不引入无证据的指标或跟踪组件。
-- 中文：本次发布会同步刷新 README、发布说明和必要的图示/排版材料。
+[**Praxis 1.0**](https://github.com/eacq/codex-operating-architecture/releases/tag/praxis-v1.0) · `1.0.0.0` · `praxis-v1.0`
+
+Explore the [23 skills and their 50 handoffs](#how-the-skills-connect), or [run a lookup from another project](docs/release-notes/praxis-v1.0.0.0.md#从另一个项目调用).
+
+[Release notes](docs/release-notes/praxis-v1.0.0.0.md) · [Earlier tags](https://github.com/eacq/codex-operating-architecture/tags) · [Presentation review](docs/release-readme-audits/praxis-v1.0.0.0.json)
 <!-- END MANAGED BLOCK: latest-release -->
 
 </details>

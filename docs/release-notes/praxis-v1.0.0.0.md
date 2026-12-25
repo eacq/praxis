@@ -49,3 +49,21 @@ Run the [PowerShell example above](#从另一个项目调用) from the architect
 ### What the measurements cover
 
 One maintenance comparison reduced the listed skills from 155 to 23 and the corresponding input line from 17,505 to 1,607 bytes. In a separate three-round local comparison of four queries, median elapsed time was 3.31 seconds for individual calls and 0.90 seconds for one batch. These observations measure bytes and time. Token usage, cost and performance on other machines require separate measurements. See [how to repeat the comparison](../WORKFLOW-REUSE.md).
+
+<!-- BEGIN MANAGED BLOCK: release-readme-visual-refresh -->
+## What's new / 本次更新
+
+### English
+
+- Follow 50 handoffs between 23 skills in the [expandable README](../../README.en.md#how-the-skills-connect). Search the [branch index](../SKILL-NETWORK.md) or download the [offline explorer](../skill-map.html) to highlight a single route.
+
+### 中文
+
+- 在[首页](../../README.md#技能如何协作)展开 23 个主技能，查看 50 条交接的方向和内容。可按任务查阅[分支索引](../SKILL-NETWORK.md)，也可下载[离线交互版](../skill-map.html)搜索分支、高亮单条路径。
+
+## Verification / 验证
+
+- Full repository validation, global-interface validation, and release metadata checks passed.
+- 已通过完整仓库验证、全局接口验证与发布元数据检查。
+- Presentation review: [docs/release-readme-audits/praxis-v1.0.0.0.json](../release-readme-audits/praxis-v1.0.0.0.json).
+<!-- END MANAGED BLOCK: release-readme-visual-refresh -->

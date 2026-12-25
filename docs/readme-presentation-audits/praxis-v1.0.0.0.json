@@ -9,8 +9,7 @@
   "selected_mode": "README",
   "scope": [
     "CHANGELOG.md",
-    "docs/ITERATION-STATUS.md",
-    "docs/SKILL-NETWORK.md",
+    "docs/release-notes/praxis-v1.0.0.0.md",
     "README.en.md",
     "README.md"
   ],

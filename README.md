@@ -454,19 +454,16 @@ Windows 下可用 PowerShell 7 预览全局入口。已有安装先运行 `.\scr
 [检查发现接口](docs/CODEX-HOME-SKILL-CONSOLIDATION.md) · [可移植配置](docs/PORTABLE-SKILL-DISTRIBUTION.md) · [版本规则](docs/EXPERIENCE-VERSIONING.md) · [发布流程](docs/GITHUB-PUBLISHING.md)
 
 <details>
-<summary>查看正式发布记录（含上一系列）</summary>
+<summary>知行 1.0 发布说明与历史标签</summary>
 
 <!-- BEGIN MANAGED BLOCK: latest-release -->
 ## Latest Release / 最新发布
 
-- Version: `2.0.0.0`
-- Channel: `Public` / 公开
-- Release note: [docs/release-notes/v2.0.0.0.md](docs/release-notes/v2.0.0.0.md)
-- Highlights: Release documentation, Skill architecture
-- Visual: [docs/assets/release-visual-highlights-labeled.png](docs/assets/release-visual-highlights-labeled.png)
-- README optimization: audited with github-readme-presentation; provenance: [docs/release-readme-audits/v2.0.0.0.json](docs/release-readme-audits/v2.0.0.0.json)
-- README 优化已通过已安装的 GitHub README 与 Profile 展示工作流复核；不引入无证据的指标或跟踪组件。
-- 中文：本次发布会同步刷新 README、发布说明和必要的图示/排版材料。
+[**知行 1.0 · Praxis**](https://github.com/eacq/codex-operating-architecture/releases/tag/praxis-v1.0) · `1.0.0.0` · `praxis-v1.0`
+
+从[技能协作图](#技能如何协作)查看 23 个主技能之间的 50 条交接，或[从另一个项目运行查询](docs/release-notes/praxis-v1.0.0.0.md#从另一个项目调用)。
+
+[版本说明](docs/release-notes/praxis-v1.0.0.0.md) · [历史标签](https://github.com/eacq/codex-operating-architecture/tags) · [图文审核](docs/release-readme-audits/praxis-v1.0.0.0.json)
 <!-- END MANAGED BLOCK: latest-release -->
 
 </details>

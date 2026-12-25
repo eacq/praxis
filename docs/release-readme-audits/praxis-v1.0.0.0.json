@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "version": "1.0.0.0",
+  "mode": "Public",
+  "owner": "codex-task-execution/github-readme-presentation",
+  "upstream_sources": [
+    {
+      "repository": "oil-oil/beautify-github-readme",
+      "license": "MIT",
+      "commit": "e337ceac3d78cc37315296ee2c3d2a18407d052e",
+      "role": "repository README hierarchy, evidence, and first-use path"
+    },
+    {
+      "repository": "rzashakeri/beautify-github-profile",
+      "license": "CC0-1.0",
+      "commit": "34f41124c4b32fa9b4ae9504966a1d0f46080aaf",
+      "role": "profile-component catalog and reader-value review"
+    }
+  ],
+  "mode_selected": "README release refresh",
+  "evidence": {
+    "release_note": "docs/release-notes/praxis-v1.0.0.0.md",
+    "changed_paths": [
+      "CHANGELOG.md",
+      "docs/release-notes/praxis-v1.0.0.0.md",
+      "README.en.md",
+      "README.md"
+    ],
+    "impact_areas": [
+      "Release documentation"
+    ]
+  },
+  "design_system": "docs/readme-design-system.json",
+  "reading_order_contract": [
+    "value proposition",
+    "first successful action",
+    "collaboration mechanism",
+    "architecture visual",
+    "channels and detailed guarantees",
+    "release evidence"
+  ],
+  "visual_decision": {
+    "action": "use-approved-raster-visual-system",
+    "format": "PNG",
+    "raster_assets": [
+      "docs/assets/praxis/network-zh.png",
+      "docs/assets/praxis/network-en.png",
+      "docs/assets/praxis/workflow-zh.png",
+      "docs/assets/praxis/workflow-en.png",
+      "docs/assets/praxis/skills-zh.png",
+      "docs/assets/praxis/skills-en.png",
+      "docs/assets/praxis/reuse-zh.png",
+      "docs/assets/praxis/reuse-en.png",
+      "docs/assets/praxis/dependencies-zh.png",
+      "docs/assets/praxis/dependencies-en.png",
+      "docs/assets/praxis/recovery-zh.png",
+      "docs/assets/praxis/recovery-en.png",
+      "docs/assets/praxis/history-zh.png",
+      "docs/assets/praxis/history-en.png"
+    ],
+    "reader_delivery_rule": "Reader-facing Markdown uses approved PNG assets. Mermaid and SVG sources remain internal editable references and are never linked as reader-facing visuals.",
+    "animation_policy": "GIF generation and overwrite are opt-in: release refreshes do not modify an existing GIF unless the user explicitly requests it.",
+    "text_policy": "Choose text-free conceptual imagery or concise labeled/legend visuals by reader need. Architecture and transactional workflow explanations require reviewed labeled visuals; when image text is used, the design system requires unified palette, typography, language, contrast, exact-text, and clipping review."
+  },
+  "decisions": [
+    "Refresh both README language variants with the current release, evidence links, and impact summary.",
+    "Make the release note lead with verified user-facing changes; keep visual and audit mechanics out of its primary reading path.",
+    "Preserve project-native Markdown and verified claims; do not add unverified metrics, compatibility claims, counters, trackers, or profile widgets.",
+    "Use an approved raster visual only when the impact is multi-area; select text-free or labeled presentation by reader need, not as decoration."
+  ],
+  "preview_checks": [
+    "GitHub-safe Markdown",
+    "release-note link",
+    "both README variants",
+    "reading-order headings",
+    "existing architecture visual placement",
+    "reader-value and dependency review",
+    "format-selection record"
+  ],
+  "publication_boundary": "This optimization is mandatory before a release commit. Public remote push, tag, and GitHub Release remain separately authorized by the release command."
+}

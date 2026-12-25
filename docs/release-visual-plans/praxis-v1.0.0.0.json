@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "version": "1.0.0.0",
+  "mode": "Public",
+  "release_note": "docs/release-notes/praxis-v1.0.0.0.md",
+  "impact_areas": [
+    "Release documentation"
+  ],
+  "visual_action": "no-new-visual-required",
+  "privacy": "Use sanitized repository-level labels only; never include credentials, private sessions, local user paths, or private payloads.",
+  "layout": "Keep release highlights scannable: latest release block in README, concise release-note summary, and an approved PNG visual. Use image labels only where they improve comprehension and apply the shared in-image-text rules. Mermaid and SVG are not reader-facing Markdown visuals."
+}
